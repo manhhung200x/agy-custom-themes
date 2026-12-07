@@ -191,6 +191,8 @@ function AGYCustomThemes(base, selector) {
     '#agy-themes-settings #agy-custom-themes-panel :is(select,input[type="color"],.hw-media-actions button){box-shadow:inset 0 1px 0 #ffffff0d!important;border:1px solid #a9bbd633!important;border-radius:10px!important;background-image:none!important}',
     '#agy-themes-settings #agy-custom-themes-panel select{background-color:#111b2c66!important}',
     '#agy-themes-settings #agy-custom-themes-panel input[type="range"]{accent-color:#c8758c}',
+    '[data-hw-full] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has([data-testid="app-icon-new-conversation-button"]){left:var(--agt-sidebar-left)!important;top:var(--agt-sidebar-top)!important;width:var(--agt-sidebar-width)!important;justify-content:center!important}',
+    '[data-hw-full] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has([data-testid="app-icon-new-conversation-button"])>div{padding-left:0!important;padding-right:0!important}',
   ].join('\n');
   document.head.append(style); own.add(style);
   const quota = el('div', { id: 'agy-themes-quota', 'aria-label': 'Quota AGY còn lại', hidden: '' });
@@ -526,7 +528,10 @@ function AGYCustomThemes(base, selector) {
     const alpha = settings.chat_opacity / 100;
     const paint = settings.chat_surface === 'gradient' ? 'linear-gradient(145deg,'+rgba(start,alpha)+','+rgba(end,alpha)+')' : rgba(start,alpha);
     const backdrop = settings.chat_surface === 'glass' && settings.glass ? 'blur('+settings.chat_blur+'px) saturate(145%)' : 'none';
-    const surfaceCSS = '[data-hw-chat-surface]{--hw-chat-paint:'+paint+';--hw-chat-backdrop:'+backdrop+'}';
+    const sidebarRect=root.querySelector('.bg-sidebar')?.getBoundingClientRect();
+    const insetRect=root.querySelector('.agy-inset-shell')?.getBoundingClientRect();
+    const sidebarVars=sidebarRect&&insetRect?'--agt-sidebar-left:'+(sidebarRect.left-insetRect.left)+'px;--agt-sidebar-top:'+(sidebarRect.top-insetRect.top)+'px;--agt-sidebar-width:'+sidebarRect.width+'px;':'';
+    const surfaceCSS = '[data-hw-chat-surface]{--hw-chat-paint:'+paint+';--hw-chat-backdrop:'+backdrop+';'+sidebarVars+'}';
     if(surfaceStyle.textContent!==surfaceCSS)surfaceStyle.textContent=surfaceCSS;
     const mark = (node,name) => {if(node){node.setAttribute(name,'');surfaceNodes.add(node)}};
     root.querySelectorAll('[data-main-content-header]').forEach(header=>{
