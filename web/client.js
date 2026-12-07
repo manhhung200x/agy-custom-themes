@@ -11,6 +11,7 @@ function HungWallpaper(base, selector) {
   let needsPosition = false;
   let observer = null, resizeObserver = null, raf = 0, refreshTimer = null, saveTimer = null;
   let saving = false, stopped = false, revision = 0, pendingFile = null, previewUrl = null, stagedPreview = false;
+  let saveChain = Promise.resolve();
   const events = { signal: session.signal };
   function el(tag, attrs = {}, text = '') {
     const node = document.createElement(tag);
@@ -25,7 +26,7 @@ function HungWallpaper(base, selector) {
   }
   const style = el('style');
   style.textContent = [
-    '[data-hung-wallpaper-root]{isolation:isolate!important}',
+    '[data-hung-wallpaper-root][data-hw-full],[data-hung-wallpaper-root][data-hw-preview-active]{isolation:isolate!important}',
     '[data-hung-wallpaper-root][data-hw-full]{background:transparent!important}',
     '[data-hung-wallpaper-root][data-hw-relative]{position:relative!important}',
     '[data-hung-wallpaper-layer]{position:absolute;z-index:-1;overflow:hidden;pointer-events:none;background:#10131b;contain:paint}',
@@ -35,6 +36,9 @@ function HungWallpaper(base, selector) {
     '[data-hung-wallpaper-layer]>video,[data-hung-wallpaper-layer]>img{position:absolute;inset:0;height:100%;width:100%;display:block}',
     '[data-hw-shade]{position:absolute;inset:0;pointer-events:none}',
     '[data-hw-readable] [data-testid="agent-response"] :where(p,li,td,th,h1,h2,h3,h4,blockquote){text-shadow:0 1px 3px #000b}',
+    '[data-hw-chat-surface="light"]{background-color:rgba(255,255,255,.97)!important}',
+    '[data-hw-chat-surface="dark"]{background-color:rgba(15,18,25,.97)!important}',
+    '[data-hw-chat-surface] :where(p,li,td,th,h1,h2,h3,h4,blockquote){text-shadow:none!important}',
     '#hung-wallpaper-launch{font:13px system-ui;cursor:pointer;flex:none;box-sizing:border-box}',
     '#hung-wallpaper-launch[data-host]{position:static;width:28px;height:28px;padding:0;margin:0 4px;border:0;border-radius:6px;background:transparent;color:inherit}',
     '#hung-wallpaper-launch[data-host]:hover{background:#8882}',
@@ -47,11 +51,6 @@ function HungWallpaper(base, selector) {
     '#hung-wallpaper-panel input[type=range]{width:100%;margin:0;accent-color:#bd5265}',
     '#hung-wallpaper-panel input[type=color]{width:100%;height:36px;padding:3px;border:1px solid #414955;border-radius:6px;background:#202733}',
     '#hung-wallpaper-panel .hw-colors{display:grid;grid-template-columns:1fr 1fr;gap:12px}',
-    '#hung-wallpaper-panel [data-candidate]{margin:14px 0;padding:12px;border:1px solid #9a5260;border-radius:10px;background:#1a202a}',
-    '#hung-wallpaper-panel [data-candidate][hidden]{display:none}',
-    '#hung-wallpaper-panel [data-candidate] strong{overflow-wrap:anywhere}',
-    '#hung-wallpaper-panel [data-candidate] img,#hung-wallpaper-panel [data-candidate] video{width:100%;max-height:170px;object-fit:contain;display:block;margin:8px 0}',
-    '#hung-wallpaper-panel .hw-actions{display:flex;gap:8px}',
     '#hung-wallpaper-panel [role=status]{color:#f5c6cd;display:block;margin-top:12px}',
     '#hung-wallpaper-panel [role=status][hidden]{display:none}',
     '#hung-wallpaper-panel button:focus-visible,#hung-wallpaper-launch:focus-visible{outline:2px solid #e7a0ac;outline-offset:2px}',
@@ -61,8 +60,9 @@ function HungWallpaper(base, selector) {
     '#redrum-settings::backdrop{background:#05070bc7}',
     '#redrum-settings .hw-modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid #303744}',
     '#redrum-settings .hw-modal-header button{border:0;background:transparent;color:inherit;font:22px system-ui;cursor:pointer;padding:0 6px}',
-    '#redrum-settings .hw-modal-body{display:grid;grid-template-columns:minmax(0,1fr)320px;gap:24px;padding:22px;max-height:calc(100vh - 130px);overflow:auto}',
-    '#redrum-settings [data-modal-preview]{position:sticky;top:0;align-self:start;aspect-ratio:4/3;overflow:hidden;background:#080b12;border:1px solid #303744;border-radius:10px}',
+    '#redrum-settings .hw-modal-body{display:flex;flex-direction:column;gap:18px;padding:22px;max-height:calc(100vh - 130px);overflow:auto}',
+    '#redrum-settings [data-preview-name]{display:block;margin:0 0 10px;overflow-wrap:anywhere;font-weight:600}',
+    '#redrum-settings [data-modal-preview]{position:relative;width:100%;aspect-ratio:16/9;max-height:45vh;overflow:hidden;background:#080b12;border:1px solid #303744;border-radius:10px}',
     '#redrum-settings [data-modal-preview]>video,#redrum-settings [data-modal-preview]>img{position:absolute;inset:0;width:100%;height:100%;display:block}',
     '#redrum-settings .hw-preview-text{position:absolute;inset:18px;color:#f1f5f9;line-height:1.7;white-space:pre-line;text-shadow:0 1px 3px #000b;pointer-events:none}',
     '@media(max-width:760px){#redrum-settings .hw-modal-body{grid-template-columns:1fr}#redrum-settings [data-modal-preview]{position:relative;max-height:220px}}',
@@ -80,6 +80,7 @@ function HungWallpaper(base, selector) {
   [['cover', 'Phủ đầy khung'], ['contain', 'Giữ toàn khung']].forEach(([value, text]) => fit.append(el('option', { value }, text)));
   const dim = el('input', { type: 'range', min: '0', max: '90', 'aria-label': 'Độ tối' });
   const readable = el('input', { type: 'checkbox', 'aria-label': 'Ưu tiên chữ dễ đọc' });
+  const chatBackdrop = el('input', { type: 'checkbox', 'aria-label': 'Lớp nền sau đoạn chat' });
   const gradient = el('select', { 'aria-label': 'Kiểu gradient' });
   [['none', 'Không phủ màu'], ['solid', 'Một màu'], ['vertical', 'Gradient dọc'], ['radial', 'Gradient tỏa tròn']].forEach(([value, text]) => gradient.append(el('option', { value }, text)));
   const colorStart = el('input', { type: 'color', 'aria-label': 'Màu đầu' });
@@ -87,24 +88,21 @@ function HungWallpaper(base, selector) {
   const tint = el('input', { type: 'range', min: '0', max: '80', 'aria-label': 'Độ phủ màu' });
   const upload = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm', hidden: '' });
   const add = el('button', { type: 'button' }, 'Chọn ảnh hoặc video');
-  const candidate = el('section', { 'data-candidate': '', hidden: '' });
-  const candidateTitle = el('strong'), candidateMedia = el('div');
-  const confirm = el('button', { type: 'button', 'data-confirm-upload': '' }, 'Thêm vào thư viện');
-  const cancel = el('button', { type: 'button' }, 'Hủy');
-  const actions = el('div', { class: 'hw-actions' }); actions.append(confirm, cancel);
-  candidate.append(candidateTitle, candidateMedia, actions);
   const label = (text, child, check = false) => { const node = el('label', check ? { class: 'hw-check' } : {}, text); node.append(child); return node; };
   const colors = el('div', { class: 'hw-colors' }); colors.append(label('Màu đầu', colorStart), label('Màu cuối', colorEnd));
-  panel.append(label('Bật hình nền', enabled, true), select, add, upload, candidate, label('Độ tối', dim), label('Ưu tiên chữ dễ đọc', readable, true), label('Cách hiển thị', fit), label('Lớp phủ màu', gradient), colors, label('Độ phủ màu', tint), message);
+  panel.append(label('Bật hình nền', enabled, true), select, add, upload, label('Độ tối', dim), label('Ưu tiên chữ dễ đọc', readable, true), label('Lớp nền sau đoạn chat', chatBackdrop, true), label('Cách hiển thị', fit), label('Lớp phủ màu', gradient), colors, label('Độ phủ màu', tint), message);
   const dialog = el('dialog', { id: 'redrum-settings', 'aria-label': 'Cấu hình redRum-wallpaper' });
   const dialogHeader = el('header', { class: 'hw-modal-header' });
   const close = el('button', { type: 'button', 'aria-label': 'Đóng cấu hình' }, '×');
   dialogHeader.append(el('strong', {}, 'redRum-wallpaper'), close);
   const dialogBody = el('div', { class: 'hw-modal-body' });
   const previewStage = el('div', { 'data-modal-preview': '' });
+  const previewName = el('p', { 'data-preview-name': '' }, 'Chưa chọn nền');
+  const previewBlock = el('section', { 'data-preview-block': '' });
   const previewShade = el('div', { 'data-hw-shade': '' });
   previewStage.append(previewShade, el('p', { class: 'hw-preview-text' }, 'Xem trước hình nền\nChữ mẫu để kiểm tra độ tương phản.'));
-  dialogBody.append(previewStage, panel); dialog.append(dialogHeader, dialogBody);
+  previewBlock.append(previewName, previewStage);
+  dialogBody.append(previewBlock, panel); dialog.append(dialogHeader, dialogBody);
   own.add(dialog); own.add(panel); own.add(launch);
   if (standalone) {
     const controls = document.querySelector('#redrum-controls') || document.body;
@@ -119,7 +117,8 @@ function HungWallpaper(base, selector) {
   function restoreRoot() {
     if (!root) return;
     root.querySelectorAll('[data-hw-native-fade]').forEach(node => node.removeAttribute('data-hw-native-fade'));
-    delete root.dataset.hungWallpaperRoot; delete root.dataset.hwReadable; delete root.dataset.hwRelative; delete root.dataset.hwFull;
+    root.querySelectorAll('[data-hw-chat-surface]').forEach(node => node.removeAttribute('data-hw-chat-surface'));
+    delete root.dataset.hungWallpaperRoot; delete root.dataset.hwReadable; delete root.dataset.hwRelative; delete root.dataset.hwFull; delete root.dataset.hwPreviewActive;
   }
   function releaseMedia() {
     if (media?.tagName === 'VIDEO') { media.pause(); media.removeAttribute('src'); media.load(); }
@@ -128,6 +127,7 @@ function HungWallpaper(base, selector) {
   function geometry() {
     raf = 0;
     if (stopped || document.hidden || !root || !layer) return;
+    syncChatSurfaces();
     if (!standalone) {
       const host = toolbar();
       if (host && launch.parentElement !== host) host.prepend(launch);
@@ -148,6 +148,19 @@ function HungWallpaper(base, selector) {
     const box = { left: (left - r.left) / sx + root.scrollLeft, top: (top - r.top) / sy + root.scrollTop, width: Math.max(0, right - left) / sx, height: Math.max(0, bottom - top) / sy };
     Object.entries(box).forEach(([key, value]) => { const css = value + 'px'; if (layer.style[key] !== css) layer.style[key] = css; });
     if (resizeObserver && viewport !== root) resizeObserver.observe(viewport);
+  }
+  function syncChatSurfaces() {
+    if (!root) return;
+    const active = settings?.enabled && settings?.selected && settings?.chat_backdrop;
+    const surfaces = new Set(active ? root.querySelectorAll('[data-testid="agent-response"], [data-testid="user-message"], #preview .sample') : []);
+    root.querySelectorAll('[data-hw-chat-surface]').forEach(node => { if (!surfaces.has(node)) node.removeAttribute('data-hw-chat-surface'); });
+    surfaces.forEach(node => {
+      // Follow the host's actual text color, without changing its theme or fonts.
+      const rgb = getComputedStyle(node).color.match(/[\d.]+/g)?.slice(0, 3).map(Number) || [240, 240, 240];
+      const luminance = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+      const tone = luminance < 140 ? 'light' : 'dark';
+      if (node.getAttribute('data-hw-chat-surface') !== tone) node.setAttribute('data-hw-chat-surface', tone);
+    });
   }
   function scheduleGeometry() { if (!raf && !document.hidden) raf = requestAnimationFrame(geometry); }
   function attach() {
@@ -183,7 +196,9 @@ function HungWallpaper(base, selector) {
     root.toggleAttribute('data-hw-readable', active && settings.readability);
     root.toggleAttribute('data-hw-relative', active && needsPosition);
     root.toggleAttribute('data-hw-full', active && !standalone);
+    root.toggleAttribute('data-hw-preview-active', active && standalone);
     layer.hidden = !active;
+    syncChatSurfaces();
     const video = stagedPreview && pendingFile ? pendingFile.type.startsWith('video/') || /\.(mp4|webm)$/i.test(pendingFile.name) : /\.(mp4|webm)$/i.test(settings.selected || '');
     if ((media?.getAttribute('data-source') || '') !== url) {
       releaseMedia(); media?.remove(); media = null;
@@ -203,6 +218,7 @@ function HungWallpaper(base, selector) {
     if (settings.readability) background.push('linear-gradient(180deg,rgba(3,7,14,.45),rgba(3,7,14,.72))');
     if (gradients[settings.gradient]) background.push(gradients[settings.gradient]);
     shade.style.backgroundImage = background.length ? background.join(',') : 'none';
+    previewName.textContent = pendingFile?.name || (settings.selected ? settings.selected.replace(/^[a-f0-9]+_/, '') : 'Chưa chọn nền');
     paintPreview(url, video);
     playback();
   }
@@ -230,6 +246,7 @@ function HungWallpaper(base, selector) {
     select.value = settings.selected || ''; dim.value = settings.dim; fit.value = settings.fit; enabled.checked = settings.enabled;
     gradient.value = settings.gradient; colorStart.value = settings.tint_start; colorEnd.value = settings.tint_end;
     tint.value = settings.tint_opacity; readable.checked = settings.readability;
+    chatBackdrop.checked = settings.chat_backdrop;
   }
   async function refresh() {
     if (saveTimer || saving || pendingFile) return;
@@ -248,45 +265,46 @@ function HungWallpaper(base, selector) {
   function changed() {
     if (!settings) return;
     revision++;
-    settings = { enabled: enabled.checked, selected: select.value || null, dim: Number(dim.value), fit: fit.value, gradient: gradient.value, tint_start: colorStart.value, tint_end: colorEnd.value, tint_opacity: Number(tint.value), readability: readable.checked };
+    const next = { enabled: enabled.checked, selected: select.value || null, dim: Number(dim.value), fit: fit.value, gradient: gradient.value, tint_start: colorStart.value, tint_end: colorEnd.value, tint_opacity: Number(tint.value), readability: readable.checked, chat_backdrop: chatBackdrop.checked };
+    if (Object.keys(next).every(key => settings[key] === next[key])) return;
+    settings = next;
     paint(); clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
       saveTimer = null; saving = true;
-      try { await api('settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(settings) }); status(); }
+      const body = JSON.stringify(settings);
+      try { saveChain = saveChain.catch(() => {}).then(() => api('settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })); await saveChain; status(); }
       catch (error) { status(error.message); }
       finally { saving = false; }
     }, 180);
   }
-  [select, fit, enabled, gradient, readable].forEach(node => node.addEventListener('change', changed, events));
+  [select, fit, enabled, gradient, readable, chatBackdrop].forEach(node => node.addEventListener('change', changed, events));
   [dim, tint, colorStart, colorEnd].forEach(node => node.addEventListener('input', changed, events));
   function clearCandidate() {
-    candidateMedia.querySelectorAll('video').forEach(video => { video.pause(); video.removeAttribute('src'); video.load(); });
-    candidateMedia.replaceChildren(); candidate.hidden = true; stagedPreview = false; pendingFile = null;
+    stagedPreview = false; pendingFile = null;
     if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = null; upload.value = ''; if (!stopped) paint();
   }
-  cancel.addEventListener('click', clearCandidate, events);
   add.addEventListener('click', () => upload.click(), events);
-  upload.addEventListener('change', () => {
+  upload.addEventListener('change', async () => {
     const file = upload.files[0]; if (!file) return;
+    if (pendingFile) return;
     clearCandidate();
     if (!/\.(mp4|webm|png|jpg|jpeg|webp|gif)$/i.test(file.name) || file.size > 150 * 1048576) { status('Chọn ảnh/video hỗ trợ, tối đa 150 MB.'); return; }
     pendingFile = file; previewUrl = URL.createObjectURL(file); stagedPreview = true;
-    candidateTitle.textContent = 'Xem trước: ' + file.name;
-    const video = file.type.startsWith('video/') || /\.(mp4|webm)$/i.test(file.name);
-    const preview = el(video ? 'video' : 'img', { src: previewUrl, alt: 'Xem trước nền sắp thêm' });
-    if (video) { preview.controls = true; preview.muted = true; preview.preload = 'metadata'; }
-    candidateMedia.append(preview); candidate.hidden = false; status(); paint();
-  }, events);
-  confirm.addEventListener('click', async () => {
-    if (!pendingFile) return;
-    const file = pendingFile;
+    status('Đang thêm nền…'); paint();
     const name = file.name.replace(/[^a-zA-Z0-9_.-]/g, '_').replace(/\.{2,}/g, '_').replace(/^\.+/, '').slice(-100);
-    confirm.disabled = add.disabled = cancel.disabled = true;
+    add.disabled = upload.disabled = true;
     try {
       const result = await api('upload/' + encodeURIComponent(name), { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } });
-      clearCandidate(); await refresh(); select.value = result.name; changed();
+      // Same content keeps the existing media URL/decoder and does not rewrite settings.
+      const sameSelection = settings.selected === result.name;
+      clearCandidate();
+      // Do not depend on a background refresh being allowed during a pending
+      // slider save: the new option is available immediately and uses the latest controls.
+      if (![...select.options].some(option => option.value === result.name)) select.append(el('option', { value: result.name }, file.name + ' · ' + (file.size / 1048576).toFixed(1) + ' MB'));
+      if (!sameSelection) { select.value = result.name; changed(); }
+      status();
     } catch (error) { status(error.message); }
-    finally { confirm.disabled = add.disabled = cancel.disabled = false; }
+    finally { if (pendingFile) clearCandidate(); add.disabled = upload.disabled = false; }
   }, events);
   function observe() {
     if (document.hidden) return;

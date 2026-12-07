@@ -97,20 +97,24 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     const previewFile = process.env.HUNG_TEST_VIDEO ? 'candidate.mp4' : 'candidate.png';
     const previewMime = process.env.HUNG_TEST_VIDEO ? 'video/mp4' : 'image/png';
     const stage = "(()=>{const bytes=Uint8Array.from(atob(" + JSON.stringify(file.toString('base64')) + "),c=>c.charCodeAt(0));const transfer=new DataTransfer();transfer.items.add(new File([bytes]," + JSON.stringify(previewFile) + ",{type:" + JSON.stringify(previewMime) + "}));const input=document.querySelector('input[type=file]');input.files=transfer.files;input.dispatchEvent(new Event('change'));})()";
-    await evaluate(stage); await sleep(100);
-    assert.equal(await evaluate("document.querySelector('[data-candidate]').hidden"), false);
-    assert.equal(await evaluate("document.querySelector('[data-candidate] img,[data-candidate] video').src.startsWith('blob:')"), true);
+    await evaluate(stage); await sleep(650);
     assert.equal((await (await fetch(base + 'state')).json()).library.length, beforePreview);
-    if (process.env.HUNG_UI_SCREENSHOT) {
-      const picture = await call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
-      await fs.writeFile(process.env.HUNG_UI_SCREENSHOT, Buffer.from(picture.data, 'base64'));
-    }
-    await evaluate("document.querySelector('[data-candidate]').querySelectorAll('button')[1].click()");
-    assert.equal(await evaluate("document.querySelector('[data-candidate]').hidden"), true);
-    assert.equal((await (await fetch(base + 'state')).json()).library.length, beforePreview);
-    await evaluate(stage);
-    await evaluate("document.querySelector('[data-confirm-upload]').click()"); await sleep(600);
+    assert.equal((await (await fetch(base + 'state')).json()).settings.selected, name);
+    assert.equal(await evaluate("document.querySelector('[data-confirm-upload]')===null"), true);
+    // New generated PNG content must save and select automatically with no second button.
+    const uniqueBytes = Buffer.concat([png, Buffer.from('redrum-upload-test')]);
+    const uniqueStage = stage.replace(file.toString('base64'), uniqueBytes.toString('base64')).replace(previewFile, 'unique.png').replace(previewMime, 'image/png');
+    await evaluate(uniqueStage); await sleep(650);
     assert.equal((await (await fetch(base + 'state')).json()).library.length, beforePreview + 1);
+    const uniqueSelection = (await (await fetch(base + 'state')).json()).settings.selected;
+    assert.ok(uniqueSelection.endsWith('unique.png'));
+    const savedAt = (await fs.stat(path.join(data, 'settings.json'))).mtimeMs;
+    await evaluate(uniqueStage); await sleep(650);
+    assert.equal((await (await fetch(base + 'state')).json()).library.length, beforePreview + 1);
+    assert.equal((await (await fetch(base + 'state')).json()).settings.selected, uniqueSelection);
+    assert.equal((await fs.stat(path.join(data, 'settings.json'))).mtimeMs, savedAt);
+    // Select original video again for playback and host-geometry tests.
+    await evaluate(`(()=>{const s=document.querySelector('#hung-wallpaper-panel select');s.value=${JSON.stringify(name)};s.dispatchEvent(new Event('change'));})()`); await sleep(350);
     // Removing the host root's media layer exercises event-driven recovery.
     await evaluate("document.querySelector('[data-hung-wallpaper-layer]').remove()"); await sleep(100);
     assert.equal(await evaluate("document.querySelectorAll('[data-hung-wallpaper-layer]').length"), 1);
@@ -118,8 +122,8 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     assert.equal(await evaluate("document.querySelectorAll('#hung-wallpaper-launch').length"), 1);
     await evaluate("window.__hungWallpaper.destroy()");
     assert.equal(await evaluate("document.querySelectorAll('#hung-wallpaper-launch,[data-hung-wallpaper-layer]').length"), 0);
-    const fixture = '<style>html,body{margin:0;width:100%;height:100%;font:14px sans-serif}body{display:flex}.side{width:140px;flex:none}.app{display:flex;flex:1;min-width:0;flex-direction:column}.head{height:40px;flex:none;display:flex;justify-content:flex-end}.toolbar{display:flex;align-items:center}.body{position:relative;isolation:auto;display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden;background:rgb(7,7,8)}.scroll{flex:1;min-height:0;overflow:auto}.composer{height:100px;flex:none}.tools{width:180px;flex:none}</style><aside class=side></aside><section class=app><header class=head data-main-content-header=true><div class=toolbar data-testid=pane-titlebar-toolbar><button id=native-tool>Native tool</button></div></header><div class=body data-main-content-body=true><div class=scroll data-testid=autoscroll-viewport><div style="height:1800px">Conversation</div></div><div class="pointer-events-none bottom-0" id=native-fade style="position:absolute;left:16px;right:16px;bottom:100px;height:48px;background-image:linear-gradient(to top,black,transparent)"></div><form class=composer><div data-testid=agent-input-box><textarea></textarea></div></form></div></section><aside class=tools data-side-panel-body=true></aside>';
-    const hostFixture = fixture.replace('<aside class=side>', '<div class=agy-shell style="display:flex;width:100%;height:100%"><aside class=side>') + '</div>';
+    const fixture = '<style>html,body{margin:0;width:100%;height:100%;font:14px sans-serif}body{display:flex}.side{width:140px;flex:none}.app{display:flex;flex:1;min-width:0;flex-direction:column}.head{height:40px;flex:none;display:flex;justify-content:flex-end}.toolbar{display:flex;align-items:center}.body{position:relative;isolation:auto;display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden;background:rgb(7,7,8)}.scroll{flex:1;min-height:0;overflow:auto}.composer{height:100px;flex:none}.tools{width:180px;flex:none}</style><aside class=side></aside><section class=app><header class=head data-main-content-header=true><div class=toolbar data-testid=pane-titlebar-toolbar><button id=native-tool>Native tool</button></div></header><div class=body data-main-content-body=true><div class=scroll data-testid=autoscroll-viewport><div style="height:1800px"><article data-testid="agent-response" style="width:360px;color:inherit"><p>Conversation response text on any wallpaper.</p></article><article data-testid="user-message" style="width:220px;color:inherit">User question</article></div></div><div class="pointer-events-none bottom-0" id=native-fade style="position:absolute;left:16px;right:16px;bottom:100px;height:48px;background-image:linear-gradient(to top,black,transparent)"></div><form class=composer><div data-testid=agent-input-box><textarea></textarea></div></form></div></section><aside class=tools data-side-panel-body=true></aside>';
+    const hostFixture = '<style>body{color:#eeeeee}body.light{color:#121212;background:white}body.light .body{background:rgb(255,255,255)}.side{background:#111114}body.light .side{background:#fafafa}</style>' + fixture.replace('<aside class=side>', '<div class=agy-shell style="display:flex;width:100%;height:100%"><aside class=side>') + '</div>';
     const frame = (await call('Page.getFrameTree')).frameTree.frame.id;
     await call('Page.setDocumentContent', { frameId: frame, html: hostFixture });
     const originalGeometry = await evaluate("(()=>{const r=document.querySelector('[data-main-content-body]'),c=document.querySelector('.composer');return {root:r.getBoundingClientRect().toJSON(),composer:c.getBoundingClientRect().toJSON(),position:getComputedStyle(r).position}})()");
@@ -146,15 +150,38 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     assert.equal(await evaluate("document.querySelector('[data-hung-wallpaper-layer]').hidden"), true);
     assert.equal(await evaluate("getComputedStyle(document.querySelector('#native-fade')).backgroundImage.includes('linear-gradient')"), true);
     await evaluate("(()=>{const c=document.querySelector('#redrum-settings [aria-label=\"Bật nền\"]');c.checked=true;c.dispatchEvent(new Event('change'));})()");
-    const beforeModalPreview = (await (await fetch(base + 'state')).json()).library.length;
-    await evaluate(stage); await sleep(150);
-    assert.equal(await evaluate("document.querySelector('[data-modal-preview] img,[data-modal-preview] video').getAttribute('data-source').startsWith('blob:')"), true);
-    assert.equal((await (await fetch(base + 'state')).json()).library.length, beforeModalPreview);
-    await evaluate("document.querySelector('[data-candidate]').querySelectorAll('button')[1].click()");
+    await evaluate(stage); await sleep(650);
+    assert.equal(await evaluate("document.querySelector('[data-preview-name]').getBoundingClientRect().bottom<=document.querySelector('[data-modal-preview]').getBoundingClientRect().top"), true);
+    assert.equal(await evaluate("document.querySelector('[data-preview-name]').textContent.includes('generated')"), true);
     await evaluate("document.querySelector('#redrum-settings .hw-modal-header button').click()");
     await sleep(200);
     assert.equal(await evaluate("document.querySelector('[data-hung-wallpaper-layer] video')?.paused ?? false"), false);
     for (const width of [760, 1100]) { await call('Emulation.setDeviceMetricsOverride', { width, height: 700, deviceScaleFactor: 1, mobile: false }); await sleep(150); await verifyBounds(); }
+    // Exact restoration for both host themes, with the settings modal kept accessible.
+    for (const theme of ['dark', 'light']) {
+      await evaluate(`document.body.classList.toggle('light',${theme == 'light'});true`);
+      await evaluate("window.__hungWallpaper.destroy()");
+      const snapshot = "(()=>{const nodes=[document.body,document.querySelector('.agy-shell'),document.querySelector('.body'),document.querySelector('.side'),document.querySelector('.composer'),document.querySelector('[data-testid=agent-response]')];return nodes.map(e=>{const c=getComputedStyle(e);return {class:e.className,style:e.getAttribute('style'),color:c.color,bg:c.backgroundColor,position:c.position,isolation:c.isolation,shadow:c.textShadow,rect:e.getBoundingClientRect().toJSON()}})})()";
+      const baselineTheme = await evaluate(snapshot);
+      await evaluate(`HungWallpaper(${JSON.stringify(base)},'[data-main-content-body=true]')`); await sleep(250);
+      await evaluate("document.querySelector('#hung-wallpaper-launch').click()");
+      const beforeDisable = (await (await fetch(base+'state')).json()).settings;
+      assert.equal(await evaluate("document.querySelector('[data-testid=agent-response]').getAttribute('data-hw-chat-surface')"), theme === 'light' ? 'light' : 'dark');
+      const chatBox = await evaluate("document.querySelector('[data-testid=agent-response]').getBoundingClientRect().toJSON()");
+      assert.deepEqual(chatBox, baselineTheme[5].rect);
+      await evaluate("(()=>{const c=document.querySelector('[aria-label=\"Lớp nền sau đoạn chat\"]');c.checked=false;c.dispatchEvent(new Event('change'))})()");
+      assert.equal(await evaluate("document.querySelectorAll('[data-hw-chat-surface]').length"), 0);
+      await evaluate("(()=>{const c=document.querySelector('[aria-label=\"Lớp nền sau đoạn chat\"]');c.checked=true;c.dispatchEvent(new Event('change'));const e=document.querySelector('[aria-label=\"Bật nền\"]');e.checked=false;e.dispatchEvent(new Event('change'))})()"); await sleep(300);
+      assert.equal(await evaluate("document.querySelector('#redrum-settings').open"), true);
+      assert.deepEqual(await evaluate(snapshot), baselineTheme);
+      const disabledSettings=(await (await fetch(base+'state')).json()).settings;
+      assert.equal(disabledSettings.selected,beforeDisable.selected);
+      assert.equal(disabledSettings.gradient,beforeDisable.gradient);
+      assert.equal(disabledSettings.tint_start,beforeDisable.tint_start);
+      await evaluate("document.querySelector('#redrum-settings').close();document.querySelector('#hung-wallpaper-launch').click()");
+      assert.equal(await evaluate("document.querySelector('#redrum-settings').open"), true);
+      await evaluate("(()=>{const e=document.querySelector('[aria-label=\"Bật nền\"]');e.checked=true;e.dispatchEvent(new Event('change'));document.querySelector('#redrum-settings').close()})()"); await sleep(300);
+    }
     await evaluate("window.__hungWallpaper.destroy()");
     assert.equal(await evaluate("document.querySelector('.agy-shell').hasAttribute('data-hung-wallpaper-root')"), false);
     assert.equal(await evaluate("getComputedStyle(document.querySelector('#native-fade')).backgroundImage.includes('linear-gradient')"), true);

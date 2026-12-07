@@ -49,6 +49,9 @@ test('settings persist and malformed settings, traversal and unsupported media a
   assert.equal(saved.status, 200);
   assert.deepEqual((await (await fetch(base + 'state')).json()).settings, settings);
   assert.deepEqual(JSON.parse(await fs.readFile(path.join(directory, 'settings.json'), 'utf8')), settings);
+  const beforeRepeat = (await fs.stat(path.join(directory, 'settings.json'))).mtimeMs;
+  await fetch(base + 'settings', { method: 'POST', body: JSON.stringify(settings) });
+  assert.equal((await fs.stat(path.join(directory, 'settings.json'))).mtimeMs, beforeRepeat);
   assert.equal((await fetch(base + 'settings', { method: 'POST', body: JSON.stringify({ ...settings, dim: 255 }) })).status, 400);
   for (const invalid of [{ gradient: 'url(evil)' }, { tint_start: 'red;' }, { tint_opacity: 99 }]) {
     assert.equal((await fetch(base + 'settings', { method: 'POST', body: JSON.stringify({ ...settings, ...invalid }) })).status, 400);
@@ -57,6 +60,26 @@ test('settings persist and malformed settings, traversal and unsupported media a
   assert.equal((await fetch(base + 'media/%2e%2e%2fsettings.json')).status, 404);
   assert.equal((await fetch(base + 'upload/test.svg', { method: 'POST', body: '<svg/>' })).status, 400);
   assert.equal((await fetch(base + 'settings', { method: 'POST', body: 'x'.repeat(16385) })).status, 400);
+});
+test('duplicate uploads reuse exact bytes even with renamed files or concurrent requests', async () => {
+  const before = (await (await fetch(base + 'state')).json()).library.length;
+  const duplicate = await (await fetch(base + 'upload/renamed.mp4', { method: 'POST', body: '0123456789' })).json();
+  assert.equal(duplicate.name, name); assert.equal(duplicate.duplicate, true);
+  const renamedExtension = await (await fetch(base + 'upload/renamed.webm', { method: 'POST', body: '0123456789' })).json();
+  assert.equal(renamedExtension.name, name);
+  const bodies = await Promise.all([1,2,3].map(i => fetch(base + 'upload/race' + i + '.mp4', { method: 'POST', body: 'new unique bytes for concurrency' }).then(r => r.json())));
+  assert.equal(new Set(bodies.map(b => b.name)).size, 1);
+  assert.equal(bodies.filter(b => !b.duplicate).length, 1);
+  assert.equal((await (await fetch(base + 'state')).json()).library.length, before + 1);
+  const different = await (await fetch(base + 'upload/test.mp4', { method: 'POST', body: '9876543210' })).json();
+  assert.notEqual(different.name, name); assert.equal(different.duplicate, false);
+  const large = Buffer.alloc(150000, 0x61);
+  const first = await (await fetch(base + 'upload/large.mp4', { method: 'POST', body: large })).json();
+  const repeated = await (await fetch(base + 'upload/other.mp4', { method: 'POST', body: large })).json();
+  assert.equal(first.name, repeated.name);
+  large[131073] = 0x62;
+  const changed = await (await fetch(base + 'upload/large.mp4', { method: 'POST', body: large })).json();
+  assert.notEqual(first.name, changed.name);
 });
 test('preview is self-contained and does not fetch third-party resources', async () => {
   const html = await (await fetch(base)).text(); const js = await (await fetch(base + 'client.js')).text();

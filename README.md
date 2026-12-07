@@ -6,14 +6,15 @@
 
 - Thư viện ảnh/video lưu trên máy: PNG, JPEG, WebP, GIF, MP4, WebM; tối đa 150 MB mỗi tệp.
 - Chọn nền, bật/tắt, chỉnh độ tối và kiểu phủ khung.
-- Xem trước tệp cục bộ trước khi thêm; Hủy không đưa tệp vào thư viện. Nút Thêm vào thư viện mới lưu tệp và chọn nền.
+- Chọn ảnh/video là tự lưu vào thư viện và áp dụng, không cần nút xác nhận. Tệp trùng nội dung (kể cả đổi tên) dùng lại bản có sẵn; chọn lại đúng nền đang dùng không tạo tệp hoặc ghi lại cấu hình.
+- Tùy chọn lớp nền sau từng đoạn chat: theo đúng khối tin nhắn, tự chọn nền sáng/tối theo màu chữ; không đổi kích thước đoạn chat.
 - Màu đầu/cuối, độ phủ và kiểu gradient một màu/dọc/tỏa tròn; chế độ ưu tiên chữ dễ đọc có lớp phủ tương phản riêng.
 - Video dừng khi trang ẩn; không dùng vòng lặp quét DOM định kỳ.
 - Bảng điều khiển và bản xem trước độc lập; tùy chọn kết nối Antigravity qua CDP loopback.
 - Truyền video theo HTTP byte-range, bốn worker HTTP cố định, không nạp cả video vào RAM.
 - Không cần Node.js khi chạy; không gọi dịch vụ ngoài và không gửi ảnh/video ra mạng.
 
-Trong Antigravity, một lớp nền duy nhất phủ toàn bộ cửa sổ, không làm dịch chuyển các khung hay ô nhập. Nút `◐` nằm trong thanh công cụ gốc và mở hộp thoại cấu hình ngay trong AGY; không mở tab/trang localhost. Hộp thoại chia hai cột: xem trước và tinh chỉnh, tự xếp dọc ở màn hình hẹp. Khi mở cấu hình, video nền tạm dừng để ưu tiên video xem trước; đóng cấu hình sẽ phát nền trở lại. Tắt hình nền sẽ trả lại màu nền và hiệu ứng gốc.
+Trong Antigravity, một lớp nền duy nhất phủ toàn bộ cửa sổ, không làm dịch chuyển các khung hay ô nhập. Nút `◐` nằm trong thanh công cụ gốc và mở hộp thoại cấu hình ngay trong AGY; không mở tab/trang localhost. Hộp thoại xếp dọc: tên nền ở trên, wallpaper ngay dưới, tiếp theo là các tùy chỉnh. Khi mở cấu hình, video nền tạm dừng để ưu tiên video xem trước; đóng cấu hình sẽ phát nền trở lại. Tắt hình nền trả lại màu nền và hiệu ứng gốc của theme sáng hoặc tối, nhưng giữ nguyên nền đã chọn, gradient và các tùy chỉnh. Nút cấu hình vẫn mở được khi nền tắt.
 
 ## Build và chạy
 

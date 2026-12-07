@@ -21,6 +21,7 @@ pub struct Settings {
     pub tint_end: String,
     pub tint_opacity: u8,
     pub readability: bool,
+    pub chat_backdrop: bool,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -34,6 +35,7 @@ impl Default for Settings {
             tint_end: "#090c14".into(),
             tint_opacity: 25,
             readability: true,
+            chat_backdrop: true,
         }
     }
 }
@@ -128,6 +130,7 @@ pub struct App {
     pub directory: PathBuf,
     pub token: String,
     pub settings: Mutex<Settings>,
+    uploads: Mutex<()>,
 }
 impl App {
     pub fn open(directory: PathBuf) -> Result<Self> {
@@ -143,6 +146,7 @@ impl App {
             directory,
             token: random_id()?,
             settings: Mutex::new(settings),
+            uploads: Mutex::new(()),
         })
     }
     fn save(&self, settings: &Settings) -> Result<()> {
@@ -207,6 +211,25 @@ fn safe_file(directory: &Path, name: &str) -> Result<fs::File> {
         return Err("Symlinks not allowed".into());
     }
     Ok(fs::File::open(path)?)
+}
+fn same_file_bytes(a: &Path, b: &Path) -> Result<bool> {
+    let mut left = fs::File::open(a)?;
+    let mut right = fs::File::open(b)?;
+    if left.metadata()?.len() != right.metadata()?.len() {
+        return Ok(false);
+    }
+    let mut x = [0u8; 65536];
+    let mut y = [0u8; 65536];
+    loop {
+        let n = left.read(&mut x)?;
+        if n == 0 {
+            return Ok(true);
+        }
+        right.read_exact(&mut y[..n])?;
+        if x[..n] != y[..n] {
+            return Ok(false);
+        }
+    }
 }
 pub fn handle(mut request: Request, app: &App) {
     let prefix = format!("/{}/", app.token);
@@ -275,6 +298,10 @@ pub fn handle(mut request: Request, app: &App) {
             match result {
                 Ok(settings) => {
                     let mut guard = app.settings.lock().unwrap();
+                    if *guard == settings {
+                        reply(request, 200, "application/json", "{\"ok\":true}");
+                        return;
+                    }
                     if app.save(&settings).is_ok() {
                         *guard = settings;
                         reply(request, 200, "application/json", "{\"ok\":true}");
@@ -313,7 +340,7 @@ pub fn handle(mut request: Request, app: &App) {
                 return;
             }
             let temp = app.directory.join("media").join(format!("{id}.part"));
-            let result = (|| -> Result<()> {
+            let result = (|| -> Result<(String, bool)> {
                 let mut out = fs::OpenOptions::new()
                     .write(true)
                     .create_new(true)
@@ -324,15 +351,29 @@ pub fn handle(mut request: Request, app: &App) {
                 }
                 out.sync_all()?;
                 drop(out);
+                // Serialize only the compare/commit step: simultaneous identical
+                // uploads must converge to a single existing library entry.
+                let _guard = app.uploads.lock().unwrap();
+                for entry in fs::read_dir(app.directory.join("media"))? {
+                    let entry = entry?;
+                    let existing = entry.file_name().to_string_lossy().into_owned();
+                    if valid_media_name(&existing)
+                        && entry.file_type()?.is_file()
+                        && same_file_bytes(&temp, &entry.path())?
+                    {
+                        fs::remove_file(&temp)?;
+                        return Ok((existing, true));
+                    }
+                }
                 fs::rename(&temp, app.directory.join("media").join(&stored))?;
-                Ok(())
+                Ok((stored, false))
             })();
-            if result.is_ok() {
+            if let Ok((stored, duplicate)) = result {
                 reply(
                     request,
                     200,
                     "application/json",
-                    serde_json::json!({"name":stored}).to_string(),
+                    serde_json::json!({"name":stored,"duplicate":duplicate}).to_string(),
                 );
             } else {
                 let _ = fs::remove_file(temp);
