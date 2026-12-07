@@ -1,8 +1,11 @@
-# Project provenance
+# Nguồn gốc dự án
 
-- New project created for GitHub account `manhhung200x` on 2026-12-07.
-- Application code, web UI, tests and documentation were newly authored in this project during the current task.
-- No source files, media assets, generated bundles, RPC bridges, Cargo manifest, or Git history were copied from Prism/agy-wallpaper. The earlier project remains separate and is not a build/runtime dependency.
-- This is not a certified clean-room reimplementation: the assistant had previously reviewed and modified the earlier project. The claim is a new implementation without copying that project's code, not proof that its design was never seen.
-- Standard third-party Rust libraries remain dependencies with their own copyright/licenses. Their presence is not a GitHub fork relationship. `Cargo.lock` records exact versions.
-- No bundled wallpaper art is claimed as the user's original artwork. Users import their own media locally.
+Dự án được tạo ngày 2026-12-07 cho tài khoản GitHub `manhhung200x`, với repository và lịch sử Git mới. Mã ứng dụng, giao diện web, bài kiểm thử và tài liệu được viết trong dự án này.
+
+Không sao chép source, media, bundle, RPC bridge, Cargo manifest hoặc lịch sử Git từ Prism/agy-wallpaper. Dự án cũ vẫn tách riêng và không phải dependency để build hoặc chạy redRum-wallpaper.
+
+Trước khi viết redRum-wallpaper, trợ lý đã từng xem và sửa dự án cũ. Vì vậy, tuyên bố ở đây là triển khai mới không sao chép code; dự án không có chứng nhận clean-room và không khẳng định thiết kế cũ chưa từng được xem.
+
+Các thư viện Rust là dependency bên thứ ba, có bản quyền và giấy phép riêng. `Cargo.lock` ghi phiên bản cụ thể. Dùng các thư viện này không tạo quan hệ fork với dự án wallpaper cũ.
+
+Người dùng nhập wallpaper của mình và lưu trên máy. Repo không nhận các ảnh wallpaper đó là tác phẩm do Hùng tạo. Các GIF demo mẫu dùng nền trừu tượng tự tạo; GIF quay AGY thật được cắt ở vùng Settings để loại preview và dữ liệu cá nhân.

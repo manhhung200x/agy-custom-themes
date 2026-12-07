@@ -1,6 +1,6 @@
-# Third-party Rust dependencies
+# Thư viện Rust bên thứ ba
 
-Generated from Cargo.lock metadata. These libraries are independent third-party dependencies; they are not copied wallpaper/Prism source.
+Bảng giấy phép dựa trên metadata của Cargo.lock. Các crate dưới đây là dependency độc lập, không phải mã nguồn wallpaper/Prism được chép vào dự án.
 
 | Crate | Version | Declared license |
 | --- | --- | --- |

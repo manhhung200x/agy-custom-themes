@@ -1,3 +1,15 @@
+# Kết quả kiểm chứng
+
+Bản chức năng trong commit `8155ef1` đã qua 6 test Rust, 6 test API/browser, build release, Clippy, kiểm tra cú pháp JavaScript và whitespace. Các commit tài liệu sau đó bổ sung README và GIF; chúng không chạy lại bộ test ứng dụng khi không sửa code sản phẩm.
+
+Trong AGY thật đã kiểm tra quota cùng hàng composer, màu/gradient, bật/tắt LG, độ trong của các lớp nền, vị trí nút Side Panel, ô nhập bo góc 24 px và Settings đa ngôn ngữ. Các đường lifecycle blur/hidden đã được kiểm tra; thao tác thu nhỏ cửa sổ bằng nút Windows chưa được xác nhận. Chưa đo GPU dài hạn hoặc nhịp hiển thị 120 Hz, và chưa kiểm tra mọi phiên bản AGY, popup hay bố cục split.
+
+## Cách đọc lịch sử
+
+Các mục bên dưới giữ kết quả theo từng lần thay đổi ngày 2026-12-07. Một số hành vi đã được thay thế: autosave/dedup đã rollback; quota chuyển từ dưới composer vào hàng chọn model; Settings chuyển sang ba tab; tắt LG khôi phục bố cục lớn, còn ô nhập vẫn bo góc. Số đo và trạng thái commit ở mỗi mục chỉ áp dụng tại lúc kiểm tra đó.
+
+Lượt biên tập Humanizer sửa câu chữ tài liệu, không thay code ứng dụng hay GIF. Lịch sử kiểm chứng được giữ nguyên để tra cứu.
+
 # Verification — 2026-12-07
 
 ## Passed

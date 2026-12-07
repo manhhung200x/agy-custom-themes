@@ -1,26 +1,26 @@
 # redRum-wallpaper
 
-Wallpaper ảnh/video cục bộ cho **Antigravity trên Windows**, kèm giao diện Liquid Glass, tùy chỉnh màu khung chat và quota của model đang dùng. Settings mở ngay trong AGY bằng nút **◐**, không cần chuyển sang tab trình duyệt.
+redRum-wallpaper đặt ảnh hoặc video làm nền cho Antigravity trên Windows. Bạn có thể chỉnh màu khung chat, bật Liquid Glass và xem quota của model đang dùng. Bấm ◐ trên thanh công cụ để mở Settings ngay trong AGY.
 
-Viết độc lập bằng Rust và JavaScript. Không fork hoặc sao chép code, asset, adapter hay lịch sử Git từ Prism/agy-wallpaper.
+Ứng dụng viết bằng Rust và JavaScript, với mã nguồn và lịch sử Git riêng. Chi tiết về nguồn gốc dự án nằm ở PROVENANCE.md.
 
 ## Thao tác thật trong Antigravity
 
-Hai GIF dưới đây được quay từ **cửa sổ AGY đang chạy thật trên máy**, thao tác bằng chuột/bàn phím Windows. Chỉ cắt vùng Settings để không đưa tên media, preview cá nhân, nội dung chat hoặc thông tin tài khoản vào repo. Đây không phải fixture hoặc mockup.
+Các GIF này ghi thao tác chuột và bàn phím trong AGY đang chạy trên máy. Vùng quay chỉ gồm các tùy chọn Settings, đã cắt phần preview, tên media, nội dung chat và thông tin tài khoản.
 
 ### Bật/tắt Liquid Glass
 
 ![Thao tác bật và tắt Liquid Glass trong AGY thật](docs/demos/live-agy-liquid-glass.gif)
 
-Bật LG để dùng các bề mặt kính và bố cục bo góc có khoảng hở. Tắt LG để trả khung lớn về bố cục gốc; wallpaper, màu tùy chỉnh và các lớp nền trong suốt vẫn giữ. **Ô nhập chat vẫn bo góc 24 px ở cả hai chế độ.**
+Liquid Glass làm mờ nền phía sau các bề mặt điều khiển, bo góc và tạo khoảng hở giữa các khung. Khi tắt LG, khung lớn trở về bố cục gốc của AGY; ảnh nền, màu tùy chỉnh và các vùng trong suốt vẫn giữ. Ô nhập chat luôn bo góc 24 px khi wallpaper hoạt động.
 
 ### Đổi ngôn ngữ ngay trong Settings
 
 ![Thao tác chuyển English sang Tiếng Việt trong AGY thật](docs/demos/live-agy-language.gif)
 
-Đổi ngôn ngữ cập nhật nhãn, tùy chọn và hướng dẫn ngay tại chỗ, không thay ngôn ngữ của AGY. Lựa chọn được lưu tự động. Sau khi quay đã trả lại cấu hình ban đầu.
+Chọn ngôn ngữ để đổi nhãn và hướng dẫn trong Settings. Ứng dụng lưu lựa chọn ngay; ngôn ngữ của AGY vẫn giữ nguyên. Cấu hình đã được khôi phục sau khi quay.
 
-## Có gì trong ứng dụng?
+## Tính năng
 
 | Nhóm | Tính năng |
 | --- | --- |
@@ -33,11 +33,11 @@ Bật LG để dùng các bề mặt kính và bố cục bo góc có khoảng h
 
 ## Bắt đầu sử dụng
 
-Hiện repo chứa source code và GIF hướng dẫn. Binary trong `dist/` là sản phẩm build local, **không được commit**. Cần Rust toolchain tương thích với `Cargo.lock` để build; PowerShell dùng để chạy các script Windows. Node.js chỉ cần khi chạy kiểm thử hoặc quay demo mẫu, không cần khi sử dụng binary.
+Repo có mã nguồn và GIF hướng dẫn. Bạn cần build binary bằng Rust trước khi chạy; thư mục `dist/` không được commit. Dùng toolchain tương thích với `Cargo.lock` và PowerShell để chạy các script Windows. Node.js chỉ cần cho kiểm thử và quay demo mẫu.
 
 ### 1. Build bản release
 
-Chạy từ thư mục repo:
+Mở PowerShell trong thư mục repo rồi chạy:
 
 ```powershell
 cargo build --locked --release
@@ -45,17 +45,17 @@ New-Item -ItemType Directory -Path .\dist -Force | Out-Null
 Copy-Item -LiteralPath .\target\release\hung-wallpaper.exe -Destination .\dist\hung-wallpaper.exe
 ```
 
-Nếu đã có bản đang chạy, dừng bằng script bên dưới trước khi thay binary. Khi đặt `CARGO_TARGET_DIR`, lấy binary từ thư mục build tương ứng thay vì `target/`.
+Dừng bản đang chạy trước khi thay binary. Nếu đã đặt `CARGO_TARGET_DIR`, lấy file release từ thư mục đó thay cho `target/`.
 
 ### 2. Kết nối Antigravity
 
-Antigravity cần có CDP loopback đang hoạt động. Script đọc port hiện tại từ `DevToolsActivePort` của AGY; không cần nhập port cũ và không tự bật debug hay thay cấu hình bảo mật.
+AGY phải có CDP loopback đang hoạt động. Script đọc port từ `DevToolsActivePort` của ứng dụng; nó không tự bật debug hoặc đổi thiết lập bảo mật.
 
 ```powershell
 .\scripts\Start-Hung-Wallpaper.ps1 -ConnectAntigravity
 ```
 
-Bấm **◐** trong thanh công cụ AGY để mở Settings. Nếu thiếu CDP, script báo lỗi; kiểm tra AGY và cấu hình debug hiện có trước khi chạy lại.
+Sau khi kết nối, bấm ◐ trong AGY để mở Settings. Nếu script báo thiếu CDP, kiểm tra ứng dụng và cấu hình debug hiện có rồi chạy lại.
 
 ### 3. Dừng hoặc cập nhật
 
@@ -63,31 +63,31 @@ Bấm **◐** trong thanh công cụ AGY để mở Settings. Nếu thiếu CDP,
 .\scripts\Stop-Hung-Wallpaper.ps1
 ```
 
-Hai script chỉ quản lý tiến trình redRum-wallpaper của thư mục dữ liệu được chỉ định. Không chạy đồng thời daemon wallpaper cũ và mới. Chỉnh `web/client.js` cũng phải rebuild vì client được nhúng vào binary Rust.
+Script start/stop quản lý tiến trình redRum-wallpaper theo thư mục dữ liệu đã chọn. Chỉ chạy một daemon wallpaper trên cùng trang AGY. Khi sửa `web/client.js`, cần build lại vì Rust nhúng file này vào binary.
 
 ### Preview độc lập
 
-Dành cho phát triển hoặc kiểm tra media ngoài AGY:
+Để thử media và phát triển giao diện ngoài AGY, chạy:
 
 ```powershell
 .\dist\hung-wallpaper.exe serve
 ```
 
-Lệnh này chạy foreground; dừng bằng Ctrl+C. Có thể chỉ định dữ liệu riêng bằng `serve --data D:\HungWallpaper`. CLI cũng hỗ trợ `--cdp-port PORT` khi đã biết port AGY hiện tại. Không chia sẻ URL capability được tạo cho phiên.
+Lệnh chạy ở foreground và dừng bằng Ctrl+C. Dùng `serve --data D:\HungWallpaper` nếu muốn thư mục dữ liệu riêng, hoặc `--cdp-port PORT` để kết nối port AGY hiện tại. URL capability cấp quyền điều khiển phiên; giữ URL này riêng tư.
 
 ## Cách chỉnh Settings
 
-Trên màn hình rộng, preview ở trái và tùy chọn ở phải. Cửa sổ hẹp chuyển sang xếp dọc. Thay đổi lưu tự động; không cần nút Save. Thanh kéo hiển thị % hoặc px và hỗ trợ bàn phím. Chuyển tab bằng chuột hoặc phím mũi tên/Home/End.
+Settings đặt preview bên trái và tùy chọn bên phải; khi cửa sổ hẹp, hai phần xếp dọc. Mỗi thay đổi được lưu tự động. Thanh kéo có số % hoặc px bên cạnh và hỗ trợ bàn phím. Để chuyển tab, bấm tên tab hoặc dùng phím mũi tên/Home/End.
 
 ### Wallpaper
 
-1. Bật wallpaper và chọn một mục trong **Thư viện**.
-2. Muốn thêm mới, bấm **Thêm ảnh hoặc video**. Tệp vừa chọn chỉ được preview; bấm **Thêm vào thư viện** để lưu hoặc **Hủy** để bỏ.
-3. Chọn **Lấp đầy / Fill** để phủ khung hoặc **Vừa khung / Fit** để giữ trọn ảnh.
-4. Dùng **Làm tối nền** để giảm sáng; **Phủ màu nền** có Tắt, Màu đơn, Gradient dọc và Gradient tròn.
+1. Bật wallpaper và chọn một mục trong Thư viện.
+2. Muốn thêm mới, bấm Thêm ảnh hoặc video. Tệp vừa chọn chỉ được preview; bấm Thêm vào thư viện để lưu hoặc Hủy để bỏ.
+3. Chọn Lấp đầy / Fill để phủ khung hoặc Vừa khung / Fit để giữ trọn ảnh.
+4. Dùng Làm tối nền để giảm sáng; Phủ màu nền có Tắt, Màu đơn, Gradient dọc và Gradient tròn.
 5. Xóa media có bước xác nhận. Xóa nền đang chọn chỉ bỏ lựa chọn đó, giữ các thiết lập màu/gradient khác.
 
-Hỗ trợ PNG, JPEG, WebP, GIF, MP4 và WebM, tối đa **150 MB/tệp**. Tên gốc được làm an toàn khi lưu; không deduplicate hoặc tự nhập chỉ vì chọn file.
+Bạn có thể dùng PNG, JPEG, WebP, GIF, MP4 và WebM, tối đa 150 MB mỗi file. Ứng dụng chuẩn hóa tên trước khi lưu. Chọn file chỉ mở preview; thư viện không tự gộp các file có nội dung giống nhau.
 
 ### Giao diện
 
@@ -97,28 +97,28 @@ Hỗ trợ PNG, JPEG, WebP, GIF, MP4 và WebM, tối đa **150 MB/tệp**. Tên 
 | Tăng độ rõ của chữ | Tăng tương phản theo theme và làm rõ chữ sidebar |
 | Kiểu hiển thị | Kính mờ, Gradient hoặc Màu đơn |
 | Đồng bộ màu wallpaper | Dùng hai màu lớp phủ wallpaper. Tắt để chọn màu riêng cho khung chat |
-| Độ đậm nền chat | 0–100%; càng cao càng ít nhìn xuyên nền |
-| Độ mờ kính | 0–40 px; chỉ áp dụng khi chọn Kính mờ và bật LG |
+| Độ đậm nền chat | 0 đến 100%; càng cao càng ít nhìn xuyên nền |
+| Độ mờ kính | 0 đến 40 px; chỉ áp dụng khi chọn Kính mờ và bật LG |
 
-Ô nhập, sidebar, tiêu đề và các bề mặt liên quan dùng màu tùy chỉnh đồng bộ. Các lớp shell đen bên trong composer được làm trong suốt để không che màu. Menu ba chấm và menu con có nền đục hơn nhằm giữ chữ rõ.
+Màu đã chọn áp dụng cho ô nhập, sidebar, tiêu đề và các bề mặt liên quan. Các lớp nền đen bên trong ô nhập được làm trong suốt để màu hiện đúng. Menu ba chấm và menu con dùng nền đục hơn để chữ dễ đọc.
 
-**Tắt LG khác với tắt wallpaper:** tắt wallpaper mới khôi phục toàn bộ màu/viền gốc, đồng thời giữ media và các tùy chọn cho lần bật tiếp theo. Nút ◐ vẫn dùng được.
+Tắt wallpaper sẽ trả màu và viền gốc của AGY. Ứng dụng vẫn nhớ media cùng các tùy chọn, và nút ◐ vẫn mở được Settings để bật lại.
 
 ### Hiệu năng
 
-Có **30, 60, 120 FPS và Không giới hạn**, mặc định 60. Giới hạn FPS điều khiển số khung video được vẽ ra canvas; không nội suy khung và không nâng FPS của video hoặc màn hình vượt khả năng thực tế. Bộ giải mã video vẫn chạy theo nguồn. Không giới hạn dùng phát trực tiếp.
+Chọn 30, 60, 120 FPS hoặc Không giới hạn; mặc định là 60. Mức này giới hạn số khung được vẽ lên canvas, còn bộ giải mã vẫn chạy theo video nguồn. Video 30 FPS không thành 120 FPS khi đổi tùy chọn, và tốc độ hiển thị còn phụ thuộc màn hình. Chế độ Không giới hạn phát trực tiếp.
 
-Khi AGY thu nhỏ, trang bị ẩn hoặc cửa sổ mất focus, video wallpaper/preview dừng và callback vẽ bị hủy. Khi quay lại, video phát tiếp tại thời điểm dừng. GIF/WebP động được giữ khung cuối và giải phóng nguồn khi ở nền; quay lại có thể bắt đầu animation từ đầu.
+Video wallpaper và preview dừng khi trang bị ẩn hoặc AGY mất focus, chẳng hạn lúc thu nhỏ hay chuyển sang ứng dụng khác. Khi quay lại, video phát tiếp từ thời điểm đã dừng. Với GIF/WebP động, ứng dụng giữ khung cuối và giải phóng nguồn ảnh; animation có thể chạy lại từ đầu khi mở AGY.
 
 ### Quota
 
-Quota nằm cùng hàng điều khiển, ngay sau chọn model. Bấm để xem các model và thời điểm khôi phục; Escape hoặc bấm ngoài để đóng. Giá trị 0% là hợp lệ. Không có số throughput/cache/context mô phỏng.
+Quota nằm ngay sau nút chọn model, cùng hàng với các nút điều khiển. Bấm vào để xem quota các model và thời điểm khôi phục; nhấn Escape hoặc bấm ngoài để đóng. 0% vẫn là một kết quả hợp lệ. Ứng dụng không thêm chỉ số throughput, cache hoặc context mô phỏng.
 
-Dữ liệu đọc từ trạng thái React của AGY, tối đa mỗi hai giây khi hiển thị; **không gọi thêm API nhà cung cấp**. Độ mới phụ thuộc AGY cập nhật account state. Khi model/schema chưa đọc được, hiển thị chưa có dữ liệu thay vì dựng số. AGY thay cấu trúc có thể cần cập nhật adapter.
+Ứng dụng đọc quota từ trạng thái React của AGY, tối đa một lần mỗi hai giây khi hiển thị. Nó không gọi thêm API nhà cung cấp, nên số liệu mới đến đâu phụ thuộc AGY cập nhật trạng thái tài khoản. Nếu chưa đọc được model hoặc schema đã đổi, giao diện báo chưa có dữ liệu. Adapter có thể cần sửa khi AGY cập nhật.
 
 ## Các luồng minh họa bổ sung
 
-Bộ GIF sau được quay trong **workspace mẫu riêng với code thật**, wallpaper tự tạo và quota fixture. Đây là demo tái tạo được, phân biệt với hai GIF AGY thật ở đầu trang.
+Các GIF sau chạy client thật trong workspace mẫu, với wallpaper tự tạo và quota test. Hai GIF đầu trang được quay trong AGY thật; bộ này dùng để thử lại các luồng mà không đụng vào dữ liệu cá nhân.
 
 ### Ba tab Settings
 
@@ -140,17 +140,17 @@ Bộ GIF sau được quay trong **workspace mẫu riêng với code thật**, w
 
 ![Chọn giới hạn FPS](docs/demos/05-frame-rate.gif)
 
-Đây là minh họa thao tác, không phải phép đo FPS hoặc GIF 120 FPS.
+GIF ghi thao tác chọn FPS; nó không đo hiệu năng hoặc phát ở 120 FPS.
 
 ### Bảng quota
 
 ![Mở bảng quota mẫu](docs/demos/06-quota-details.gif)
 
-Chi tiết và cách quay lại bộ demo mẫu: [docs/demos](docs/demos/README.md).
+Hướng dẫn quay lại nằm trong [docs/demos](docs/demos/README.md).
 
 ## Dữ liệu và bảo vệ truy cập
 
-Mặc định lưu ở `%LOCALAPPDATA%\HungWallpaper`: cấu hình, thư viện media và metadata phiên. Server chỉ lắng nghe loopback, kiểm tra capability/origin, giới hạn upload và hỗ trợ HTTP byte-range. Media không được nạp toàn bộ vào RAM khi stream video.
+Cấu hình, thư viện media và metadata phiên nằm trong `%LOCALAPPDATA%\HungWallpaper`. Server chỉ lắng nghe trên loopback, kiểm tra capability và origin, giới hạn upload và hỗ trợ HTTP byte-range. Video được stream theo đoạn thay vì nạp cả file vào RAM.
 
 Không commit `session.json`, URL capability, token, media cá nhân hoặc dữ liệu tài khoản. `dist/`, `target/`, `data/` và log đã được ignore. Không chia sẻ shortcut/URL điều khiển của phiên.
 
@@ -167,8 +167,8 @@ node --test tests/api.test.mjs tests/client.test.mjs
 git diff --check
 ```
 
-Test browser dùng Edge headless với profile tạm. `HUNG_BROWSER` chọn Chromium khác; `HUNG_TEST_VIDEO` phải là video test tự tạo. Khi không đặt video test, fixture dùng PNG mẫu.
+Bài kiểm thử trình duyệt chạy Edge headless với profile tạm. Đặt `HUNG_BROWSER` để chọn Chromium khác và `HUNG_TEST_VIDEO` để dùng video test tự tạo. Nếu không đặt video test, bài kiểm thử dùng PNG mẫu.
 
-Bản chức năng đã qua 6 test Rust và 6 test API/browser, build release, Clippy và các kiểm tra cú pháp/whitespace. Các luồng giao diện chính được kiểm tra trong AGY thật. Chi tiết bằng chứng, giới hạn và các lần sửa nằm tại [TEST_REPORT.md](TEST_REPORT.md).
+Bản chức năng đã qua 6 test Rust, 6 test API/browser, build release, Clippy và kiểm tra cú pháp/whitespace. Các luồng giao diện chính cũng đã được thử trong AGY. [TEST_REPORT.md](TEST_REPORT.md) ghi kết quả và phạm vi từng lần kiểm tra.
 
-Chưa kiểm chứng mọi phiên bản AGY, mọi tổ hợp split/popup/viewport, hiệu năng GPU dài hạn hoặc cadence màn hình 120 Hz. Hiệu ứng kính hiện là CSS blur/tint/reflection, không phải khúc xạ WebGPU/WebGL thực.
+Chưa kiểm tra hết các phiên bản AGY, tổ hợp split/popup, kích thước cửa sổ, mức dùng GPU dài hạn và nhịp hiển thị 120 Hz. Hiệu ứng kính dùng CSS blur, tint và phản sáng; chưa có khúc xạ WebGPU/WebGL.
