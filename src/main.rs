@@ -120,16 +120,45 @@ fn attach(page: Page, port: u16, source: String) -> Result<()> {
         }
     }
 }
-fn watch(port: u16, base: String, selector: String) {
+enum PortSource {
+    Fixed(u16),
+    ActiveFile(PathBuf),
+}
+impl PortSource {
+    fn current(&self) -> Option<u16> {
+        match self {
+            Self::Fixed(port) => Some(*port),
+            Self::ActiveFile(path) => {
+                let mut text = String::new();
+                std::fs::File::open(path)
+                    .ok()?
+                    .take(4096)
+                    .read_to_string(&mut text)
+                    .ok()?;
+                text.lines()
+                    .next()?
+                    .trim()
+                    .parse::<u16>()
+                    .ok()
+                    .filter(|port| *port > 0)
+            }
+        }
+    }
+}
+fn watch(source: PortSource, base: String, selector: String) {
     let (done_tx, done_rx) = mpsc::channel();
     let mut active = HashSet::new();
     loop {
         for id in done_rx.try_iter() {
             active.remove(&id);
         }
+        let Some(port) = source.current() else {
+            std::thread::sleep(Duration::from_secs(3));
+            continue;
+        };
         if let Ok(pages) = pages(port) {
             for page in pages {
-                // This port is explicitly supplied by the user. Never attach to
+                // The user selected this local AGY endpoint. Never attach to
                 // web sites, extensions, devtools, or arbitrary remote targets.
                 let local = page.url.starts_with("https://127.0.0.1:")
                     || page.url.starts_with("https://localhost:");
@@ -157,7 +186,7 @@ fn watch(port: u16, base: String, selector: String) {
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() || args[0] == "--help" {
-        println!("AGY Custom Themes 0.1.0\n  serve [--data DIRECTORY] [--cdp-port PORT] [--selector CSS]\n\nWithout --cdp-port, only the independent preview/control panel runs.\nOpen the Open-AGY-Custom-Themes.url file in your data directory. Ctrl+C stops the process.");
+        println!("AGY Custom Themes 0.1.0\n  serve [--data DIRECTORY] [--connect-antigravity | --cdp-port PORT] [--selector CSS]\n\nUse --connect-antigravity to wait for Antigravity and follow its CDP port across restarts. Without connection options, only the independent preview/control panel runs.\nOpen the Open-AGY-Custom-Themes.url file in your data directory. Ctrl+C stops the process.");
         return Ok(());
     }
     if args[0] != "serve" {
@@ -168,9 +197,15 @@ fn run() -> Result<()> {
         .unwrap_or(std::env::current_dir()?)
         .join("AGYCustomThemes");
     let mut cdp = None;
+    let mut automatic = false;
     let mut selector = "[data-main-content-body=\"true\"]".to_string();
     let mut i = 1;
     while i < args.len() {
+        if args[i] == "--connect-antigravity" {
+            automatic = true;
+            i += 1;
+            continue;
+        }
         let value = args.get(i + 1).ok_or("Option requires a value")?;
         match args[i].as_str() {
             "--data" => directory = PathBuf::from(value),
@@ -183,11 +218,24 @@ fn run() -> Result<()> {
     if cdp == Some(0) {
         return Err("CDP port must be nonzero".into());
     }
+    if automatic && cdp.is_some() {
+        return Err("Use either --connect-antigravity or --cdp-port".into());
+    }
+    let port_source = if automatic {
+        Some(PortSource::ActiveFile(
+            PathBuf::from(std::env::var_os("APPDATA").ok_or("APPDATA is unavailable")?)
+                .join("Antigravity")
+                .join("DevToolsActivePort"),
+        ))
+    } else {
+        cdp.map(PortSource::Fixed)
+    };
     let app = Arc::new(App::open(directory)?);
     let server = tiny_http::Server::http("127.0.0.1:0")?;
     let address = server.server_addr().to_ip().ok_or("Expected IP address")?;
     let base = format!("http://127.0.0.1:{}/{}/", address.port(), app.token);
-    let session = json!({"pid":std::process::id(),"base":base,"cdpPort":cdp});
+    let session =
+        json!({"pid":std::process::id(),"base":base,"cdpPort":cdp,"autoConnect":automatic});
     std::fs::write(
         app.directory.join("session.json"),
         serde_json::to_vec_pretty(&session)?,
@@ -202,8 +250,8 @@ fn run() -> Result<()> {
         app.directory.join("Open-AGY-Custom-Themes.url").display()
     );
     let workers = agy_custom_themes::serve(server, app);
-    if let Some(port) = cdp {
-        std::thread::spawn(move || watch(port, base, selector));
+    if let Some(source) = port_source {
+        std::thread::spawn(move || watch(source, base, selector));
     }
     for worker in workers {
         let _ = worker.join();

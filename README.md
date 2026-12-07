@@ -43,13 +43,21 @@ Dừng bản đang chạy trước khi thay binary. Nếu đã đặt `CARGO_TAR
 
 ### 2. Kết nối Antigravity
 
-AGY phải có CDP loopback đang hoạt động. Script đọc port từ `DevToolsActivePort` của ứng dụng; nó không tự bật debug hoặc đổi thiết lập bảo mật.
+AGY cần bật CDP loopback. Với tùy chọn kết nối tự động, daemon chờ khi AGY chưa mở và đọc lại port từ `DevToolsActivePort` sau mỗi lần AGY khởi động. Nó không tự bật debug hoặc đổi thiết lập bảo mật.
 
 ```powershell
 .\scripts\Start-AGY-Custom-Themes.ps1 -ConnectAntigravity
 ```
 
-Sau khi kết nối, bấm ◐ trong AGY để mở Settings. Nếu script báo thiếu CDP, kiểm tra ứng dụng và cấu hình debug hiện có rồi chạy lại.
+Sau khi kết nối, bấm ◐ trong AGY để mở Settings. Nếu chưa thấy nút, kiểm tra cấu hình CDP hiện có; daemon vẫn chờ ở nền.
+
+### Tự chạy khi đăng nhập Windows
+
+```powershell
+.\scripts\Enable-AGY-Custom-Themes-Startup.ps1
+```
+
+Tác vụ `AGYCustomThemes` chạy dưới tài khoản hiện tại, không nâng quyền và không mở console. Nó chờ AGY, tự kết nối lại khi port thay đổi. Chỉ bật một công cụ inject theme; tắt hoặc gỡ tác vụ của bản cũ trước khi dùng bản này.
 
 ### 3. Dừng hoặc cập nhật
 
@@ -57,7 +65,7 @@ Sau khi kết nối, bấm ◐ trong AGY để mở Settings. Nếu script báo 
 .\scripts\Stop-AGY-Custom-Themes.ps1
 ```
 
-Script start/stop quản lý tiến trình AGY Custom Themes theo thư mục dữ liệu đã chọn. Chỉ chạy một daemon wallpaper trên cùng trang AGY. Khi sửa `web/client.js`, cần build lại vì Rust nhúng file này vào binary.
+Script start/stop quản lý tiến trình AGY Custom Themes theo thư mục dữ liệu đã chọn. Lệnh stop cũng dừng tác vụ khởi động của đúng checkout để tránh tự restart sau khi người dùng dừng. Chỉ chạy một daemon wallpaper trên cùng trang AGY. Khi sửa `web/client.js`, cần build lại vì Rust nhúng file này vào binary.
 
 ### Preview độc lập
 
@@ -153,7 +161,7 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo build --locked --release
 $env:AGY_THEMES_EXE = (Resolve-Path .\target\release\agy-custom-themes.exe)
 node --check web/client.js
-node --test tests/api.test.mjs tests/client.test.mjs
+node --test tests/api.test.mjs tests/client.test.mjs tests/reconnect.test.mjs
 git diff --check
 ```
 

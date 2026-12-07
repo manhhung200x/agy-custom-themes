@@ -15,11 +15,7 @@ if (Test-Path -LiteralPath $taskSession) {
 }
 $taskArguments = @('serve', '--data', ('"' + [IO.Path]::GetFullPath($DataDirectory) + '"'))
 if ($ConnectAntigravity) {
-    $taskPortFile = Join-Path $env:APPDATA 'Antigravity\DevToolsActivePort'
-    if (-not (Test-Path -LiteralPath $taskPortFile)) { throw 'Antigravity CDP port file is unavailable. Preview remains available without -ConnectAntigravity.' }
-    $taskPort = 0
-    if (-not [int]::TryParse((Get-Content -LiteralPath $taskPortFile -TotalCount 1), [ref]$taskPort) -or $taskPort -lt 1 -or $taskPort -gt 65535) { throw 'Invalid Antigravity CDP port.' }
-    $taskArguments += @('--cdp-port', $taskPort)
+    $taskArguments += '--connect-antigravity'
 }
 $taskStarted = Start-Process -FilePath $taskExecutable -ArgumentList $taskArguments -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $DataDirectory 'server.log') -RedirectStandardError (Join-Path $DataDirectory 'errors.log')
 $taskReady = $false
