@@ -10,20 +10,30 @@ pub type Result<T> = std::result::Result<T, Error>;
 pub const MAX_UPLOAD: u64 = 150 * 1024 * 1024;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
-#[serde(deny_unknown_fields)]
+#[serde(default, deny_unknown_fields)]
 pub struct Settings {
     pub enabled: bool,
     pub dim: u8,
     pub fit: String,
     pub selected: Option<String>,
+    pub gradient: String,
+    pub tint_start: String,
+    pub tint_end: String,
+    pub tint_opacity: u8,
+    pub readability: bool,
 }
 impl Default for Settings {
     fn default() -> Self {
         Self {
             enabled: true,
-            dim: 40,
+            dim: 55,
             fit: "cover".into(),
             selected: None,
+            gradient: "vertical".into(),
+            tint_start: "#182031".into(),
+            tint_end: "#090c14".into(),
+            tint_opacity: 25,
+            readability: true,
         }
     }
 }
@@ -31,6 +41,18 @@ impl Settings {
     pub fn validate(&self) -> Result<()> {
         if self.dim > 90 || !["cover", "contain"].contains(&self.fit.as_str()) {
             return Err("Invalid dim/fit setting".into());
+        }
+        let valid_color = |s: &str| {
+            s.len() == 7
+                && s.starts_with('#')
+                && s.as_bytes()[1..].iter().all(|b| b.is_ascii_hexdigit())
+        };
+        if self.tint_opacity > 80
+            || !["none", "solid", "vertical", "radial"].contains(&self.gradient.as_str())
+            || !valid_color(&self.tint_start)
+            || !valid_color(&self.tint_end)
+        {
+            return Err("Invalid gradient/color setting".into());
         }
         if self
             .selected
@@ -437,5 +459,28 @@ mod tests {
         let a = random_id().unwrap();
         assert_eq!(a.len(), 48);
         assert_ne!(a, random_id().unwrap());
+    }
+    #[test]
+    fn legacy_settings_gain_safe_gradient_defaults_and_reject_css_payloads() {
+        let settings: Settings =
+            serde_json::from_str(r#"{"enabled":true,"dim":45,"fit":"cover","selected":null}"#)
+                .unwrap();
+        assert_eq!(settings.gradient, "vertical");
+        assert!(settings.readability);
+        assert!(settings.validate().is_ok());
+        for color in ["url(x)", "#12345g", "#fff", "red;display:none"] {
+            assert!(Settings {
+                tint_start: color.into(),
+                ..Settings::default()
+            }
+            .validate()
+            .is_err());
+        }
+        assert!(Settings {
+            gradient: "url(x)".into(),
+            ..Settings::default()
+        }
+        .validate()
+        .is_err());
     }
 }

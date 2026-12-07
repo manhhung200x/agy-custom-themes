@@ -43,12 +43,16 @@ test('upload streams to the private library and range reads preserve bytes', asy
   assert.equal(invalid.status, 416);
 });
 test('settings persist and malformed settings, traversal and unsupported media are rejected', async () => {
-  const settings = { enabled: false, dim: 70, fit: 'contain', selected: name };
+  const defaults = (await (await fetch(base + 'state')).json()).settings;
+  const settings = { ...defaults, enabled: false, dim: 70, fit: 'contain', selected: name };
   const saved = await fetch(base + 'settings', { method: 'POST', body: JSON.stringify(settings) });
   assert.equal(saved.status, 200);
   assert.deepEqual((await (await fetch(base + 'state')).json()).settings, settings);
   assert.deepEqual(JSON.parse(await fs.readFile(path.join(directory, 'settings.json'), 'utf8')), settings);
   assert.equal((await fetch(base + 'settings', { method: 'POST', body: JSON.stringify({ ...settings, dim: 255 }) })).status, 400);
+  for (const invalid of [{ gradient: 'url(evil)' }, { tint_start: 'red;' }, { tint_opacity: 99 }]) {
+    assert.equal((await fetch(base + 'settings', { method: 'POST', body: JSON.stringify({ ...settings, ...invalid }) })).status, 400);
+  }
   assert.equal((await fetch(base + 'settings', { method: 'POST', body: '{' })).status, 400);
   assert.equal((await fetch(base + 'media/%2e%2e%2fsettings.json')).status, 404);
   assert.equal((await fetch(base + 'upload/test.svg', { method: 'POST', body: '<svg/>' })).status, 400);

@@ -33,4 +33,5 @@ for ($taskAttempt = 0; $taskAttempt -lt 100; $taskAttempt++) {
 }
 if (-not $taskReady) { throw 'Startup did not confirm readiness.' }
 Write-Output ('Started PID ' + $taskStarted.Id)
-Write-Output ('Open: ' + (Join-Path $DataDirectory 'Open-Hung-Wallpaper.url'))
+if ($ConnectAntigravity) { Write-Output 'Open settings with the wallpaper button inside Antigravity.' }
+else { Write-Output ('Standalone development preview: ' + (Join-Path $DataDirectory 'Open-Hung-Wallpaper.url')) }

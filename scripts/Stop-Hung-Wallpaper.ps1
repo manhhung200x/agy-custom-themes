@@ -8,4 +8,5 @@ $taskProcess = Get-Process -Id $taskCurrent.pid -ErrorAction SilentlyContinue
 if (-not $taskProcess) { Write-Output 'Already stopped.'; return }
 if ($taskProcess.Path -ne $taskExecutable) { throw 'PID belongs to a different executable; refusing to stop it.' }
 Stop-Process -Id $taskProcess.Id
+if (-not $taskProcess.WaitForExit(5000)) { throw 'Process did not stop within 5 seconds.' }
 Write-Output 'redRum-wallpaper stopped.'
