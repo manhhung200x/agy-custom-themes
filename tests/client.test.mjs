@@ -171,7 +171,7 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     for (const mode of ['dark','light']) {
       await evaluate("window.__hungWallpaper.destroy()");
       await evaluate(`(()=>{let s=document.getElementById('native-theme-test');if(!s){s=document.createElement('style');s.id='native-theme-test';document.head.append(s)}s.textContent='body{color:#f5f7ff}.opacity-50{opacity:.5}.text-muted-foreground{color:rgb(135,136,143)}body.light{color:#111827;background:#fff}body.light .body{background:#fff}body.light .side{background:#fafafa}';document.body.classList.toggle('light',${mode === 'light'});return true})()`);
-      const snapshot = "(()=>{const nodes=[document.querySelector('.agy-shell'),document.querySelector('.body'),document.querySelector('.side'),document.querySelector('.composer'),document.querySelector('#project-name'),document.querySelector('#project-name').parentElement];return nodes.map(e=>{const c=getComputedStyle(e);return {rect:e.getBoundingClientRect().toJSON(),color:c.color,bg:c.backgroundColor,background:c.backgroundImage,opacity:c.opacity,shadow:c.textShadow,filter:c.filter,backdrop:c.backdropFilter,isolation:c.isolation,position:c.position}})})()";
+      const snapshot = "(()=>{const nodes=[document.querySelector('.agy-shell'),document.querySelector('.body'),document.querySelector('.side'),document.querySelector('.composer'),document.querySelector('#project-name'),document.querySelector('#project-name').parentElement];return nodes.map(e=>{const c=getComputedStyle(e);return {rect:e.getBoundingClientRect().toJSON(),color:c.color,bg:c.backgroundColor,background:c.backgroundImage,opacity:c.opacity,shadow:c.textShadow,filter:c.filter,backdrop:c.backdropFilter,isolation:c.isolation,position:c.position,radius:c.borderRadius}})})()";
       const native = await evaluate(snapshot);
       await evaluate(`HungWallpaper(${JSON.stringify(base)},'[data-main-content-body=true]')`); await sleep(250);
       await evaluate("document.querySelector('#hung-wallpaper-launch').click()");
@@ -184,6 +184,10 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
       assert.ok(mode==='dark'?colors[0]>=240:colors[0]<40);
       assert.notEqual(await evaluate("getComputedStyle(document.querySelector('.bg-sidebar')).backdropFilter"),'none');
       assert.notEqual(await evaluate("getComputedStyle(document.querySelector('#redrum-settings')).backdropFilter"),'none');
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('.bg-sidebar')).borderTopLeftRadius"),'24px');
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('#redrum-settings')).borderTopLeftRadius"),'30px');
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('#redrum-settings select')).borderTopLeftRadius"),'14px');
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('#redrum-settings [data-modal-preview]')).borderTopLeftRadius"),'20px');
       await evaluate("(()=>{const e=document.querySelector('[aria-label=\"Liquid glass\"]');e.checked=false;e.dispatchEvent(new Event('change'))})()");
       assert.equal(await evaluate("getComputedStyle(document.querySelector('.bg-sidebar')).backdropFilter"),'none');
       await evaluate("(()=>{const e=document.querySelector('[aria-label=\"Ưu tiên chữ dễ đọc\"]');e.checked=false;e.dispatchEvent(new Event('change'))})()");

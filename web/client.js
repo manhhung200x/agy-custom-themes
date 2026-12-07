@@ -89,6 +89,25 @@ function HungWallpaper(base, selector) {
     '#redrum-settings[data-hw-glass] [role="status"]{color:var(--hw-glass-fg)}',
     '#redrum-settings[data-hw-glass] option{background:#172133;color:#f4f7fd}',
     '#redrum-settings[data-hw-glass]::backdrop{background:#060b145c}',
+    // Rounded lens hierarchy: only paint/compositing changes; native pane geometry is preserved.
+    '[data-redrum-glass-active]{--hw-glass-bg:rgba(22,30,47,.53);--hw-glass-control:rgba(75,91,121,.23);--hw-glass-edge:rgba(225,239,255,.32);--hw-glass-highlight:rgba(255,255,255,.48);--hw-glass-shadow:0 12px 32px #0208172b,0 2px 6px #02081718;--hw-glass-reflection:radial-gradient(ellipse at 0% 0%,#ffffff30,transparent 58%),linear-gradient(145deg,#ffffff15,transparent 42%,#a9cfff0a 72%,#ffffff12);--hw-glass-bevel:inset 0 1px 1px #ffffff66,inset 1px 0 1px #ffffff26,inset 0 -1px 1px #b8d9ff30,inset -1px 0 1px #ffffff14;--hw-radius-pane:24px;--hw-radius-control:14px}',
+    '[data-redrum-glass-active][data-redrum-glass-tone="light"]{--hw-glass-bg:rgba(244,249,255,.63);--hw-glass-control:rgba(255,255,255,.39);--hw-glass-edge:rgba(255,255,255,.8);--hw-glass-highlight:#fff;--hw-glass-shadow:0 12px 32px #29466c1c,0 2px 6px #29466c12;--hw-glass-reflection:radial-gradient(ellipse at 0% 0%,#ffffffaa,transparent 60%),linear-gradient(145deg,#ffffff55,transparent 45%,#aacfff18 76%,#ffffff44);--hw-glass-bevel:inset 0 1px 1px #fff,inset 1px 0 1px #ffffffb3,inset 0 -1px 1px #97b4da44,inset -1px 0 1px #ffffff80}',
+    '[data-hw-glass] .bg-sidebar,[data-hw-glass] [data-main-content-header],[data-hw-glass] [data-testid="agent-input-box"],[data-redrum-glass-active] :where([role="menu"],[role="dialog"]:not(#redrum-settings),.settings-modal-container){border-radius:var(--hw-radius-pane)!important;background-clip:padding-box;backdrop-filter:blur(18px) saturate(155%);box-shadow:var(--hw-glass-bevel),inset 0 0 0 1px var(--hw-glass-edge),var(--hw-glass-shadow)}',
+    '[data-hw-glass] :where([data-main-content-body],[data-side-panel-body],.agy-inset-shell){border-radius:var(--hw-radius-pane)!important;box-shadow:inset 0 1px 0 #ffffff24,inset 0 0 0 1px #ffffff18}',
+    '[data-hw-glass] .bg-sidebar :where(a,button),[data-hw-glass] [data-testid="pane-titlebar-toolbar"] button{border-radius:var(--hw-radius-control)!important;transition:background-color 180ms ease,box-shadow 180ms ease}',
+    '[data-hw-glass] .bg-sidebar :where(a,button):hover,[data-hw-glass] [data-testid="pane-titlebar-toolbar"] button:hover{background-image:var(--hw-glass-reflection)!important;box-shadow:var(--hw-glass-bevel),inset 0 0 0 1px var(--hw-glass-edge),0 3px 10px #0001}',
+    '#redrum-settings[data-hw-glass]{border-radius:30px;overflow:hidden;backdrop-filter:blur(24px) saturate(160%);box-shadow:var(--hw-glass-bevel),inset 0 0 0 1px #ffffff18,0 24px 72px #0005}',
+    '#redrum-settings[data-hw-glass] .hw-modal-header{border-radius:29px 29px 0 0;border-bottom-color:#ffffff14}',
+    '#redrum-settings[data-hw-glass] .hw-modal-body{gap:22px;scrollbar-width:thin;scrollbar-color:#a6bed84d transparent}',
+    '#redrum-settings[data-hw-glass] :where(select,button,input[type="color"],[data-candidate]){border-radius:var(--hw-radius-control)!important;box-shadow:var(--hw-glass-bevel),0 3px 10px #0001;transition:background-color 180ms ease,box-shadow 180ms ease}',
+    '#redrum-settings[data-hw-glass] button:not(:disabled):hover{background-color:var(--hw-glass-edge)!important;box-shadow:var(--hw-glass-bevel),0 4px 14px #0002}',
+    '#redrum-settings[data-hw-glass] .hw-modal-header button{width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:50%!important}',
+    '#redrum-settings[data-hw-glass] :where([data-modal-preview],[data-candidate] img,[data-candidate] video){border-radius:20px;box-shadow:inset 0 0 0 1px var(--hw-glass-edge)}',
+    '#redrum-settings[data-hw-glass] input[type="checkbox"]{accent-color:#80b9ef;cursor:pointer}',
+    '#redrum-settings[data-hw-glass] input[type="range"]{accent-color:#80b9ef;cursor:pointer;border-radius:999px}',
+    '#redrum-settings[data-hw-glass] :where(button,select,input):focus-visible{outline:2px solid #9acfff;outline-offset:3px}',
+    '@supports(corner-shape:squircle){[data-hw-glass] :where(.bg-sidebar,[data-main-content-header],[data-main-content-body],[data-side-panel-body],[data-testid="agent-input-box"]),#redrum-settings[data-hw-glass],#redrum-settings[data-hw-glass] :where(select,button,[data-modal-preview],[data-candidate]){corner-shape:squircle}}',
+    '@media(prefers-reduced-motion:reduce){[data-hw-glass] .bg-sidebar :where(a,button),[data-hw-glass] [data-testid="pane-titlebar-toolbar"] button,#redrum-settings[data-hw-glass] :where(select,button,input){transition:none!important}}',
   ].join('\n');
   document.head.append(style); own.add(style);
   const launch = el('button', { id: 'hung-wallpaper-launch', type: 'button' }, standalone ? 'Tùy chỉnh nền' : '◐');
