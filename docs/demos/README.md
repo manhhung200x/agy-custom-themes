@@ -1,5 +1,16 @@
 # GIF thao tác redRum-wallpaper
 
+## Quay thật trên máy Hùng
+
+Hai GIF này quay từ AGY thật bằng thao tác Windows, cắt vùng Settings; không chứa media/chat cá nhân.
+
+![Bật/tắt LG thật](live-agy-liquid-glass.gif)
+
+![Đổi ngôn ngữ thật](live-agy-language.gif)
+
+## Bộ demo mẫu tái tạo được
+
+
 Các GIF được quay từ code thật trong trình duyệt riêng, với workspace và wallpaper mẫu tự tạo. Không có nội dung chat, media cá nhân hoặc dữ liệu tài khoản. Quota trong demo là dữ liệu fixture để minh họa, không phải quota tài khoản thật.
 
 ## Settings và chuyển tab
