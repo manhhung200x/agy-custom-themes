@@ -12,6 +12,7 @@ function HungWallpaper(base, selector) {
   let observer = null, resizeObserver = null, raf = 0, refreshTimer = null, saveTimer = null;
   let saving = false, stopped = false, revision = 0, pendingFile = null, previewUrl = null, stagedPreview = false;
   const events = { signal: session.signal };
+  let quotaReadAt = 0, quotaSignature = '';
   function el(tag, attrs = {}, text = '') {
     const node = document.createElement(tag);
     Object.entries(attrs).forEach(([name, value]) => node.setAttribute(name, value));
@@ -50,6 +51,9 @@ function HungWallpaper(base, selector) {
     '[data-hw-glass] .bg-sidebar :where(a,button):hover,[data-hw-glass] [data-testid="pane-titlebar-toolbar"] button:hover{background-color:var(--hw-glass-control)!important;box-shadow:inset 0 0 0 1px var(--hw-glass-edge)}',
     '[data-hw-glass] .bg-sidebar a[aria-current="page"],[data-hw-glass] .bg-sidebar [data-state="active"]{background-color:var(--hw-glass-control)!important}',
     '#hung-wallpaper-launch{font:13px system-ui;cursor:pointer;flex:none;box-sizing:border-box}',
+    '#redrum-quota{position:fixed;z-index:20;display:flex;align-items:center;gap:12px;height:20px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;font:11px/20px system-ui;color:inherit;pointer-events:auto}',
+    '#redrum-quota[hidden]{display:none}#redrum-quota span{flex:none}#redrum-quota [data-low]{color:#eaa76d}',
+    '[data-redrum-glass-active] #redrum-quota{color:var(--hw-glass-fg);text-shadow:0 1px 2px #0006}',
     '#hung-wallpaper-launch[data-host]{position:static;width:28px;height:28px;padding:0;margin:0 4px;border:0;border-radius:6px;background:transparent;color:inherit}',
     '#hung-wallpaper-launch[data-host]:hover{background:#8882}',
     '#hung-wallpaper-launch:not([data-host]){padding:9px 12px;border:1px solid #414955;border-radius:8px;background:#202733;color:#f3f5f8;width:100%;margin-bottom:12px}',
@@ -119,6 +123,43 @@ function HungWallpaper(base, selector) {
     '[data-hw-glass] .agy-inset-shell>[class~="absolute"][class~="right-0"] [class*="--shell-canvas"]{background:transparent!important;border-radius:14px}',
   ].join('\n');
   document.head.append(style); own.add(style);
+  const quota = el('div', { id: 'redrum-quota', 'aria-label': 'Quota AGY còn lại', hidden: '' });
+  if (!standalone) { document.body.append(quota); own.add(quota); }
+  function updateQuota() {
+    if (standalone) return;
+    const composer = document.querySelector('[data-testid="agent-input-box"]');
+    if (!composer || document.hidden) { quota.hidden = true; return; }
+    const rect = composer.getBoundingClientRect();
+    quota.hidden = rect.width < 100 || rect.height < 1 || rect.bottom + 21 > innerHeight;
+    quota.style.left = rect.left + 'px'; quota.style.top = (rect.bottom + 2) + 'px'; quota.style.width = rect.width + 'px';
+    if (Date.now() - quotaReadAt < 2000) return;
+    quotaReadAt = Date.now();
+    // Read only the native account model quotas; never retain account identity/auth data.
+    let fiber = composer[Object.keys(composer).find(key => key.startsWith('__reactFiber'))], models;
+    for (let depth=0; fiber && depth<180; depth++, fiber=fiber.return) {
+      const list = fiber.memoizedProps?.value?.userStatus?.cascadeModelConfigData?.clientModelConfigs;
+      if (Array.isArray(list)) { models=list; break; }
+    }
+    const groups = new Map();
+    for (const model of models || []) {
+      const fraction = model.quotaInfo?.remainingFraction;
+      if (typeof fraction !== 'number' || !Number.isFinite(fraction) || fraction<0 || fraction>1) continue;
+      const seconds = Number(model.quotaInfo.resetTime?.seconds || 0);
+      const family = String(model.label || model.modelId || 'Model').replace(/\s*\([^)]*\)/g,'').trim();
+      const key = family+'|'+fraction+'|'+seconds;
+      if (!groups.has(key)) groups.set(key,{label:family,percent:Math.round(fraction*1000)/10,seconds});
+    }
+    const values = [...groups.values()], signature = JSON.stringify(values);
+    if (signature === quotaSignature) return;
+    quotaSignature = signature; quota.replaceChildren();
+    if (!values.length) { quota.append(el('span',{},'Quota: chưa đọc được dữ liệu AGY')); return; }
+    for (const value of values) {
+      const chip=el('span',{},value.label+': '+value.percent+'%');
+      if (value.percent<=10) chip.setAttribute('data-low','');
+      chip.title='Còn lại '+value.percent+'%'+(value.seconds?' · Khôi phục '+new Date(value.seconds*1000).toLocaleString('vi-VN'):'');
+      quota.append(chip);
+    }
+  }
   const launch = el('button', { id: 'hung-wallpaper-launch', type: 'button' }, standalone ? 'Tùy chỉnh nền' : '◐');
   launch.title = standalone ? 'Ẩn/hiện tùy chỉnh' : 'Thiết lập redRum-wallpaper';
   launch.setAttribute('aria-label', launch.title);
@@ -194,6 +235,7 @@ function HungWallpaper(base, selector) {
     raf = 0;
     if (stopped || document.hidden || !root || !layer) return;
     syncAppearance();
+    updateQuota();
     if (!standalone) {
       const host = toolbar();
       if (host && launch.parentElement !== host) host.prepend(launch);
@@ -415,7 +457,7 @@ function HungWallpaper(base, selector) {
     playback();
   }
   function scheduleRefresh() {
-    if (!document.hidden && !stopped) refreshTimer = setTimeout(async () => { await refresh(); scheduleRefresh(); }, 2000);
+    if (!document.hidden && !stopped) refreshTimer = setTimeout(async () => { await refresh(); updateQuota(); scheduleRefresh(); }, 2000);
   }
   document.addEventListener('visibilitychange', visibility, events);
   window.addEventListener('resize', scheduleGeometry, events);

@@ -53,4 +53,4 @@ Test trình duyệt dùng Edge headless với profile tạm riêng. Có thể đ
 
 `Ưu tiên chữ dễ đọc` tăng tương phản theo theme sáng/tối, làm rõ chữ Projects và tên dự án, đồng thời bỏ opacity làm chìm chữ ở sidebar. `Liquid glass` bật kính mờ, sắc phản chiếu, viền sáng và bóng cho sidebar, thanh công cụ, ô nhập, menu/dialog và cấu hình wallpaper. Có thể tắt riêng từng tùy chọn; tắt hình nền gỡ hiệu ứng khỏi giao diện gốc nhưng giữ các thiết lập.
 
-Phiên bản 0.1 tập trung vào nền và bảng điều khiển độc lập. Chưa có quota/token metrics, bộ chuyển tiếp Prism, hay số liệu mô phỏng. Không tuyên bố hoàn chỉnh tương đương Prism. Kết quả kiểm chứng thực tế được ghi trong `TEST_REPORT.md`.
+Phiên bản 0.1 có nền, bảng điều khiển độc lập và hàng quota dưới ô chat. Quota được đọc từ trạng thái model của AGY đang mở; rê chuột lên từng mục để xem giờ khôi phục. Các mức suy luận cùng model và cùng quota được gộp. Không gửi thêm yêu cầu tới nhà cung cấp; dữ liệu cập nhật theo trạng thái AGY. Khi AGY đổi cấu trúc hoặc chưa tải dữ liệu, hàng này báo chưa đọc được. Không có bộ chuyển tiếp Prism hay số liệu mô phỏng. Kết quả kiểm chứng thực tế được ghi trong `TEST_REPORT.md`.

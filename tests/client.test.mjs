@@ -133,6 +133,7 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     const hostFixture = fixture.replace('<aside class="side bg-sidebar">', '<div class=agy-shell style="display:flex;width:100%;height:100%"><aside class="side bg-sidebar">') + '</div>';
     const frame = (await call('Page.getFrameTree')).frameTree.frame.id;
     await call('Page.setDocumentContent', { frameId: frame, html: hostFixture });
+    await evaluate("document.querySelector('[data-testid=agent-input-box]').__reactFiber$quotaTest={memoizedProps:{value:{userStatus:{cascadeModelConfigData:{clientModelConfigs:[{label:'Gemini (High)',quotaInfo:{remainingFraction:.125,resetTime:{seconds:1900000000}}},{label:'Gemini (Low)',quotaInfo:{remainingFraction:.125,resetTime:{seconds:1900000000}}},{label:'Claude',quotaInfo:{remainingFraction:0}},{label:'Invalid',quotaInfo:{remainingFraction:4}}]}}}}}");
     const originalGeometry = await evaluate("(()=>{const r=document.querySelector('[data-main-content-body]'),c=document.querySelector('.composer');return {root:r.getBoundingClientRect().toJSON(),composer:c.getBoundingClientRect().toJSON(),position:getComputedStyle(r).position}})()");
     await evaluate(`HungWallpaper(${JSON.stringify(base)},'[data-main-content-body=true]')`); await sleep(250);
     const verifyBounds = async () => {
@@ -141,6 +142,9 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
       assert.equal(await evaluate("document.querySelector('#redrum-settings').open===false"), true);
     };
     await verifyBounds();
+    assert.equal(await evaluate("document.querySelector('#redrum-quota').textContent"),'Gemini: 12.5%Claude: 0%');
+    assert.equal(await evaluate("document.querySelectorAll('#redrum-quota span').length"),2);
+    assert.equal(await evaluate("document.querySelector('#redrum-quota span').title.includes('Khôi phục')"),true);
     assert.equal(await evaluate("getComputedStyle(document.querySelector('#native-fade')).backgroundImage"), 'none');
     const afterGeometry = await evaluate("(()=>{const r=document.querySelector('[data-main-content-body]'),c=document.querySelector('.composer');return {root:r.getBoundingClientRect().toJSON(),composer:c.getBoundingClientRect().toJSON(),position:getComputedStyle(r).position}})()");
     assert.deepEqual(afterGeometry, originalGeometry);
@@ -205,6 +209,7 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     }
     await evaluate("window.__hungWallpaper.destroy()");
     assert.equal(await evaluate("document.querySelector('.agy-shell').hasAttribute('data-hung-wallpaper-root')"), false);
+    assert.equal(await evaluate("document.querySelector('#redrum-quota')"),null);
     assert.equal(await evaluate("getComputedStyle(document.querySelector('#native-fade')).backgroundImage.includes('linear-gradient')"), true);
     await call('Browser.close');
   } finally {
