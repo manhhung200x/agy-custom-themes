@@ -8,4 +8,4 @@ Trước khi viết AGY Custom Themes, trợ lý đã từng xem và sửa dự 
 
 Các thư viện Rust là dependency bên thứ ba, có bản quyền và giấy phép riêng. `Cargo.lock` ghi phiên bản cụ thể. Dùng các thư viện này không tạo quan hệ fork với dự án wallpaper cũ.
 
-Người dùng nhập wallpaper của mình và lưu trên máy. Repo không nhận các ảnh wallpaper đó là tác phẩm do Hùng tạo. Các GIF demo mẫu dùng nền trừu tượng tự tạo; GIF quay AGY thật được cắt ở vùng Settings để loại preview và dữ liệu cá nhân.
+Người dùng nhập wallpaper của mình và lưu trên máy. Repo không nhận các ảnh wallpaper đó là tác phẩm do Hùng tạo. Các GIF demo dùng nền trừu tượng tự tạo và dữ liệu test.

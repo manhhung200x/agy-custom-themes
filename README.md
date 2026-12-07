@@ -6,21 +6,13 @@ AGY Custom Themes đặt ảnh hoặc video làm nền cho Antigravity trên Win
 
 Tên hiển thị là AGY Custom Themes. Crate, binary và repo dùng `agy-custom-themes`; dữ liệu mặc định ở `%LOCALAPPDATA%\AGYCustomThemes`.
 
-## Thao tác thật trong Antigravity
+## Demo
 
-Các GIF này ghi thao tác chuột và bàn phím trong AGY đang chạy trên máy. Vùng quay chỉ gồm các tùy chọn Settings, đã cắt phần preview, tên media, nội dung chat và thông tin tài khoản.
-
-### Bật/tắt Liquid Glass
-
-![Thao tác bật và tắt Liquid Glass trong AGY thật](docs/demos/live-agy-liquid-glass.gif)
+![Bật và tắt Liquid Glass trong AGY Custom Themes](docs/demos/04-glass-on-off.gif)
 
 Liquid Glass làm mờ nền phía sau các bề mặt điều khiển, bo góc và tạo khoảng hở giữa các khung. Khi tắt LG, khung lớn trở về bố cục gốc của AGY; ảnh nền, màu tùy chỉnh và các vùng trong suốt vẫn giữ. Ô nhập chat luôn bo góc 24 px khi wallpaper hoạt động.
 
-### Đổi ngôn ngữ ngay trong Settings
-
-![Thao tác chuyển English sang Tiếng Việt trong AGY thật](docs/demos/live-agy-language.gif)
-
-Chọn ngôn ngữ để đổi nhãn và hướng dẫn trong Settings. Ứng dụng lưu lựa chọn ngay; ngôn ngữ của AGY vẫn giữ nguyên. Cấu hình đã được khôi phục sau khi quay.
+GIF dùng client thật trong workspace mẫu, với wallpaper tự tạo. Các demo đổi ngôn ngữ, chỉnh màu, FPS và quota nằm bên dưới.
 
 ## Tính năng
 
@@ -120,7 +112,7 @@ Quota nằm ngay sau nút chọn model, cùng hàng với các nút điều khi�
 
 ## Các luồng minh họa bổ sung
 
-Các GIF sau chạy client thật trong workspace mẫu, với wallpaper tự tạo và quota test. Hai GIF đầu trang được quay trong AGY thật; bộ này dùng để thử lại các luồng mà không đụng vào dữ liệu cá nhân.
+Các GIF sau chạy client thật trong workspace mẫu, với wallpaper tự tạo và quota test. Chúng minh họa từng luồng thao tác mà không dùng dữ liệu cá nhân.
 
 ### Ba tab Settings
 
@@ -133,10 +125,6 @@ Các GIF sau chạy client thật trong workspace mẫu, với wallpaper tự t�
 ### Màu, độ đậm và blur
 
 ![Chỉnh màu và độ mờ khung chat](docs/demos/03-chat-colors.gif)
-
-### Bố cục LG bật/tắt
-
-![So sánh bố cục LG](docs/demos/04-glass-on-off.gif)
 
 ### Chọn FPS
 
