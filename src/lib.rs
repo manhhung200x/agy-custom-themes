@@ -1,0 +1,441 @@
+use serde::{Deserialize, Serialize};
+use std::fs;
+use std::io::{Read, Seek, SeekFrom};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use tiny_http::{Header, Method, Request, Response, Server, StatusCode};
+
+pub type Error = Box<dyn std::error::Error + Send + Sync>;
+pub type Result<T> = std::result::Result<T, Error>;
+pub const MAX_UPLOAD: u64 = 150 * 1024 * 1024;
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Settings {
+    pub enabled: bool,
+    pub dim: u8,
+    pub fit: String,
+    pub selected: Option<String>,
+}
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            dim: 40,
+            fit: "cover".into(),
+            selected: None,
+        }
+    }
+}
+impl Settings {
+    pub fn validate(&self) -> Result<()> {
+        if self.dim > 90 || !["cover", "contain"].contains(&self.fit.as_str()) {
+            return Err("Invalid dim/fit setting".into());
+        }
+        if self
+            .selected
+            .as_deref()
+            .is_some_and(|s| !valid_media_name(s))
+        {
+            return Err("Invalid media selection".into());
+        }
+        Ok(())
+    }
+}
+
+pub fn random_id() -> Result<String> {
+    let mut bytes = [0_u8; 24];
+    getrandom::getrandom(&mut bytes).map_err(|e| e.to_string())?;
+    Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
+}
+pub fn media_type(name: &str) -> Option<&'static str> {
+    match name.rsplit('.').next()?.to_ascii_lowercase().as_str() {
+        "mp4" => Some("video/mp4"),
+        "webm" => Some("video/webm"),
+        "jpg" | "jpeg" => Some("image/jpeg"),
+        "png" => Some("image/png"),
+        "webp" => Some("image/webp"),
+        "gif" => Some("image/gif"),
+        _ => None,
+    }
+}
+pub fn valid_media_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 160
+        && !name.starts_with('.')
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b))
+        && !name.contains("..")
+        && media_type(name).is_some()
+}
+pub fn byte_range(header: Option<&str>, size: u64) -> Result<(u64, u64)> {
+    if size == 0 {
+        return Err("Empty media".into());
+    }
+    let Some(value) = header else {
+        return Ok((0, size - 1));
+    };
+    let value = value
+        .strip_prefix("bytes=")
+        .ok_or("Unsupported range unit")?;
+    if value.contains(',') {
+        return Err("Multiple ranges not supported".into());
+    }
+    let (a, b) = value.split_once('-').ok_or("Malformed range")?;
+    if a.is_empty() {
+        let length: u64 = b.parse()?;
+        if length == 0 {
+            return Err("Zero suffix range".into());
+        }
+        return Ok((size.saturating_sub(length), size - 1));
+    }
+    let start: u64 = a.parse()?;
+    let end = if b.is_empty() {
+        size - 1
+    } else {
+        b.parse::<u64>()?.min(size - 1)
+    };
+    if start >= size || end < start {
+        return Err("Range not satisfiable".into());
+    }
+    Ok((start, end))
+}
+
+pub struct App {
+    pub directory: PathBuf,
+    pub token: String,
+    pub settings: Mutex<Settings>,
+}
+impl App {
+    pub fn open(directory: PathBuf) -> Result<Self> {
+        fs::create_dir_all(directory.join("media"))?;
+        let path = directory.join("settings.json");
+        let settings: Settings = if path.exists() {
+            serde_json::from_slice(&fs::read(path)?)?
+        } else {
+            Settings::default()
+        };
+        settings.validate()?;
+        Ok(Self {
+            directory,
+            token: random_id()?,
+            settings: Mutex::new(settings),
+        })
+    }
+    fn save(&self, settings: &Settings) -> Result<()> {
+        settings.validate()?;
+        if let Some(name) = &settings.selected {
+            if !self.directory.join("media").join(name).is_file() {
+                return Err("Selected file does not exist".into());
+            }
+        }
+        let temp = self.directory.join("settings.tmp");
+        fs::write(&temp, serde_json::to_vec_pretty(settings)?)?;
+        fs::rename(temp, self.directory.join("settings.json"))?;
+        Ok(())
+    }
+}
+fn header(name: &str, value: &str) -> Header {
+    Header::from_bytes(name, value).expect("valid header")
+}
+fn cors(request: &Request) -> Vec<Header> {
+    let mut headers = vec![
+        header("Cache-Control", "no-store"),
+        header("X-Content-Type-Options", "nosniff"),
+    ];
+    if let Some(origin) = request.headers().iter().find(|h| h.field.equiv("Origin")) {
+        let value = origin.value.as_str();
+        if loopback_origin(value) {
+            headers.push(header("Access-Control-Allow-Origin", value));
+            headers.push(header("Vary", "Origin"));
+            headers.push(header("Access-Control-Allow-Methods", "GET, POST, OPTIONS"));
+            headers.push(header("Access-Control-Allow-Headers", "Content-Type"));
+        }
+    }
+    headers
+}
+pub fn loopback_origin(value: &str) -> bool {
+    let Some(authority) = value
+        .strip_prefix("http://")
+        .or_else(|| value.strip_prefix("https://"))
+    else {
+        return false;
+    };
+    let Some((host, port)) = authority.rsplit_once(':') else {
+        return false;
+    };
+    ["127.0.0.1", "localhost"].contains(&host) && port.parse::<u16>().is_ok_and(|p| p > 0)
+}
+fn reply(request: Request, status: u16, mime: &str, body: impl Into<Vec<u8>>) {
+    let mut response = Response::from_data(body)
+        .with_status_code(status)
+        .with_header(header("Content-Type", mime));
+    for h in cors(&request) {
+        response.add_header(h);
+    }
+    let _ = request.respond(response);
+}
+fn safe_file(directory: &Path, name: &str) -> Result<fs::File> {
+    if !valid_media_name(name) {
+        return Err("Invalid filename".into());
+    }
+    let path = directory.join("media").join(name);
+    if fs::symlink_metadata(&path)?.file_type().is_symlink() {
+        return Err("Symlinks not allowed".into());
+    }
+    Ok(fs::File::open(path)?)
+}
+pub fn handle(mut request: Request, app: &App) {
+    let prefix = format!("/{}/", app.token);
+    let url = request.url().to_string();
+    let Some(route) = url.strip_prefix(&prefix) else {
+        reply(request, 404, "text/plain", "Not found");
+        return;
+    };
+    if let Some(origin) = request.headers().iter().find(|h| h.field.equiv("Origin")) {
+        if !loopback_origin(origin.value.as_str()) {
+            reply(request, 403, "text/plain", "Origin not allowed");
+            return;
+        }
+    }
+    if request.method() == &Method::Options {
+        reply(request, 204, "text/plain", Vec::new());
+        return;
+    }
+    match (request.method(), route) {
+        (&Method::Get, "") => reply(
+            request,
+            200,
+            "text/html; charset=utf-8",
+            include_str!("../web/index.html"),
+        ),
+        (&Method::Get, "client.js") => reply(
+            request,
+            200,
+            "text/javascript; charset=utf-8",
+            include_str!("../web/client.js"),
+        ),
+        (&Method::Get, "state") => {
+            let settings = app.settings.lock().unwrap().clone();
+            let mut library = Vec::new();
+            if let Ok(entries) = fs::read_dir(app.directory.join("media")) {
+                for e in entries.flatten() {
+                    let name = e.file_name().to_string_lossy().into_owned();
+                    if valid_media_name(&name) && e.file_type().is_ok_and(|t| t.is_file()) {
+                        library.push(serde_json::json!({"name":name,"bytes":e.metadata().map(|m|m.len()).unwrap_or(0),"kind":media_type(&name).unwrap()}));
+                    }
+                }
+            }
+            library.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
+            reply(
+                request,
+                200,
+                "application/json",
+                serde_json::json!({"settings":settings,"library":library}).to_string(),
+            );
+        }
+        (&Method::Post, "settings") => {
+            let mut body = Vec::new();
+            let result = request
+                .as_reader()
+                .take(16385)
+                .read_to_end(&mut body)
+                .map_err(|e| e.to_string())
+                .and_then(|_| {
+                    if body.len() > 16384 {
+                        Err("Settings too large".into())
+                    } else {
+                        Ok(())
+                    }
+                })
+                .and_then(|_| serde_json::from_slice::<Settings>(&body).map_err(|e| e.to_string()));
+            match result {
+                Ok(settings) => {
+                    let mut guard = app.settings.lock().unwrap();
+                    if app.save(&settings).is_ok() {
+                        *guard = settings;
+                        reply(request, 200, "application/json", "{\"ok\":true}");
+                    } else {
+                        reply(request, 400, "text/plain", "Invalid settings");
+                    }
+                }
+                Err(_) => reply(request, 400, "text/plain", "Invalid settings"),
+            }
+        }
+        (&Method::Post, route) if route.starts_with("upload/") => {
+            let name = route.trim_start_matches("upload/");
+            if !valid_media_name(name) {
+                reply(request, 400, "text/plain", "Unsupported filename");
+                return;
+            }
+            if request.body_length().is_none_or(|n| n as u64 > MAX_UPLOAD) {
+                reply(
+                    request,
+                    413,
+                    "text/plain",
+                    "File too large or missing length",
+                );
+                return;
+            }
+            let id = match random_id() {
+                Ok(v) => v,
+                Err(_) => {
+                    reply(request, 500, "text/plain", "Random source unavailable");
+                    return;
+                }
+            };
+            let stored = format!("{}_{}", &id[..16], name);
+            if !valid_media_name(&stored) {
+                reply(request, 400, "text/plain", "Filename too long");
+                return;
+            }
+            let temp = app.directory.join("media").join(format!("{id}.part"));
+            let result = (|| -> Result<()> {
+                let mut out = fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(&temp)?;
+                let size = std::io::copy(&mut request.as_reader().take(MAX_UPLOAD + 1), &mut out)?;
+                if size == 0 || size > MAX_UPLOAD {
+                    return Err("Invalid upload size".into());
+                }
+                out.sync_all()?;
+                drop(out);
+                fs::rename(&temp, app.directory.join("media").join(&stored))?;
+                Ok(())
+            })();
+            if result.is_ok() {
+                reply(
+                    request,
+                    200,
+                    "application/json",
+                    serde_json::json!({"name":stored}).to_string(),
+                );
+            } else {
+                let _ = fs::remove_file(temp);
+                reply(request, 400, "text/plain", "Upload failed");
+            }
+        }
+        (&Method::Get, route) if route.starts_with("media/") => {
+            let name = route.trim_start_matches("media/");
+            let Ok(mut file) = safe_file(&app.directory, name) else {
+                reply(request, 404, "text/plain", "Media not found");
+                return;
+            };
+            let Ok(meta) = file.metadata() else {
+                reply(request, 500, "text/plain", "Media unavailable");
+                return;
+            };
+            let size = meta.len();
+            let range = request
+                .headers()
+                .iter()
+                .find(|h| h.field.equiv("Range"))
+                .map(|h| h.value.as_str());
+            let Ok((start, end)) = byte_range(range, size) else {
+                let response = Response::empty(416)
+                    .with_header(header("Content-Range", &format!("bytes */{size}")));
+                let _ = request.respond(response);
+                return;
+            };
+            let status = if range.is_some() { 206 } else { 200 };
+            if file.seek(SeekFrom::Start(start)).is_err() {
+                reply(request, 500, "text/plain", "Read failed");
+                return;
+            }
+            let length = end - start + 1;
+            let mut headers = cors(&request);
+            headers.push(header("Content-Type", media_type(name).unwrap()));
+            headers.push(header("Accept-Ranges", "bytes"));
+            if status == 206 {
+                headers.push(header(
+                    "Content-Range",
+                    &format!("bytes {start}-{end}/{size}"),
+                ));
+            }
+            let response = Response::new(
+                StatusCode(status),
+                headers,
+                file.take(length),
+                Some(length as usize),
+                None,
+            );
+            let _ = request.respond(response);
+        }
+        _ => reply(request, 404, "text/plain", "Not found"),
+    }
+}
+pub fn serve(server: Server, app: Arc<App>) -> Vec<std::thread::JoinHandle<()>> {
+    let server = Arc::new(server);
+    (0..4)
+        .map(|_| {
+            let server = server.clone();
+            let app = app.clone();
+            std::thread::spawn(move || {
+                while let Ok(request) = server.recv() {
+                    handle(request, &app);
+                }
+            })
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn ranges() {
+        assert_eq!(byte_range(Some("bytes=4-8"), 10).unwrap(), (4, 8));
+        assert_eq!(byte_range(Some("bytes=-3"), 10).unwrap(), (7, 9));
+        assert_eq!(byte_range(Some("bytes=8-"), 10).unwrap(), (8, 9));
+        assert_eq!(byte_range(Some("bytes=0-99"), 10).unwrap(), (0, 9));
+        for s in [
+            "bytes=10-",
+            "bytes=-0",
+            "bytes=9-1",
+            "bytes=0-1,3-4",
+            "foo=0-1",
+        ] {
+            assert!(byte_range(Some(s), 10).is_err());
+        }
+        assert!(byte_range(None, 0).is_err());
+    }
+    #[test]
+    fn paths_and_origins() {
+        for s in [
+            "../x.mp4",
+            "a/one.mp4",
+            "a\\x.mp4",
+            ".x.mp4",
+            "x.svg",
+            "x..mp4",
+        ] {
+            assert!(!valid_media_name(s));
+        }
+        assert!(valid_media_name("abc_video.mp4"));
+        for o in [
+            "https://evil.test:123",
+            "http://127.0.0.1.evil:12",
+            "null",
+            "http://localhost:0",
+            "http://localhost:4/path",
+        ] {
+            assert!(!loopback_origin(o));
+        }
+        assert!(loopback_origin("https://127.0.0.1:1234"));
+    }
+    #[test]
+    fn settings_and_entropy() {
+        assert!(Settings::default().validate().is_ok());
+        assert!(Settings {
+            dim: 100,
+            ..Settings::default()
+        }
+        .validate()
+        .is_err());
+        let a = random_id().unwrap();
+        assert_eq!(a.len(), 48);
+        assert_ne!(a, random_id().unwrap());
+    }
+}

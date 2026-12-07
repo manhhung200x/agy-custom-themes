@@ -1,0 +1,49 @@
+# Hùng Wallpaper
+
+Ứng dụng nền ảnh/video cục bộ của Hùng, viết bằng Rust và JavaScript. Đây là repo mới với mã và lịch sử Git riêng, không fork/clone Prism hoặc agy-wallpaper. Các thư viện bên thứ ba được khai báo công khai trong `Cargo.toml` và khóa phiên bản trong `Cargo.lock`.
+
+## Chức năng
+
+- Thư viện ảnh/video lưu trên máy: PNG, JPEG, WebP, GIF, MP4, WebM; tối đa 150 MB mỗi tệp.
+- Chọn nền, bật/tắt, chỉnh độ tối và kiểu phủ khung.
+- Video dừng khi trang ẩn; không dùng vòng lặp quét DOM định kỳ.
+- Bảng điều khiển và bản xem trước độc lập; tùy chọn kết nối Antigravity qua CDP loopback.
+- Truyền video theo HTTP byte-range, bốn worker HTTP cố định, không nạp cả video vào RAM.
+- Không cần Node.js khi chạy; không gọi dịch vụ ngoài và không gửi ảnh/video ra mạng.
+
+## Build và chạy
+
+```powershell
+cargo build --locked --release
+.\target\release\hung-wallpaper.exe serve
+```
+
+Mở `Open-Hung-Wallpaper.url` trong `%LOCALAPPDATA%\HungWallpaper` để chọn tệp và xem thử. Dừng bằng Ctrl+C. Có thể đặt dữ liệu riêng bằng `serve --data D:\HungWallpaper`.
+
+Để chạy nền bản đã đóng gói (binary nằm trong `dist/`), dùng `scripts/Start-Hung-Wallpaper.ps1`. Dừng bằng `scripts/Stop-Hung-Wallpaper.ps1`. Hai script chỉ quản lý tiến trình Hung Wallpaper, không sửa startup hay dừng công cụ khác.
+
+Nếu Antigravity đã bật CDP, đọc port từ tệp `DevToolsActivePort` của đúng ứng dụng, rồi chạy:
+
+```powershell
+.\target\release\hung-wallpaper.exe serve --cdp-port PORT
+```
+
+Không tự mở port debug hoặc thay đổi cấu hình bảo mật của trình duyệt. Chỉ truyền port của Antigravity do bạn kiểm soát. Có thể đổi vùng gắn nền bằng `--selector CSS`. Giao diện DOM của ứng dụng có thể thay đổi, nên kiểm tra bản preview trước. Không chạy đồng thời hai bộ wallpaper trên cùng trang.
+
+## Kiểm thử
+
+```powershell
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+$env:HUNG_WALLPAPER_EXE = (Resolve-Path .\target\debug\hung-wallpaper.exe)
+node --test tests/api.test.mjs
+node --test tests/client.test.mjs
+```
+
+`data/`, video cá nhân và metadata phiên không được đưa vào Git. Mỗi lần chạy tạo URL quyền truy cập ngẫu nhiên mới; không chia sẻ tệp `session.json` hoặc shortcut điều khiển cho người khác.
+
+Test trình duyệt dùng Edge headless với profile tạm riêng. Có thể đặt `HUNG_BROWSER` để chọn một binary Chromium khác và `HUNG_TEST_VIDEO` để dùng video kiểm thử tự tạo. Bản Node.js này chỉ dùng lúc kiểm thử.
+
+## Phạm vi hiện tại
+
+Phiên bản 0.1 tập trung vào nền và bảng điều khiển độc lập. Chưa có quota/token metrics, bộ chuyển tiếp Prism, hay số liệu mô phỏng. Không tuyên bố hoàn chỉnh tương đương Prism. Kết quả kiểm chứng thực tế được ghi trong `TEST_REPORT.md`.
