@@ -26,23 +26,42 @@ fn pages(port: u16) -> Result<Vec<Page>> {
         format!("GET /json/list HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n")
             .as_bytes(),
     )?;
+    read_discovery(stream)
+}
+fn read_discovery(stream: impl Read) -> Result<Vec<Page>> {
+    let mut reader = std::io::BufReader::new(stream);
     let mut bytes = Vec::new();
-    stream.take(2 * 1024 * 1024).read_to_end(&mut bytes)?;
-    let split = bytes
-        .windows(4)
-        .position(|w| w == b"\r\n\r\n")
-        .ok_or("Invalid CDP response")?;
-    let headers = String::from_utf8_lossy(&bytes[..split]);
+    while !bytes.ends_with(b"\r\n\r\n") {
+        if bytes.len() >= 16384 {
+            return Err("CDP headers too large".into());
+        }
+        let mut byte = [0];
+        reader.read_exact(&mut byte)?;
+        bytes.push(byte[0]);
+    }
+    let headers = String::from_utf8_lossy(&bytes);
     if !headers.starts_with("HTTP/1.1 200") && !headers.starts_with("HTTP/1.0 200") {
         return Err("CDP HTTP failure".into());
     }
-    let body = &bytes[split + 4..];
     // Chromium's discovery endpoint sends Content-Length. Reject other encodings
     // rather than interpreting an untrusted response as instructions or a redirect.
     if headers.to_ascii_lowercase().contains("transfer-encoding:") {
         return Err("Unsupported CDP transfer encoding".into());
     }
-    Ok(serde_json::from_slice(body)?)
+    let length: usize = headers
+        .lines()
+        .filter_map(|line| line.split_once(':'))
+        .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
+        .ok_or("CDP Content-Length missing")?
+        .1
+        .trim()
+        .parse()?;
+    if length > 2 * 1024 * 1024 {
+        return Err("CDP body too large".into());
+    }
+    let mut body = vec![0; length];
+    reader.read_exact(&mut body)?;
+    Ok(serde_json::from_slice(&body)?)
 }
 fn renderer(base: &str, selector: &str) -> String {
     format!(
@@ -195,5 +214,37 @@ fn main() {
     if let Err(e) = run() {
         eprintln!("redRum-wallpaper: {e}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod discovery_tests {
+    use super::*;
+    struct NoEof(std::io::Cursor<Vec<u8>>);
+    impl Read for NoEof {
+        fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+            assert!(
+                self.0.position() < self.0.get_ref().len() as u64,
+                "Must not wait for connection EOF"
+            );
+            self.0.read(buffer)
+        }
+    }
+    #[test]
+    fn content_length_finishes_without_waiting_for_keepalive_close() {
+        let input = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n[]".to_vec();
+        assert!(read_discovery(NoEof(std::io::Cursor::new(input)))
+            .unwrap()
+            .is_empty());
+    }
+    #[test]
+    fn rejects_unbounded_and_truncated_discovery() {
+        for input in [
+            "HTTP/1.1 200 OK\r\nContent-Length: 9999999\r\n\r\n",
+            "HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\n[]",
+            "HTTP/1.1 403 Forbidden\r\nContent-Length: 2\r\n\r\n[]",
+        ] {
+            assert!(read_discovery(input.as_bytes()).is_err());
+        }
     }
 }
