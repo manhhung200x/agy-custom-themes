@@ -25,7 +25,7 @@ function HungWallpaper(base, selector) {
   }
   const style = el('style');
   style.textContent = [
-    '[data-hung-wallpaper-root]{isolation:isolate!important}',
+    '[data-hung-wallpaper-root][data-hw-full],[data-hung-wallpaper-root][data-hw-preview-active]{isolation:isolate!important}',
     '[data-hung-wallpaper-root][data-hw-full]{background:transparent!important}',
     '[data-hung-wallpaper-root][data-hw-relative]{position:relative!important}',
     '[data-hung-wallpaper-layer]{position:absolute;z-index:-1;overflow:hidden;pointer-events:none;background:#10131b;contain:paint}',
@@ -34,7 +34,21 @@ function HungWallpaper(base, selector) {
     '[data-hw-full] [data-hw-native-fade]{background-image:none!important}',
     '[data-hung-wallpaper-layer]>video,[data-hung-wallpaper-layer]>img{position:absolute;inset:0;height:100%;width:100%;display:block}',
     '[data-hw-shade]{position:absolute;inset:0;pointer-events:none}',
-    '[data-hw-readable] [data-testid="agent-response"] :where(p,li,td,th,h1,h2,h3,h4,blockquote){text-shadow:0 1px 3px #000b}',
+    '[data-hw-readable][data-hw-tone="dark"]{--hw-text-shadow:0 1px 2px #000,0 0 4px #000b;--hw-readable-fg:#f8faff;--hw-readable-muted:#eef2f8}',
+    '[data-hw-readable][data-hw-tone="light"]{--hw-text-shadow:0 1px 1px #fffc;--hw-readable-fg:#111827;--hw-readable-muted:#253248}',
+    '[data-hw-readable] [data-testid="agent-response"] :where(p,li,td,th,h1,h2,h3,h4,blockquote),[data-hw-readable] [data-testid="user-message"],[data-hw-readable] .bg-sidebar{color:var(--hw-readable-fg)!important;text-shadow:var(--hw-text-shadow)!important}',
+    '[data-hw-readable] .bg-sidebar :where(a,button,span,p,h2,h3,label),[data-hw-readable] [data-main-content-header] :where(a,button,span){text-shadow:var(--hw-text-shadow)!important}',
+    '[data-hw-readable] .bg-sidebar :where(.text-muted-foreground,.text-secondary-foreground,.text-foreground){color:var(--hw-readable-muted)!important}',
+    '[data-hw-readable] .bg-sidebar :where(.opacity-50,.opacity-60,.opacity-70,.opacity-75){opacity:1!important}',
+    '[data-hw-readable] .bg-sidebar [data-hw-project-label]{color:var(--hw-readable-fg)!important;font-weight:600!important;opacity:1!important}',
+    '[data-redrum-glass-active]{--hw-glass-fg:#f4f7fd;--hw-glass-bg:rgba(20,27,43,.76);--hw-glass-control:rgba(38,47,67,.64);--hw-glass-edge:rgba(255,255,255,.24);--hw-glass-highlight:rgba(255,255,255,.16);--hw-glass-shadow:0 10px 32px #0003;--hw-glass-reflection:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.025) 45%,rgba(130,180,255,.06))}',
+    '[data-redrum-glass-active][data-redrum-glass-tone="light"]{--hw-glass-fg:#142034;--hw-glass-bg:rgba(250,253,255,.82);--hw-glass-control:rgba(255,255,255,.7);--hw-glass-edge:rgba(255,255,255,.9);--hw-glass-highlight:rgba(255,255,255,.9);--hw-glass-shadow:0 8px 28px #18345125;--hw-glass-reflection:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,.1) 50%,rgba(150,190,235,.1))}',
+    '[data-hw-glass] .bg-sidebar,[data-hw-glass] [data-main-content-header],[data-hw-glass] [data-testid="agent-input-box"], [data-redrum-glass-active] :where([role="menu"],[role="dialog"]:not(#redrum-settings),.settings-modal-container){background-color:var(--hw-glass-bg)!important;background-image:var(--hw-glass-reflection)!important;backdrop-filter:blur(12px) saturate(135%);box-shadow:inset 0 1px 0 var(--hw-glass-highlight),inset 0 0 0 1px var(--hw-glass-edge),var(--hw-glass-shadow);color:var(--hw-glass-fg)}',
+    '[data-hw-glass] [data-main-content-body],[data-hw-glass] [data-side-panel-body]{background-image:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.015))!important;box-shadow:inset 0 1px 0 var(--hw-glass-highlight),inset 0 0 0 1px var(--hw-glass-edge)}',
+    '[data-hw-glass] [data-testid="agent-input-box"]{border-radius:16px}',
+    '[data-hw-glass] .bg-sidebar :where(a,button){border-radius:8px}',
+    '[data-hw-glass] .bg-sidebar :where(a,button):hover,[data-hw-glass] [data-testid="pane-titlebar-toolbar"] button:hover{background-color:var(--hw-glass-control)!important;box-shadow:inset 0 0 0 1px var(--hw-glass-edge)}',
+    '[data-hw-glass] .bg-sidebar a[aria-current="page"],[data-hw-glass] .bg-sidebar [data-state="active"]{background-color:var(--hw-glass-control)!important}',
     '#hung-wallpaper-launch{font:13px system-ui;cursor:pointer;flex:none;box-sizing:border-box}',
     '#hung-wallpaper-launch[data-host]{position:static;width:28px;height:28px;padding:0;margin:0 4px;border:0;border-radius:6px;background:transparent;color:inherit}',
     '#hung-wallpaper-launch[data-host]:hover{background:#8882}',
@@ -67,6 +81,14 @@ function HungWallpaper(base, selector) {
     '#redrum-settings [data-modal-preview]>video,#redrum-settings [data-modal-preview]>img{position:absolute;inset:0;width:100%;height:100%;display:block}',
     '#redrum-settings .hw-preview-text{position:absolute;inset:18px;color:#f1f5f9;line-height:1.7;white-space:pre-line;text-shadow:0 1px 3px #000b;pointer-events:none}',
     '@media(max-width:760px){#redrum-settings .hw-modal-body{grid-template-columns:1fr}#redrum-settings [data-modal-preview]{position:relative;max-height:220px}}',
+    '#redrum-settings[data-hw-glass]{background-color:var(--hw-glass-bg);background-image:var(--hw-glass-reflection);color:var(--hw-glass-fg);border-color:var(--hw-glass-edge);backdrop-filter:blur(16px) saturate(145%);box-shadow:inset 0 1px 0 var(--hw-glass-highlight),0 22px 80px #0005}',
+    '#redrum-settings[data-hw-glass] #hung-wallpaper-panel{color:var(--hw-glass-fg)}',
+    '#redrum-settings[data-hw-glass] .hw-modal-header{border-color:var(--hw-glass-edge);background:var(--hw-glass-reflection)}',
+    '#redrum-settings[data-hw-glass] :where(select,button,input[type="color"]){background-color:var(--hw-glass-control)!important;background-image:var(--hw-glass-reflection)!important;color:var(--hw-glass-fg)!important;border-color:var(--hw-glass-edge)!important;box-shadow:inset 0 1px 0 var(--hw-glass-highlight),0 2px 8px #0001}',
+    '#redrum-settings[data-hw-glass] [data-candidate]{background:var(--hw-glass-control);border-color:var(--hw-glass-edge)}',
+    '#redrum-settings[data-hw-glass] [role="status"]{color:var(--hw-glass-fg)}',
+    '#redrum-settings[data-hw-glass] option{background:#172133;color:#f4f7fd}',
+    '#redrum-settings[data-hw-glass]::backdrop{background:#060b145c}',
   ].join('\n');
   document.head.append(style); own.add(style);
   const launch = el('button', { id: 'hung-wallpaper-launch', type: 'button' }, standalone ? 'Tùy chỉnh nền' : '◐');
@@ -81,6 +103,7 @@ function HungWallpaper(base, selector) {
   [['cover', 'Phủ đầy khung'], ['contain', 'Giữ toàn khung']].forEach(([value, text]) => fit.append(el('option', { value }, text)));
   const dim = el('input', { type: 'range', min: '0', max: '90', 'aria-label': 'Độ tối' });
   const readable = el('input', { type: 'checkbox', 'aria-label': 'Ưu tiên chữ dễ đọc' });
+  const glass = el('input', { type: 'checkbox', 'aria-label': 'Liquid glass' });
   const gradient = el('select', { 'aria-label': 'Kiểu gradient' });
   [['none', 'Không phủ màu'], ['solid', 'Một màu'], ['vertical', 'Gradient dọc'], ['radial', 'Gradient tỏa tròn']].forEach(([value, text]) => gradient.append(el('option', { value }, text)));
   const colorStart = el('input', { type: 'color', 'aria-label': 'Màu đầu' });
@@ -104,7 +127,7 @@ function HungWallpaper(base, selector) {
   candidate.append(candidateTitle, candidateMedia, actions);
   const label = (text, child, check = false) => { const node = el('label', check ? { class: 'hw-check' } : {}, text); node.append(child); return node; };
   const colors = el('div', { class: 'hw-colors' }); colors.append(label('Màu đầu', colorStart), label('Màu cuối', colorEnd));
-  panel.append(label('Bật hình nền', enabled, true), select, add, remove, deleteBox, upload, candidate, label('Độ tối', dim), label('Ưu tiên chữ dễ đọc', readable, true), label('Cách hiển thị', fit), label('Lớp phủ màu', gradient), colors, label('Độ phủ màu', tint), message);
+  panel.append(label('Bật hình nền', enabled, true), select, add, remove, deleteBox, upload, candidate, label('Độ tối', dim), label('Ưu tiên chữ dễ đọc', readable, true), label('Liquid glass', glass, true), label('Cách hiển thị', fit), label('Lớp phủ màu', gradient), colors, label('Độ phủ màu', tint), message);
   const dialog = el('dialog', { id: 'redrum-settings', 'aria-label': 'Cấu hình redRum-wallpaper' });
   const dialogHeader = el('header', { class: 'hw-modal-header' });
   const close = el('button', { type: 'button', 'aria-label': 'Đóng cấu hình' }, '×');
@@ -131,7 +154,9 @@ function HungWallpaper(base, selector) {
   function restoreRoot() {
     if (!root) return;
     root.querySelectorAll('[data-hw-native-fade]').forEach(node => node.removeAttribute('data-hw-native-fade'));
-    delete root.dataset.hungWallpaperRoot; delete root.dataset.hwReadable; delete root.dataset.hwRelative; delete root.dataset.hwFull;
+    root.querySelectorAll('[data-hw-project-label]').forEach(node => node.removeAttribute('data-hw-project-label'));
+    delete root.dataset.hungWallpaperRoot; delete root.dataset.hwReadable; delete root.dataset.hwRelative; delete root.dataset.hwFull; delete root.dataset.hwGlass; delete root.dataset.hwTone; delete root.dataset.hwPreviewActive;
+    document.documentElement.removeAttribute('data-redrum-glass-active'); document.documentElement.removeAttribute('data-redrum-glass-tone');
   }
   function releaseMedia() {
     if (media?.tagName === 'VIDEO') { media.pause(); media.removeAttribute('src'); media.load(); }
@@ -140,6 +165,7 @@ function HungWallpaper(base, selector) {
   function geometry() {
     raf = 0;
     if (stopped || document.hidden || !root || !layer) return;
+    syncAppearance();
     if (!standalone) {
       const host = toolbar();
       if (host && launch.parentElement !== host) host.prepend(launch);
@@ -188,6 +214,24 @@ function HungWallpaper(base, selector) {
     const hex = /^#[a-f0-9]{6}$/i.test(color || '') ? color.slice(1) : '111827';
     return 'rgba(' + [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',') + ',' + opacity + ')';
   }
+  function syncAppearance() {
+    if (!root || !settings) return;
+    const active = settings.enabled && Boolean(stagedPreview && previewUrl || settings.selected);
+    const rgb = getComputedStyle(root).color.match(/[\d.]+/g)?.slice(0,3).map(Number) || [240,240,240];
+    const tone = .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2] < 140 ? 'light' : 'dark';
+    root.setAttribute('data-hw-tone', tone);
+    root.toggleAttribute('data-hw-glass', active && settings.glass);
+    dialog.toggleAttribute('data-hw-glass', active && settings.glass);
+    document.documentElement.toggleAttribute('data-redrum-glass-active', active && settings.glass);
+    if (active && settings.glass) document.documentElement.setAttribute('data-redrum-glass-tone', tone);
+    else document.documentElement.removeAttribute('data-redrum-glass-tone');
+    const side = root.querySelector('.bg-sidebar');
+    if (side) {
+      side.querySelectorAll('.truncate').forEach(node => {
+        if (node.getAttribute('data-hw-project-label') !== '1') node.setAttribute('data-hw-project-label', '1');
+      });
+    }
+  }
   function paint() {
     if (!layer || !settings) return;
     const url = stagedPreview && previewUrl ? previewUrl : (settings.selected ? base + 'media/' + encodeURIComponent(settings.selected) : '');
@@ -195,7 +239,9 @@ function HungWallpaper(base, selector) {
     root.toggleAttribute('data-hw-readable', active && settings.readability);
     root.toggleAttribute('data-hw-relative', active && needsPosition);
     root.toggleAttribute('data-hw-full', active && !standalone);
+    root.toggleAttribute('data-hw-preview-active', active && standalone);
     layer.hidden = !active;
+    syncAppearance();
     const video = stagedPreview && pendingFile ? pendingFile.type.startsWith('video/') || /\.(mp4|webm)$/i.test(pendingFile.name) : /\.(mp4|webm)$/i.test(settings.selected || '');
     if ((media?.getAttribute('data-source') || '') !== url) {
       releaseMedia(); media?.remove(); media = null;
@@ -212,7 +258,7 @@ function HungWallpaper(base, selector) {
     const a = rgba(settings.tint_start, settings.tint_opacity / 100), b = rgba(settings.tint_end, settings.tint_opacity / 100);
     const gradients = { none: '', solid: 'linear-gradient(' + a + ',' + a + ')', vertical: 'linear-gradient(180deg,' + a + ',' + b + ')', radial: 'radial-gradient(ellipse at 30% 20%,' + a + ',' + b + ')' };
     const background = [];
-    if (settings.readability) background.push('linear-gradient(180deg,rgba(3,7,14,.45),rgba(3,7,14,.72))');
+    if (settings.readability) background.push(root.getAttribute('data-hw-tone') === 'light' ? 'linear-gradient(180deg,rgba(250,252,255,.62),rgba(244,248,255,.78))' : 'linear-gradient(180deg,rgba(3,7,14,.62),rgba(3,7,14,.82))');
     if (gradients[settings.gradient]) background.push(gradients[settings.gradient]);
     shade.style.backgroundImage = background.length ? background.join(',') : 'none';
     previewName.textContent = pendingFile?.name || (settings.selected ? settings.selected.replace(/^[a-f0-9]+_/, '') : 'Chưa chọn nền');
@@ -243,6 +289,7 @@ function HungWallpaper(base, selector) {
     select.value = settings.selected || ''; dim.value = settings.dim; fit.value = settings.fit; enabled.checked = settings.enabled;
     gradient.value = settings.gradient; colorStart.value = settings.tint_start; colorEnd.value = settings.tint_end;
     tint.value = settings.tint_opacity; readable.checked = settings.readability;
+    glass.checked = settings.glass;
     remove.disabled = !settings.selected;
   }
   async function refresh() {
@@ -262,7 +309,7 @@ function HungWallpaper(base, selector) {
   function changed() {
     if (!settings) return;
     revision++;
-    settings = { enabled: enabled.checked, selected: select.value || null, dim: Number(dim.value), fit: fit.value, gradient: gradient.value, tint_start: colorStart.value, tint_end: colorEnd.value, tint_opacity: Number(tint.value), readability: readable.checked };
+    settings = { enabled: enabled.checked, selected: select.value || null, dim: Number(dim.value), fit: fit.value, gradient: gradient.value, tint_start: colorStart.value, tint_end: colorEnd.value, tint_opacity: Number(tint.value), readability: readable.checked, glass: glass.checked };
     paint(); clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
       saveTimer = null; saving = true;
@@ -271,7 +318,7 @@ function HungWallpaper(base, selector) {
       finally { saving = false; }
     }, 180);
   }
-  [select, fit, enabled, gradient, readable].forEach(node => node.addEventListener('change', changed, events));
+  [select, fit, enabled, gradient, readable, glass].forEach(node => node.addEventListener('change', changed, events));
   [dim, tint, colorStart, colorEnd].forEach(node => node.addEventListener('input', changed, events));
   function clearCandidate() {
     candidateMedia.querySelectorAll('video').forEach(video => { video.pause(); video.removeAttribute('src'); video.load(); });

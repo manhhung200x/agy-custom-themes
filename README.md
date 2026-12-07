@@ -51,4 +51,6 @@ Test trình duyệt dùng Edge headless với profile tạm riêng. Có thể đ
 
 ## Phạm vi hiện tại
 
+`Ưu tiên chữ dễ đọc` tăng tương phản theo theme sáng/tối, làm rõ chữ Projects và tên dự án, đồng thời bỏ opacity làm chìm chữ ở sidebar. `Liquid glass` bật kính mờ, sắc phản chiếu, viền sáng và bóng cho sidebar, thanh công cụ, ô nhập, menu/dialog và cấu hình wallpaper. Có thể tắt riêng từng tùy chọn; tắt hình nền gỡ hiệu ứng khỏi giao diện gốc nhưng giữ các thiết lập.
+
 Phiên bản 0.1 tập trung vào nền và bảng điều khiển độc lập. Chưa có quota/token metrics, bộ chuyển tiếp Prism, hay số liệu mô phỏng. Không tuyên bố hoàn chỉnh tương đương Prism. Kết quả kiểm chứng thực tế được ghi trong `TEST_REPORT.md`.

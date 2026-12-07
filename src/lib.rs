@@ -21,6 +21,7 @@ pub struct Settings {
     pub tint_end: String,
     pub tint_opacity: u8,
     pub readability: bool,
+    pub glass: bool,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -34,6 +35,7 @@ impl Default for Settings {
             tint_end: "#090c14".into(),
             tint_opacity: 25,
             readability: true,
+            glass: true,
         }
     }
 }

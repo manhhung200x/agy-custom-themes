@@ -129,8 +129,8 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     assert.equal(await evaluate("document.querySelectorAll('#hung-wallpaper-launch').length"), 1);
     await evaluate("window.__hungWallpaper.destroy()");
     assert.equal(await evaluate("document.querySelectorAll('#hung-wallpaper-launch,[data-hung-wallpaper-layer]').length"), 0);
-    const fixture = '<style>html,body{margin:0;width:100%;height:100%;font:14px sans-serif}body{display:flex}.side{width:140px;flex:none}.app{display:flex;flex:1;min-width:0;flex-direction:column}.head{height:40px;flex:none;display:flex;justify-content:flex-end}.toolbar{display:flex;align-items:center}.body{position:relative;isolation:auto;display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden;background:rgb(7,7,8)}.scroll{flex:1;min-height:0;overflow:auto}.composer{height:100px;flex:none}.tools{width:180px;flex:none}</style><aside class=side></aside><section class=app><header class=head data-main-content-header=true><div class=toolbar data-testid=pane-titlebar-toolbar><button id=native-tool>Native tool</button></div></header><div class=body data-main-content-body=true><div class=scroll data-testid=autoscroll-viewport><div style="height:1800px">Conversation</div></div><div class="pointer-events-none bottom-0" id=native-fade style="position:absolute;left:16px;right:16px;bottom:100px;height:48px;background-image:linear-gradient(to top,black,transparent)"></div><form class=composer><div data-testid=agent-input-box><textarea></textarea></div></form></div></section><aside class=tools data-side-panel-body=true></aside>';
-    const hostFixture = fixture.replace('<aside class=side>', '<div class=agy-shell style="display:flex;width:100%;height:100%"><aside class=side>') + '</div>';
+    const fixture = '<style>html,body{margin:0;width:100%;height:100%;font:14px sans-serif}body{display:flex}.side{width:140px;flex:none}.app{display:flex;flex:1;min-width:0;flex-direction:column}.head{height:40px;flex:none;display:flex;justify-content:flex-end}.toolbar{display:flex;align-items:center}.body{position:relative;isolation:auto;display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden;background:rgb(7,7,8)}.scroll{flex:1;min-height:0;overflow:auto}.composer{height:100px;flex:none}.tools{width:180px;flex:none}</style><aside class="side bg-sidebar"><div class="opacity-50"><span class="truncate text-muted-foreground" id="project-name">Projects</span></div><a class="text-muted-foreground">code</a></aside><section class=app><header class=head data-main-content-header=true><div class=toolbar data-testid=pane-titlebar-toolbar><button id=native-tool>Native tool</button></div></header><div class=body data-main-content-body=true><div class=scroll data-testid=autoscroll-viewport><div style="height:1800px">Conversation</div></div><div class="pointer-events-none bottom-0" id=native-fade style="position:absolute;left:16px;right:16px;bottom:100px;height:48px;background-image:linear-gradient(to top,black,transparent)"></div><form class=composer><div data-testid=agent-input-box><textarea></textarea></div></form></div></section><aside class=tools data-side-panel-body=true></aside>';
+    const hostFixture = fixture.replace('<aside class="side bg-sidebar">', '<div class=agy-shell style="display:flex;width:100%;height:100%"><aside class="side bg-sidebar">') + '</div>';
     const frame = (await call('Page.getFrameTree')).frameTree.frame.id;
     await call('Page.setDocumentContent', { frameId: frame, html: hostFixture });
     const originalGeometry = await evaluate("(()=>{const r=document.querySelector('[data-main-content-body]'),c=document.querySelector('.composer');return {root:r.getBoundingClientRect().toJSON(),composer:c.getBoundingClientRect().toJSON(),position:getComputedStyle(r).position}})()");
@@ -167,6 +167,35 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     await sleep(200);
     assert.equal(await evaluate("document.querySelector('[data-hung-wallpaper-layer] video')?.paused ?? false"), false);
     for (const width of [760, 1100]) { await call('Emulation.setDeviceMetricsOverride', { width, height: 700, deviceScaleFactor: 1, mobile: false }); await sleep(150); await verifyBounds(); }
+    // Readability must remove ancestor opacity, and glass must never blur text itself.
+    for (const mode of ['dark','light']) {
+      await evaluate("window.__hungWallpaper.destroy()");
+      await evaluate(`(()=>{let s=document.getElementById('native-theme-test');if(!s){s=document.createElement('style');s.id='native-theme-test';document.head.append(s)}s.textContent='body{color:#f5f7ff}.opacity-50{opacity:.5}.text-muted-foreground{color:rgb(135,136,143)}body.light{color:#111827;background:#fff}body.light .body{background:#fff}body.light .side{background:#fafafa}';document.body.classList.toggle('light',${mode === 'light'});return true})()`);
+      const snapshot = "(()=>{const nodes=[document.querySelector('.agy-shell'),document.querySelector('.body'),document.querySelector('.side'),document.querySelector('.composer'),document.querySelector('#project-name'),document.querySelector('#project-name').parentElement];return nodes.map(e=>{const c=getComputedStyle(e);return {rect:e.getBoundingClientRect().toJSON(),color:c.color,bg:c.backgroundColor,background:c.backgroundImage,opacity:c.opacity,shadow:c.textShadow,filter:c.filter,backdrop:c.backdropFilter,isolation:c.isolation,position:c.position}})})()";
+      const native = await evaluate(snapshot);
+      await evaluate(`HungWallpaper(${JSON.stringify(base)},'[data-main-content-body=true]')`); await sleep(250);
+      await evaluate("document.querySelector('#hung-wallpaper-launch').click()");
+      await evaluate("(()=>{for(const label of ['Liquid glass','Ưu tiên chữ dễ đọc','Bật nền']){const e=document.querySelector('[aria-label=\"'+label+'\"]');e.checked=true;e.dispatchEvent(new Event('change'));}return true})()");
+      const geometry = await evaluate("document.querySelector('.composer').getBoundingClientRect().toJSON()");
+      assert.deepEqual(geometry,native[3].rect);
+      const readable = await evaluate("(()=>{const e=document.querySelector('#project-name'),c=getComputedStyle(e);let o=1;for(let p=e;p;p=p.parentElement)o*=Number(getComputedStyle(p).opacity);return {opacity:o,color:c.color,shadow:c.textShadow,filter:c.filter}})()");
+      assert.equal(readable.opacity,1);assert.notEqual(readable.shadow,'none');assert.equal(readable.filter,'none');
+      const colors=readable.color.match(/[0-9.]+/g).map(Number);
+      assert.ok(mode==='dark'?colors[0]>=240:colors[0]<40);
+      assert.notEqual(await evaluate("getComputedStyle(document.querySelector('.bg-sidebar')).backdropFilter"),'none');
+      assert.notEqual(await evaluate("getComputedStyle(document.querySelector('#redrum-settings')).backdropFilter"),'none');
+      await evaluate("(()=>{const e=document.querySelector('[aria-label=\"Liquid glass\"]');e.checked=false;e.dispatchEvent(new Event('change'))})()");
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('.bg-sidebar')).backdropFilter"),'none');
+      await evaluate("(()=>{const e=document.querySelector('[aria-label=\"Ưu tiên chữ dễ đọc\"]');e.checked=false;e.dispatchEvent(new Event('change'))})()");
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('#project-name').parentElement).opacity"),'0.5');
+      await evaluate("(()=>{for(const label of ['Liquid glass','Ưu tiên chữ dễ đọc']){const e=document.querySelector('[aria-label=\"'+label+'\"]');e.checked=true;e.dispatchEvent(new Event('change'));}const e=document.querySelector('[aria-label=\"Bật nền\"]');e.checked=false;e.dispatchEvent(new Event('change'));return true})()"); await sleep(250);
+      assert.deepEqual(await evaluate(snapshot),native);
+      assert.equal(await evaluate("document.documentElement.hasAttribute('data-redrum-glass-active')"),false);
+      assert.equal(await evaluate("document.querySelector('#redrum-settings').open"),true);
+      await evaluate("document.querySelector('#redrum-settings').close();document.querySelector('#hung-wallpaper-launch').click()");
+      assert.equal(await evaluate("document.querySelector('#redrum-settings').open"),true);
+      await evaluate("(()=>{const e=document.querySelector('[aria-label=\"Bật nền\"]');e.checked=true;e.dispatchEvent(new Event('change'));document.querySelector('#redrum-settings').close()})()"); await sleep(250);
+    }
     await evaluate("window.__hungWallpaper.destroy()");
     assert.equal(await evaluate("document.querySelector('.agy-shell').hasAttribute('data-hung-wallpaper-root')"), false);
     assert.equal(await evaluate("getComputedStyle(document.querySelector('#native-fade')).backgroundImage.includes('linear-gradient')"), true);
