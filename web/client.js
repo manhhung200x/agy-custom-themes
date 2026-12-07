@@ -108,6 +108,15 @@ function HungWallpaper(base, selector) {
     '#redrum-settings[data-hw-glass] :where(button,select,input):focus-visible{outline:2px solid #9acfff;outline-offset:3px}',
     '@supports(corner-shape:squircle){[data-hw-glass] :where(.bg-sidebar,[data-main-content-header],[data-main-content-body],[data-side-panel-body],[data-testid="agent-input-box"]),#redrum-settings[data-hw-glass],#redrum-settings[data-hw-glass] :where(select,button,[data-modal-preview],[data-candidate]){corner-shape:squircle}}',
     '@media(prefers-reduced-motion:reduce){[data-hw-glass] .bg-sidebar :where(a,button),[data-hw-glass] [data-testid="pane-titlebar-toolbar"] button,#redrum-settings[data-hw-glass] :where(select,button,input){transition:none!important}}',
+    // The host toolbar paints an opaque shell-canvas behind its trailing buttons/fade.
+    // Clear that paint without clipping the toolbar: its popovers must remain usable.
+    '[data-hw-glass] [data-main-content-header]{--shell-canvas:transparent}',
+    '[data-hw-glass] [data-main-content-header] [class*="--shell-canvas"]{background-color:transparent!important;background-image:none!important}',
+    '[data-hw-glass] [data-main-content-header]{border-radius:20px!important;box-shadow:var(--hw-glass-bevel),inset 0 0 0 1px var(--hw-glass-edge)}',
+    '[data-hw-glass] [data-main-content-header]>div{border-radius:inherit;corner-shape:inherit}',
+    '[data-hw-glass] .agy-inset-shell{border-radius:0!important;box-shadow:none}',
+    '[data-hw-glass] .agy-inset-shell>[class~="absolute"][class~="right-0"]{--shell-canvas:transparent}',
+    '[data-hw-glass] .agy-inset-shell>[class~="absolute"][class~="right-0"] [class*="--shell-canvas"]{background:transparent!important;border-radius:14px}',
   ].join('\n');
   document.head.append(style); own.add(style);
   const launch = el('button', { id: 'hung-wallpaper-launch', type: 'button' }, standalone ? 'Tùy chỉnh nền' : '◐');
