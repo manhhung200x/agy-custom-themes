@@ -56,6 +56,6 @@ test('settings persist and malformed settings, traversal and unsupported media a
 });
 test('preview is self-contained and does not fetch third-party resources', async () => {
   const html = await (await fetch(base)).text(); const js = await (await fetch(base + 'client.js')).text();
-  assert.ok(html.includes('Hùng Wallpaper')); assert.ok(js.includes('function HungWallpaper'));
+  assert.ok(html.includes('redRum-wallpaper')); assert.ok(js.includes('function HungWallpaper'));
   assert.equal(/https?:\/\//.test(html + js), false);
 });

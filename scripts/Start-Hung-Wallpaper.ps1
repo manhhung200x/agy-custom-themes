@@ -11,7 +11,7 @@ $taskSession = Join-Path $DataDirectory 'session.json'
 if (Test-Path -LiteralPath $taskSession) {
     $taskPrevious = Get-Content -LiteralPath $taskSession -Raw | ConvertFrom-Json
     $taskProcess = Get-Process -Id $taskPrevious.pid -ErrorAction SilentlyContinue
-    if ($taskProcess -and $taskProcess.Path -eq $taskExecutable) { throw 'Hung Wallpaper is already running. Stop it before restarting.' }
+    if ($taskProcess -and $taskProcess.Path -eq $taskExecutable) { throw 'redRum-wallpaper is already running. Stop it before restarting.' }
 }
 $taskArguments = @('serve', '--data', ('"' + [IO.Path]::GetFullPath($DataDirectory) + '"'))
 if ($ConnectAntigravity) {
@@ -28,7 +28,7 @@ for ($taskAttempt = 0; $taskAttempt -lt 100; $taskAttempt++) {
         $taskCurrent = Get-Content -LiteralPath $taskSession -Raw | ConvertFrom-Json
         if ($taskCurrent.pid -eq $taskStarted.Id) { $taskReady = $true; break }
     }
-    if ($taskStarted.HasExited) { throw 'Hung Wallpaper exited; inspect errors.log in the data directory.' }
+    if ($taskStarted.HasExited) { throw 'redRum-wallpaper exited; inspect errors.log in the data directory.' }
     Start-Sleep -Milliseconds 50
 }
 if (-not $taskReady) { throw 'Startup did not confirm readiness.' }

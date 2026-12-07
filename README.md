@@ -1,4 +1,4 @@
-# Hùng Wallpaper
+# redRum-wallpaper
 
 Ứng dụng nền ảnh/video cục bộ của Hùng, viết bằng Rust và JavaScript. Đây là repo mới với mã và lịch sử Git riêng, không fork/clone Prism hoặc agy-wallpaper. Các thư viện bên thứ ba được khai báo công khai trong `Cargo.toml` và khóa phiên bản trong `Cargo.lock`.
 
@@ -20,7 +20,7 @@ cargo build --locked --release
 
 Mở `Open-Hung-Wallpaper.url` trong `%LOCALAPPDATA%\HungWallpaper` để chọn tệp và xem thử. Dừng bằng Ctrl+C. Có thể đặt dữ liệu riêng bằng `serve --data D:\HungWallpaper`.
 
-Để chạy nền bản đã đóng gói (binary nằm trong `dist/`), dùng `scripts/Start-Hung-Wallpaper.ps1`. Dừng bằng `scripts/Stop-Hung-Wallpaper.ps1`. Hai script chỉ quản lý tiến trình Hung Wallpaper, không sửa startup hay dừng công cụ khác.
+Để chạy nền bản đã đóng gói (binary nằm trong `dist/`), dùng `scripts/Start-Hung-Wallpaper.ps1`. Dừng bằng `scripts/Stop-Hung-Wallpaper.ps1`. Hai script chỉ quản lý tiến trình redRum-wallpaper, không sửa startup hay dừng công cụ khác.
 
 Nếu Antigravity đã bật CDP, đọc port từ tệp `DevToolsActivePort` của đúng ứng dụng, rồi chạy:
 

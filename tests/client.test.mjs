@@ -59,7 +59,7 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
       if (await evaluate("!!document.querySelector('#hung-wallpaper-panel select option')")) break;
       await sleep(50);
     }
-    assert.equal(await evaluate('document.title'), 'Hùng Wallpaper');
+    assert.equal(await evaluate('document.title'), 'redRum-wallpaper');
     assert.equal(await evaluate("document.querySelectorAll('#hung-wallpaper-launch').length"), 1);
     await evaluate("document.querySelector('#hung-wallpaper-launch').click()");
     assert.equal(await evaluate("document.querySelector('#hung-wallpaper-panel').hidden"), false);

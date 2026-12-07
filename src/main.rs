@@ -138,7 +138,7 @@ fn watch(port: u16, base: String, selector: String) {
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() || args[0] == "--help" {
-        println!("Hung Wallpaper 0.1.0\n  serve [--data DIRECTORY] [--cdp-port PORT] [--selector CSS]\n\nWithout --cdp-port, only the independent preview/control panel runs.\nOpen the Open-Hung-Wallpaper.url file in your data directory. Ctrl+C stops the process.");
+        println!("redRum-wallpaper 0.1.0\n  serve [--data DIRECTORY] [--cdp-port PORT] [--selector CSS]\n\nWithout --cdp-port, only the independent preview/control panel runs.\nOpen the Open-Hung-Wallpaper.url file in your data directory. Ctrl+C stops the process.");
         return Ok(());
     }
     if args[0] != "serve" {
@@ -178,7 +178,7 @@ fn run() -> Result<()> {
         format!("[InternetShortcut]\r\nURL={base}\r\n"),
     )?;
     println!(
-        "Hung Wallpaper ready on loopback port {}.\nControl panel shortcut: {}",
+        "redRum-wallpaper ready on loopback port {}.\nControl panel shortcut: {}",
         address.port(),
         app.directory.join("Open-Hung-Wallpaper.url").display()
     );
@@ -193,7 +193,7 @@ fn run() -> Result<()> {
 }
 fn main() {
     if let Err(e) = run() {
-        eprintln!("Hung Wallpaper: {e}");
+        eprintln!("redRum-wallpaper: {e}");
         std::process::exit(1);
     }
 }

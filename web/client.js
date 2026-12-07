@@ -35,8 +35,8 @@ function HungWallpaper(base, selector) {
   `;
   document.head.appendChild(style); own.add(style);
   const launch = element('button', { id: 'hung-wallpaper-launch', 'aria-expanded': 'false' }, '◐ Nền');
-  const panel = element('section', { id: 'hung-wallpaper-panel', hidden: '', 'aria-label': 'Thiết lập Hùng Wallpaper' });
-  const title = element('strong', {}, 'Hùng Wallpaper');
+  const panel = element('section', { id: 'hung-wallpaper-panel', hidden: '', 'aria-label': 'Thiết lập redRum-wallpaper' });
+  const title = element('strong', {}, 'redRum-wallpaper');
   const enabled = element('input', { type: 'checkbox', 'aria-label': 'Bật nền' });
   const select = element('select', { 'aria-label': 'Chọn nền' });
   const fit = element('select', { 'aria-label': 'Cách hiển thị' });
