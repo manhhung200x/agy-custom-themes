@@ -8,17 +8,34 @@ function HungWallpaper(base, selector) {
   const session = new AbortController(), own = new Set();
   let settings = null, root = null, viewport = null, layer = null, media = null, shade = null;
   let previewMedia = null;
+  let focused = document.hasFocus();
+  const videoSurfaces = new Map();
+  const imageSurfaces = new Map();
   let needsPosition = false;
   let observer = null, resizeObserver = null, raf = 0, refreshTimer = null, saveTimer = null;
   let saving = false, stopped = false, revision = 0, pendingFile = null, previewUrl = null, stagedPreview = false;
   const events = { signal: session.signal };
   let quotaReadAt = 0, quotaSignature = '';
+  const languages = ['vi','en','ja','ko','zh'];
+  let uiLanguage = 'vi';
+  const uiText = {"Settings":["Cài đặt","Settings","設定","설정","设置"],"Wallpaper":["Wallpaper","Wallpaper","壁紙","배경화면","壁纸"],"Appearance":["Giao diện","Appearance","外観","모양","外观"],"Performance":["Hiệu năng","Performance","パフォーマンス","성능","性能"],"Ngôn ngữ":["Ngôn ngữ","Language","言語","언어","语言"],"Bật hình nền":["Bật wallpaper","Enable wallpaper","壁紙を有効にする","배경화면 사용","启用壁纸"],"Bật nền":["Bật wallpaper","Enable wallpaper","壁紙を有効にする","배경화면 사용","启用壁纸"],"Chọn nền":["Thư viện","Library","ライブラリ","라이브러리","素材库"],"Chưa chọn nền":["Chọn wallpaper…","Choose a wallpaper…","壁紙を選択…","배경화면 선택…","选择壁纸…"],"Chọn ảnh hoặc video":["Thêm ảnh hoặc video","Add photo or video","画像・動画を追加","사진 또는 동영상 추가","添加图片或视频"],"Xóa nền đã chọn":["Xóa khỏi thư viện","Remove from library","ライブラリから削除","라이브러리에서 삭제","从素材库删除"],"Xác nhận xóa":["Xóa wallpaper","Delete wallpaper","壁紙を削除","배경화면 삭제","删除壁纸"],"Giữ lại":["Giữ lại","Keep it","残す","유지","保留"],"Thêm vào thư viện":["Thêm vào thư viện","Add to library","ライブラリに追加","라이브러리에 추가","添加到素材库"],"Hủy":["Hủy","Cancel","キャンセル","취소","取消"],"Độ tối":["Làm tối nền","Dim wallpaper","壁紙の暗さ","배경 어둡게","壁纸亮度遮罩"],"Ưu tiên chữ dễ đọc":["Tăng độ rõ của chữ","Improve text contrast","文字を読みやすくする","텍스트 대비 높이기","增强文字对比度"],"Liquid glass":["Liquid Glass","Liquid Glass","Liquid Glass","Liquid Glass","Liquid Glass"],"Cách hiển thị":["Cách căn ảnh","Image fit","画像の表示方法","이미지 맞춤","图片适应方式"],"Phủ đầy khung":["Lấp đầy","Fill","画面いっぱい","채우기","填充"],"Giữ toàn khung":["Vừa khung","Fit","全体を表示","맞추기","适应"],"FPS hình nền":["Giới hạn FPS","Frame rate limit","フレームレート上限","프레임 속도 제한","帧率限制"],"Không giới hạn":["Không giới hạn","Unlimited","無制限","제한 없음","无限制"],"Kiểu gradient":["Phủ màu nền","Color overlay","カラーオーバーレイ","색상 오버레이","颜色叠加"],"Lớp phủ màu":["Phủ màu nền","Color overlay","カラーオーバーレイ","색상 오버레이","颜色叠加"],"Không phủ màu":["Tắt","Off","オフ","끄기","关闭"],"Một màu":["Màu đơn","Solid color","単色","단색","纯色"],"Gradient dọc":["Gradient dọc","Linear gradient","縦グラデーション","선형 그라데이션","线性渐变"],"Gradient tỏa tròn":["Gradient tròn","Radial gradient","円形グラデーション","원형 그라데이션","径向渐变"],"Màu đầu":["Màu chính","Primary color","メインカラー","기본 색상","主色"],"Màu cuối":["Màu phụ","Secondary color","サブカラー","보조 색상","辅助色"],"Độ phủ màu":["Độ đậm màu","Overlay opacity","色の不透明度","색상 불투명도","叠加不透明度"],"Bề mặt khung chat":["Khung chat","Chat surface","チャットの背景","채팅 배경","聊天背景"],"Kiểu nền khung chat":["Kiểu hiển thị","Surface style","背景スタイル","배경 스타일","背景样式"],"Liquid glass theo nền":["Kính mờ","Frosted glass","すりガラス","반투명 유리","磨砂玻璃"],"Gradient":["Gradient","Gradient","グラデーション","그라데이션","渐变"],"Màu đặc":["Màu đơn","Solid color","単色","단색","纯色"],"Dùng màu lớp phủ hình nền":["Đồng bộ màu wallpaper","Match wallpaper colors","壁紙の色に合わせる","배경화면 색상 동기화","同步壁纸颜色"],"Màu đầu khung chat":["Màu chính","Primary color","メインカラー","기본 색상","主色"],"Màu cuối khung chat":["Màu phụ","Secondary color","サブカラー","보조 색상","辅助色"],"Độ phủ khung chat":["Độ đậm nền chat","Chat opacity","チャットの不透明度","채팅 불투명도","聊天不透明度"],"Độ mờ kính khung chat":["Độ mờ kính","Background blur","ぼかし","배경 흐림","背景模糊"],"Đóng cấu hình":["Đóng cài đặt","Close settings","設定を閉じる","설정 닫기","关闭设置"],"Xem trước hình nền\nChữ mẫu để kiểm tra độ tương phản.":["Preview","Preview","プレビュー","미리보기","预览"],"Auto save":["Thay đổi được lưu tự động","Changes save automatically","変更は自動保存されます","변경 사항은 자동 저장됩니다","更改会自动保存"],"Performance hint":["Tự dừng khi thu nhỏ hoặc chuyển sang ứng dụng khác. FPS thực tế tùy video và màn hình.","Pauses when minimized or unfocused. Actual FPS depends on your video and display.","最小化・非アクティブ時は自動停止。実際のFPSは動画と画面に依存します。","최소화하거나 다른 앱으로 전환하면 일시 정지합니다. 실제 FPS는 영상과 화면에 따라 달라집니다.","最小化或切换应用时自动暂停。实际帧率取决于视频和显示器。"],"Glass hint":["Bo góc và hiệu ứng kính. Tắt để dùng bố cục gốc, vẫn giữ wallpaper.","Rounded glass surfaces. Turn off for the original layout while keeping your wallpaper.","角丸とガラス効果。オフにすると壁紙を残して元のレイアウトに戻ります。","유리 효과와 둥근 모서리. 끄면 배경은 유지하고 기본 레이아웃을 사용합니다.","圆角与玻璃效果。关闭后保留壁纸，恢复原始布局。"],"Color hint":["Tắt đồng bộ để chọn màu riêng cho khung chat.","Turn off matching to choose custom chat colors.","同期をオフにするとチャットの色を個別に選べます。","동기화를 끄면 채팅 색상을 직접 선택할 수 있습니다.","关闭同步可自定义聊天颜色。"],"Xóa khỏi thư viện":["Xóa khỏi thư viện","Remove from library","ライブラリから削除","라이브러리에서 삭제","从素材库删除"],"Xem trước":["Xem trước","Preview","プレビュー","미리보기","预览"],"Không đọc được tệp nền này.":["Không mở được wallpaper này.","Could not open this wallpaper.","この壁紙を開けません。","배경화면을 열 수 없습니다.","无法打开此壁纸。"],"Chọn ảnh/video hỗ trợ, tối đa 150 MB.":["Chọn ảnh hoặc video hợp lệ, tối đa 150 MB.","Choose a supported photo or video, up to 150 MB.","対応する画像・動画を選択してください（最大150 MB）。","지원되는 사진 또는 동영상을 선택하세요(최대 150 MB).","请选择支持的图片或视频，最大 150 MB。"]};
+  uiText['Cấu hình redRum-wallpaper']=uiText.Settings;
+  uiText['Thiết lập redRum-wallpaper']=uiText.Settings;
+  uiText['Tùy chỉnh nền']=uiText.Settings;
+  const t = key => uiText[key]?.[languages.indexOf(uiLanguage)] || key;
+  const surfaceNodes = new Set();
+  const surfaceStyle = el('style'); document.head.append(surfaceStyle); own.add(surfaceStyle);
   function el(tag, attrs = {}, text = '') {
     const node = document.createElement(tag);
     Object.entries(attrs).forEach(([name, value]) => node.setAttribute(name, value));
-    node.textContent = text; return node;
+    if(uiText[text])node.setAttribute('data-i18n',text);
+    if(attrs['aria-label']){
+      if(tag==='input'||tag==='select')node.setAttribute('data-setting-label',attrs['aria-label']);
+      if(uiText[attrs['aria-label']]){node.setAttribute('data-i18n-aria',attrs['aria-label']);node.setAttribute('aria-label',t(attrs['aria-label']));}
+    }
+    node.textContent = t(text); return node;
   }
-  function status(text = '') { message.textContent = text; message.hidden = !text; }
+  function status(text = '') { message.textContent = t(text); message.hidden = !text; }
   async function api(path, options = {}) {
     const response = await fetch(base + path, { ...options, credentials: 'omit', signal: session.signal });
     if (!response.ok) throw Error('Không thực hiện được (' + response.status + ')');
@@ -33,7 +50,7 @@ function HungWallpaper(base, selector) {
     '[data-hung-wallpaper-root][data-hw-full] [data-hung-wallpaper-layer]{position:fixed;inset:0}',
     '[data-hw-full] [data-main-content-body],[data-hw-full] [data-side-panel-body],[data-hw-full] .bg-sidebar,[data-hw-full] .agy-inset-shell{background-color:transparent!important}',
     '[data-hw-full] [data-hw-native-fade]{background-image:none!important}',
-    '[data-hung-wallpaper-layer]>video,[data-hung-wallpaper-layer]>img{position:absolute;inset:0;height:100%;width:100%;display:block}',
+    '[data-hung-wallpaper-layer]>video,[data-hung-wallpaper-layer]>img,[data-hung-wallpaper-layer]>canvas{position:absolute;inset:0;height:100%;width:100%;display:block}',
     '[data-hw-shade]{position:absolute;inset:0;pointer-events:none}',
     '[data-hw-readable][data-hw-tone="dark"]{--hw-text-shadow:0 1px 2px #000,0 0 4px #000b;--hw-readable-fg:#f8faff;--hw-readable-muted:#eef2f8}',
     '[data-hw-readable][data-hw-tone="light"]{--hw-text-shadow:0 1px 1px #fffc;--hw-readable-fg:#111827;--hw-readable-muted:#253248}',
@@ -51,8 +68,8 @@ function HungWallpaper(base, selector) {
     '[data-hw-glass] .bg-sidebar :where(a,button):hover,[data-hw-glass] [data-testid="pane-titlebar-toolbar"] button:hover{background-color:var(--hw-glass-control)!important;box-shadow:inset 0 0 0 1px var(--hw-glass-edge)}',
     '[data-hw-glass] .bg-sidebar a[aria-current="page"],[data-hw-glass] .bg-sidebar [data-state="active"]{background-color:var(--hw-glass-control)!important}',
     '#hung-wallpaper-launch{font:13px system-ui;cursor:pointer;flex:none;box-sizing:border-box}',
-    '#redrum-quota{position:fixed;z-index:20;display:flex;align-items:center;justify-content:safe flex-end;gap:6px;height:20px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;font:11px/18px system-ui;color:inherit;pointer-events:auto}',
-    '#redrum-quota[hidden],#redrum-quota-details[hidden]{display:none}#redrum-quota button{display:flex;align-items:center;gap:5px;flex:none;border:1px solid #91a6c12e;border-radius:999px;padding:0 7px;height:20px;font:inherit;color:inherit;background:#202735eb;cursor:pointer}#redrum-quota button:hover{border-color:#9dcfff99}#redrum-quota button:focus-visible{outline:2px solid #9acfff;outline-offset:-2px}#redrum-quota [data-low]{color:#f5b980}',
+    '#redrum-quota{position:relative;display:flex;align-items:center;flex:0 1 auto;min-width:54px;max-width:140px;margin-left:8px;height:28px;overflow:hidden;white-space:nowrap;font:12px/20px system-ui;color:inherit;pointer-events:auto}',
+    '#redrum-quota[hidden],#redrum-quota-details[hidden]{display:none}#redrum-quota button{display:flex;align-items:center;gap:5px;flex:0 1 auto;min-width:0;overflow:hidden;border:0;border-radius:8px;padding:0 4px;height:28px;font:inherit;color:inherit;background:#202735eb;cursor:pointer}#redrum-quota button:hover{border-color:#9dcfff99}#redrum-quota button:focus-visible{outline:2px solid #9acfff;outline-offset:-2px}#redrum-quota [data-low]{color:#f5b980}',
     '#redrum-quota [data-ring]{width:9px;height:9px;border-radius:50%;background:conic-gradient(currentColor var(--quota-fill),#91a6c133 0);mask:radial-gradient(transparent 45%,#000 50%);flex:none}',
     '#redrum-quota-details{position:fixed;z-index:10000;box-sizing:border-box;width:320px;max-width:calc(100vw - 24px);max-height:300px;overflow:auto;padding:14px;border:1px solid #a1bad54d;border-radius:18px;background:#172030f5;color:#f3f7ff;font:12px/1.5 system-ui;box-shadow:0 12px 36px #0005}#redrum-quota-details h3{font:600 13px system-ui;margin:0 0 10px}#redrum-quota-details p{margin:10px 0}#redrum-quota-details small{display:block;opacity:.8}',
     '[data-redrum-glass-active] #redrum-quota{color:var(--hw-glass-fg);text-shadow:0 1px 2px #0006}',
@@ -85,7 +102,7 @@ function HungWallpaper(base, selector) {
     '#redrum-settings .hw-modal-body{display:flex;flex-direction:column;gap:18px;padding:22px;max-height:calc(100vh - 130px);overflow:auto}',
     '#redrum-settings [data-modal-preview]{position:relative;width:100%;aspect-ratio:16/9;max-height:45vh;overflow:hidden;background:#080b12;border:1px solid #303744;border-radius:10px}',
     '#redrum-settings [data-preview-name]{display:block;margin:0 0 10px;overflow-wrap:anywhere;font-weight:600}',
-    '#redrum-settings [data-modal-preview]>video,#redrum-settings [data-modal-preview]>img{position:absolute;inset:0;width:100%;height:100%;display:block}',
+    '#redrum-settings [data-modal-preview]>video,#redrum-settings [data-modal-preview]>img,#redrum-settings [data-modal-preview]>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}',
     '#redrum-settings .hw-preview-text{position:absolute;inset:18px;color:#f1f5f9;line-height:1.7;white-space:pre-line;text-shadow:0 1px 3px #000b;pointer-events:none}',
     '@media(max-width:760px){#redrum-settings .hw-modal-body{grid-template-columns:1fr}#redrum-settings [data-modal-preview]{position:relative;max-height:220px}}',
     '#redrum-settings[data-hw-glass]{background-color:var(--hw-glass-bg);background-image:var(--hw-glass-reflection);color:var(--hw-glass-fg);border-color:var(--hw-glass-edge);backdrop-filter:blur(16px) saturate(145%);box-shadow:inset 0 1px 0 var(--hw-glass-highlight),0 22px 80px #0005}',
@@ -117,13 +134,61 @@ function HungWallpaper(base, selector) {
     '@media(prefers-reduced-motion:reduce){[data-hw-glass] .bg-sidebar :where(a,button),[data-hw-glass] [data-testid="pane-titlebar-toolbar"] button,#redrum-settings[data-hw-glass] :where(select,button,input){transition:none!important}}',
     // The host toolbar paints an opaque shell-canvas behind its trailing buttons/fade.
     // Clear that paint without clipping the toolbar: its popovers must remain usable.
-    '[data-hw-glass] [data-main-content-header]{--shell-canvas:transparent}',
-    '[data-hw-glass] [data-main-content-header] [class*="--shell-canvas"]{background-color:transparent!important;background-image:none!important}',
+    '[data-hw-full] [data-main-content-header]{--shell-canvas:transparent}',
+    '[data-hw-full] [data-main-content-header] [class*="--shell-canvas"]{background-color:transparent!important;background-image:none!important}',
     '[data-hw-glass] [data-main-content-header]{border-radius:20px!important;box-shadow:var(--hw-glass-bevel),inset 0 0 0 1px var(--hw-glass-edge)}',
-    '[data-hw-glass] [data-main-content-header]>div{border-radius:inherit;corner-shape:inherit}',
-    '[data-hw-glass] .agy-inset-shell{border-radius:0!important;box-shadow:none}',
-    '[data-hw-glass] .agy-inset-shell>[class~="absolute"][class~="right-0"]{--shell-canvas:transparent}',
-    '[data-hw-glass] .agy-inset-shell>[class~="absolute"][class~="right-0"] [class*="--shell-canvas"]{background:transparent!important;border-radius:14px}',
+    '[data-hw-full] [data-main-content-header]>div{border-radius:inherit;corner-shape:inherit}',
+    '[data-hw-full] .agy-inset-shell{border-radius:0!important;box-shadow:none}',
+    '[data-hw-full] .agy-inset-shell>[class~="absolute"][class~="right-0"]{--shell-canvas:transparent}',
+    '[data-hw-full] .agy-inset-shell>[class~="absolute"][class~="right-0"] [class*="--shell-canvas"]{background:transparent!important;border-radius:0!important}',
+    // Surface spacing is scoped to discovered pane frames; native split/resize structure stays intact.
+    '[data-hw-glass] [data-hw-pane-frame]{padding:8px 8px 8px 4px!important;gap:8px!important;box-sizing:border-box}',
+    '[data-hw-glass] [data-hw-pane-frame]>[data-main-content-body]{margin:0!important}',
+    '[data-hw-glass] [data-hw-sidebar-surface]{margin:8px 4px 8px 8px!important;width:calc(100% - 12px)!important;height:calc(100% - 16px)!important;box-sizing:border-box}',
+    '[data-hw-full] [data-hw-sidebar-surface] .bg-sidebar{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important}',
+    '[data-redrum-glass-active] [role="menu"]{background-color:rgba(26,34,51,.96)!important;backdrop-filter:blur(28px) saturate(125%)!important;color:#f4f7fd!important;border-radius:14px!important;text-shadow:none!important;isolation:isolate}',
+    '[data-redrum-glass-active][data-redrum-glass-tone="light"] [role="menu"]{background-color:rgba(244,248,255,.97)!important;color:#142034!important}',
+    '[data-redrum-glass-active] [role="menu"] :where([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]){color:inherit!important;text-shadow:none!important}',
+    '[data-hw-glass] [data-hw-titlebar]{background-color:rgba(25,34,51,.26)!important;background-image:var(--hw-glass-reflection)!important;backdrop-filter:blur(18px) saturate(145%);box-shadow:inset 0 -1px 0 #ffffff26}',
+    '[data-hw-full] [data-hw-titlebar]>[class*="--shell-canvas"]{background:transparent!important}',
+    '[data-hw-chat-surface] [data-main-content-body]{position:relative;isolation:isolate;background-image:none!important}',
+    '[data-hw-chat-surface] [data-main-content-body]::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--hw-chat-paint);backdrop-filter:var(--hw-chat-backdrop)}',
+    '[data-hw-chat-surface] [data-testid="agent-input-box"]{background:var(--hw-chat-paint)!important;backdrop-filter:var(--hw-chat-backdrop)!important}',
+    // Native composer paints two opaque nested layers plus a black outer ring.
+    // The user's surface is painted once on agent-input-box; these shells only provide layout.
+    '[data-hw-chat-surface] [data-testid="agent-input-box"] :where(.surface-composer,.surface-composer-card){background:transparent!important;box-shadow:none!important;border-color:transparent!important}',
+    '[data-hw-full][data-hw-chat-surface] :is([data-hw-sidebar-surface],[data-main-content-header],[data-side-panel-body],[data-hw-titlebar]){background:var(--hw-chat-paint)!important;backdrop-filter:var(--hw-chat-backdrop)!important}',
+    '[data-hw-glass] [data-hw-sidebar-surface],[data-hw-glass] [data-main-content-body],[data-hw-glass] [data-side-panel-body]{border-radius:24px!important}',
+    '[data-hw-glass] [data-main-content-header]{border-radius:20px!important}',
+    '[data-hw-chat-surface] [data-testid="agent-input-box"]{border-radius:24px!important}',
+    '[data-hw-full]:not([data-hw-glass]) :where([data-hw-sidebar-surface],[data-main-content-header],[data-side-panel-body],[data-hw-titlebar],[data-testid="agent-input-box"]){box-shadow:none!important}',
+    // This native Side Panel portal is outside the header; follow the glass inset only.
+    '[data-hw-glass] .agy-inset-shell>[class~="absolute"][class~="right-0"]:has([data-testid="toggle-aux-sidebar"]){top:8px!important;right:8px!important}',
+    // Compact settings workbench: preview at left, task-based controls at right.
+    '#redrum-settings{width:min(940px,calc(100vw - 40px));max-height:calc(100vh - 40px);font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;border-radius:22px;background:#171c27}',
+    '#redrum-settings .hw-modal-header{padding:16px 20px;gap:16px}',
+    '#redrum-settings .hw-heading{display:flex;align-items:baseline;gap:12px;min-width:0}#redrum-settings .hw-heading strong{font-size:16px;letter-spacing:-.3px}#redrum-settings .hw-heading span{font-size:12px;opacity:.65}',
+    '#redrum-settings .hw-modal-body{display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);align-items:start;gap:24px;padding:20px;max-height:calc(100vh - 112px);overflow:auto;scrollbar-width:thin}',
+    '#redrum-settings [data-preview-block]{position:sticky;top:0;min-width:0}#redrum-settings [data-preview-name]{font-size:12px;font-weight:500;opacity:.8;margin:0 0 10px;line-height:1.5}',
+    '#redrum-settings [data-modal-preview]{aspect-ratio:4/3;max-height:240px;border-radius:16px}#redrum-settings .hw-preview-text{inset:14px;font-size:12px;line-height:1.6}',
+    '#hung-wallpaper-panel .hw-preferences{display:flex;justify-content:flex-end;margin-bottom:14px}#hung-wallpaper-panel .hw-preferences .hw-field{display:flex;align-items:center;gap:10px}#hung-wallpaper-panel .hw-preferences select{width:140px}',
+    '#hung-wallpaper-panel .hw-tabs{display:flex;gap:4px;padding:4px;border-radius:13px;background:#0002;margin-bottom:18px}',
+    '#redrum-settings #hung-wallpaper-panel .hw-tabs button,#hung-wallpaper-panel .hw-tabs button{width:auto;flex:1;min-height:36px;padding:7px 8px;border:0!important;border-radius:10px!important;background:transparent!important;background-image:none!important;box-shadow:none!important;font-size:12px;font-weight:600;white-space:nowrap;color:inherit}',
+    '#redrum-settings #hung-wallpaper-panel .hw-tabs button[aria-selected="true"],#hung-wallpaper-panel .hw-tabs button[aria-selected="true"]{background:#ffffff1c!important;box-shadow:0 1px 4px #0002!important}',
+    '#hung-wallpaper-panel [hidden]{display:none!important}#hung-wallpaper-panel .hw-page{display:grid;gap:15px;min-width:0}#hung-wallpaper-panel .hw-page h3{font-size:13px;margin:7px 0 0;padding-top:16px;border-top:1px solid #9baac329}',
+    '#hung-wallpaper-panel .hw-field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;margin:0;font-size:12px;line-height:1.5}#hung-wallpaper-panel .hw-field>select,#hung-wallpaper-panel .hw-field>input[type="range"],#hung-wallpaper-panel .hw-field>input[type="color"]{grid-column:1/-1}',
+    '#hung-wallpaper-panel .hw-field>output{font-size:11px;font-variant-numeric:tabular-nums;opacity:.75;min-width:36px;text-align:right}#hung-wallpaper-panel .hw-field:has(input:disabled){opacity:.45}',
+    '#hung-wallpaper-panel select,#hung-wallpaper-panel button{font-size:12px;line-height:1.4;padding:9px 11px;min-height:36px;border-color:#9baac333;cursor:pointer}#hung-wallpaper-panel select{padding-right:25px}',
+    '#hung-wallpaper-panel .hw-check{display:grid;grid-template-columns:minmax(0,1fr) 36px;min-height:28px}#hung-wallpaper-panel input[role="switch"]{appearance:none;position:relative;box-sizing:border-box;width:36px;height:20px;margin:0;border:1px solid #a0afc447;border-radius:999px;background:#7e89964a;cursor:pointer}#hung-wallpaper-panel input[role="switch"]::before{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#e8eef8;box-shadow:0 1px 3px #0003}#hung-wallpaper-panel input[role="switch"]:checked{background:#b34f68;border-color:#d77b91}#hung-wallpaper-panel input[role="switch"]:checked::before{left:18px}',
+    '#hung-wallpaper-panel input[type="range"]{accent-color:#c8758c;height:20px}#hung-wallpaper-panel input[type="color"]{height:32px;border-radius:9px;padding:2px}',
+    '#hung-wallpaper-panel .hw-media-actions{display:flex;gap:8px}#hung-wallpaper-panel .hw-media-actions button{width:auto;flex:1}#hung-wallpaper-panel .hw-media-actions .hw-primary{background:#af4d65!important;border-color:#d17a8f!important;color:#fff!important}#hung-wallpaper-panel .hw-media-actions .hw-danger{flex:.8;background:transparent!important;color:inherit!important;font-size:11px;opacity:.8}',
+    '#hung-wallpaper-panel .hw-hint{margin:-7px 0 0;font-size:11px;line-height:1.6;opacity:.65;max-width:60ch}#hung-wallpaper-panel .hw-save-note{margin:20px 0 0;font-size:11px;opacity:.55;padding-top:12px;border-top:1px solid #9baac324}',
+    '#hung-wallpaper-panel :where(button,input,select):focus-visible{outline:2px solid #e39ab0!important;outline-offset:3px}#hung-wallpaper-panel button:disabled{opacity:.4;cursor:default}',
+    '@media(max-width:760px){#redrum-settings .hw-modal-body{grid-template-columns:1fr;gap:18px;padding:16px}#redrum-settings [data-preview-block]{position:static}#redrum-settings [data-modal-preview]{aspect-ratio:3/1;max-height:140px}#redrum-settings .hw-heading span{display:none}}',
+    '@media(prefers-reduced-motion:reduce){#hung-wallpaper-panel *{transition:none!important}}',
+    '#redrum-settings #hung-wallpaper-panel :is(select,input[type="color"],.hw-media-actions button){box-shadow:inset 0 1px 0 #ffffff0d!important;border:1px solid #a9bbd633!important;border-radius:10px!important;background-image:none!important}',
+    '#redrum-settings #hung-wallpaper-panel select{background-color:#111b2c66!important}',
+    '#redrum-settings #hung-wallpaper-panel input[type="range"]{accent-color:#c8758c}',
   ].join('\n');
   document.head.append(style); own.add(style);
   const quota = el('div', { id: 'redrum-quota', 'aria-label': 'Quota AGY còn lại', hidden: '' });
@@ -148,11 +213,16 @@ function HungWallpaper(base, selector) {
   function updateQuota() {
     if (standalone) return;
     const composer = document.querySelector('[data-testid="agent-input-box"]');
-    if (!composer || document.hidden) { quota.hidden = true; return; }
-    const rect = composer.getBoundingClientRect();
-    quota.hidden = rect.width < 100 || rect.height < 1 || rect.bottom + 21 > innerHeight;
+    const modelTrigger = composer?.querySelector('[data-testid="model-selector-trigger"]');
+    const footer = modelTrigger?.closest('.agy-composer-footer');
+    let modelGroup = modelTrigger;
+    while (modelGroup && modelGroup.parentElement?.parentElement !== footer) modelGroup = modelGroup.parentElement;
+    const host = footer && modelGroup?.parentElement;
+    if (!composer || !host || document.hidden) { quota.hidden = true; closeQuota(); return; }
+    if (quota.parentElement !== host || quota.previousElementSibling !== modelGroup) modelGroup.after(quota);
+    const rect = footer.getBoundingClientRect();
+    quota.hidden = rect.width < 260 || rect.height < 1;
     if(quota.hidden)closeQuota();
-    quota.style.left = rect.left + 'px'; quota.style.top = (rect.bottom + 2) + 'px'; quota.style.width = rect.width + 'px';
     if (Date.now() - quotaReadAt < 2000) return;
     quotaReadAt = Date.now();
     // Read only the native account model quotas; never retain account identity/auth data.
@@ -170,13 +240,20 @@ function HungWallpaper(base, selector) {
       const key = family+'|'+fraction+'|'+seconds;
       if (!groups.has(key)) groups.set(key,{label:family,percent:Math.round(fraction*1000)/10,seconds});
     }
-    const values = [...groups.values()], signature = JSON.stringify(values);
+    const values = [...groups.values()];
+    const normalizeLabel = label => String(label || '').replace(/[()]/g,'').replace(/\s+/g,' ').trim();
+    const selectedLabel = normalizeLabel((modelTrigger.getAttribute('aria-label') || '').replace(/^.*current:\s*/i,''));
+    const selectedModel = (models || []).find(model => normalizeLabel(model.label) === selectedLabel);
+    const selected = selectedModel && values.find(value => value.label === String(selectedModel.label).replace(/\s*\([^)]*\)/g,'').trim() && value.percent === Math.round(selectedModel.quotaInfo?.remainingFraction*1000)/10 && value.seconds === Number(selectedModel.quotaInfo?.resetTime?.seconds || 0));
+    const signature = JSON.stringify([values, selectedLabel]);
     if (signature === quotaSignature) return;
     quotaSignature = signature; quotaValues=values; closeQuota(); quota.replaceChildren();
-    if (!values.length) { quota.append(el('span',{},'Quota: chưa đọc được dữ liệu AGY')); return; }
-    for (const value of values) {
-      const short=value.label.replace(/^Gemini\s+\d+\s*/,'').replace(/^Claude\s+/,'').replace(/\s+\d+(\.\d+)?$/,'');
-      const chip=el('button',{type:'button','aria-expanded':'false','aria-controls':'redrum-quota-details'},short+' '+value.percent+'%');
+    if (!selected) {
+      const chip=el('button',{type:'button','aria-expanded':'false','aria-controls':'redrum-quota-details'},'Quota —');
+      chip.title='Chưa đọc được quota của model đang chọn'; quota.append(chip); return;
+    }
+    for (const value of [selected]) {
+      const chip=el('button',{type:'button','aria-expanded':'false','aria-controls':'redrum-quota-details'},'Quota '+value.percent+'%');
       const ring=el('i',{'data-ring':'','aria-hidden':'true'});ring.style.setProperty('--quota-fill',value.percent+'%');chip.prepend(ring);
       if (value.percent<=10) chip.setAttribute('data-low','');
       chip.title=value.label+' · Còn lại '+value.percent+'%'+(value.seconds?' · Khôi phục '+new Date(value.seconds*1000).toLocaleString('vi-VN'):'');
@@ -196,6 +273,15 @@ function HungWallpaper(base, selector) {
   const dim = el('input', { type: 'range', min: '0', max: '90', 'aria-label': 'Độ tối' });
   const readable = el('input', { type: 'checkbox', 'aria-label': 'Ưu tiên chữ dễ đọc' });
   const glass = el('input', { type: 'checkbox', 'aria-label': 'Liquid glass' });
+  const fps = el('select',{'aria-label':'FPS hình nền'});
+  [['30','30 FPS'],['60','60 FPS'],['120','120 FPS'],['0','Không giới hạn']].forEach(([value,text])=>fps.append(el('option',{value},text)));
+  const chatSurface = el('select', { 'aria-label': 'Kiểu nền khung chat' });
+  [['glass','Liquid glass theo nền'],['gradient','Gradient'],['solid','Màu đặc']].forEach(([value,text])=>chatSurface.append(el('option',{value},text)));
+  const chatFollow = el('input', {type:'checkbox','aria-label':'Dùng màu lớp phủ hình nền'});
+  const chatStart = el('input', {type:'color','aria-label':'Màu đầu khung chat'});
+  const chatEnd = el('input', {type:'color','aria-label':'Màu cuối khung chat'});
+  const chatOpacity = el('input', {type:'range',min:'0',max:'100','aria-label':'Độ phủ khung chat'});
+  const chatBlur = el('input', {type:'range',min:'0',max:'40','aria-label':'Độ mờ kính khung chat'});
   const gradient = el('select', { 'aria-label': 'Kiểu gradient' });
   [['none', 'Không phủ màu'], ['solid', 'Một màu'], ['vertical', 'Gradient dọc'], ['radial', 'Gradient tỏa tròn']].forEach(([value, text]) => gradient.append(el('option', { value }, text)));
   const colorStart = el('input', { type: 'color', 'aria-label': 'Màu đầu' });
@@ -217,13 +303,47 @@ function HungWallpaper(base, selector) {
   const cancel = el('button', { type: 'button' }, 'Hủy');
   const actions = el('div', { class: 'hw-actions' }); actions.append(confirm, cancel);
   candidate.append(candidateTitle, candidateMedia, actions);
-  const label = (text, child, check = false) => { const node = el('label', check ? { class: 'hw-check' } : {}, text); node.append(child); return node; };
+  const label = (text, child, check = false) => {
+    const node = el('label',{class:check?'hw-check hw-field':'hw-field'});
+    node.append(el('span',{},text));
+    if(check)child.setAttribute('role','switch');
+    if(child.type==='range'||child.type==='color'){
+      const output=el('output');output.setAttribute('aria-live','off');node.append(output);
+      child.addEventListener('input',()=>updateValues(),events);
+    }
+    node.append(child);return node;
+  };
   const colors = el('div', { class: 'hw-colors' }); colors.append(label('Màu đầu', colorStart), label('Màu cuối', colorEnd));
-  panel.append(label('Bật hình nền', enabled, true), select, add, remove, deleteBox, upload, candidate, label('Độ tối', dim), label('Ưu tiên chữ dễ đọc', readable, true), label('Liquid glass', glass, true), label('Cách hiển thị', fit), label('Lớp phủ màu', gradient), colors, label('Độ phủ màu', tint), message);
+  const chatColors = el('div',{class:'hw-colors'}); chatColors.append(label('Màu đầu khung chat',chatStart),label('Màu cuối khung chat',chatEnd));
+  const language = el('select',{'aria-label':'Ngôn ngữ'});
+  [['vi','Tiếng Việt'],['en','English'],['ja','日本語'],['ko','한국어'],['zh','中文']].forEach(([value,text])=>language.append(el('option',{value},text)));
+  const preferences=el('div',{class:'hw-preferences'});preferences.append(label('Ngôn ngữ',language));
+  const tabs=el('div',{class:'hw-tabs',role:'tablist','aria-label':'Settings'});
+  const wallpaperPage=el('section',{class:'hw-page',id:'hw-page-wallpaper',role:'tabpanel'});
+  const appearancePage=el('section',{class:'hw-page',id:'hw-page-appearance',role:'tabpanel',hidden:''});
+  const performancePage=el('section',{class:'hw-page',id:'hw-page-performance',role:'tabpanel',hidden:''});
+  const pages=[wallpaperPage,appearancePage,performancePage],tabButtons=[];
+  function selectTab(index,focus=false){
+    pages.forEach((page,i)=>{page.hidden=i!==index;tabButtons[i].setAttribute('aria-selected',String(i===index));tabButtons[i].tabIndex=i===index?0:-1});
+    if(focus)tabButtons[index].focus();
+  }
+  ['Wallpaper','Appearance','Performance'].forEach((name,i)=>{
+    const button=el('button',{type:'button',role:'tab',id:'hw-tab-'+i,'aria-controls':pages[i].id,'aria-selected':String(i===0),tabindex:i===0?'0':'-1'},name);
+    pages[i].setAttribute('aria-labelledby',button.id);tabButtons.push(button);tabs.append(button);
+    button.addEventListener('click',()=>selectTab(i),events);
+    button.addEventListener('keydown',e=>{let index=i;if(e.key==='ArrowRight')index=(i+1)%3;else if(e.key==='ArrowLeft')index=(i+2)%3;else if(e.key==='Home')index=0;else if(e.key==='End')index=2;else return;e.preventDefault();selectTab(index,true)},events);
+  });
+  const mediaActions=el('div',{class:'hw-media-actions'});mediaActions.append(add,remove);
+  add.className='hw-primary';remove.className='hw-danger';
+  wallpaperPage.append(label('Bật hình nền',enabled,true),label('Chọn nền',select),mediaActions,deleteBox,upload,candidate,label('Cách hiển thị',fit),label('Độ tối',dim),label('Lớp phủ màu',gradient),colors,label('Độ phủ màu',tint));
+  appearancePage.append(label('Liquid glass',glass,true),el('p',{class:'hw-hint'},'Glass hint'),label('Ưu tiên chữ dễ đọc',readable,true),el('h3',{},'Bề mặt khung chat'),label('Kiểu nền khung chat',chatSurface),label('Dùng màu lớp phủ hình nền',chatFollow,true),el('p',{class:'hw-hint'},'Color hint'),chatColors,label('Độ phủ khung chat',chatOpacity),label('Độ mờ kính khung chat',chatBlur));
+  performancePage.append(label('FPS hình nền',fps),el('p',{class:'hw-hint'},'Performance hint'));
+  const footer=el('p',{class:'hw-save-note'},'Auto save');
+  panel.append(preferences,tabs,...pages,footer,message);
   const dialog = el('dialog', { id: 'redrum-settings', 'aria-label': 'Cấu hình redRum-wallpaper' });
   const dialogHeader = el('header', { class: 'hw-modal-header' });
   const close = el('button', { type: 'button', 'aria-label': 'Đóng cấu hình' }, '×');
-  dialogHeader.append(el('strong', {}, 'redRum-wallpaper'), close);
+  const heading=el('div',{class:'hw-heading'});heading.append(el('strong',{},'redRum-wallpaper'),el('span',{},'Settings'));dialogHeader.append(heading,close);
   const dialogBody = el('div', { class: 'hw-modal-body' });
   const previewStage = el('div', { 'data-modal-preview': '' });
   const previewName = el('p', { 'data-preview-name': '' }, 'Chưa chọn nền');
@@ -244,13 +364,17 @@ function HungWallpaper(base, selector) {
     panel.hidden = !panel.hidden; launch.setAttribute('aria-expanded', String(!panel.hidden));
   }, events);
   function restoreRoot() {
+    surfaceNodes.forEach(node=>{for(const name of ['data-hw-pane-frame','data-hw-sidebar-surface','data-hw-titlebar'])node.removeAttribute(name)}); surfaceNodes.clear();
+    surfaceStyle.textContent='';
     if (!root) return;
+    root.removeAttribute('data-hw-chat-surface');
     root.querySelectorAll('[data-hw-native-fade]').forEach(node => node.removeAttribute('data-hw-native-fade'));
     root.querySelectorAll('[data-hw-project-label]').forEach(node => node.removeAttribute('data-hw-project-label'));
     delete root.dataset.hungWallpaperRoot; delete root.dataset.hwReadable; delete root.dataset.hwRelative; delete root.dataset.hwFull; delete root.dataset.hwGlass; delete root.dataset.hwTone; delete root.dataset.hwPreviewActive;
     document.documentElement.removeAttribute('data-redrum-glass-active'); document.documentElement.removeAttribute('data-redrum-glass-tone');
   }
   function releaseMedia() {
+    releaseVideoSurface(media); releaseImageSurface(media);
     if (media?.tagName === 'VIDEO') { media.pause(); media.removeAttribute('src'); media.load(); }
   }
   function toolbar() { return root?.querySelector('[data-testid="pane-titlebar-toolbar"]') || root?.parentElement?.querySelector('[data-testid="pane-titlebar-toolbar"]'); }
@@ -298,10 +422,86 @@ function HungWallpaper(base, selector) {
     resizeObserver = new ResizeObserver(scheduleGeometry); resizeObserver.observe(root);
     geometry(); paint();
   }
+  function foreground() { return !stopped && focused && !document.hidden; }
+  function videoAllowed(video) { return foreground() && settings?.enabled && (video === media ? !dialog.open : dialog.open && video === previewMedia); }
+  function stopVideoFrames(state) {
+    if(state.handle!==null) {
+      if(state.native)state.video.cancelVideoFrameCallback(state.handle);
+      else cancelAnimationFrame(state.handle);
+    }
+    state.handle=null;
+  }
+  function releaseVideoSurface(video) {
+    const state=videoSurfaces.get(video); if(!state)return;
+    stopVideoFrames(state); state.canvas?.remove(); videoSurfaces.delete(video);
+  }
+  function syncVideoSurface(video, stage) {
+    if(video?.tagName!=='VIDEO')return;
+    let state=videoSurfaces.get(video);
+    if(!state){
+      state={video,canvas:null,handle:null,last:-Infinity,fps:null,native:typeof video.requestVideoFrameCallback==='function'};
+      videoSurfaces.set(video,state);
+      video.addEventListener('play',()=>{if(!videoAllowed(video))video.pause()},events);
+    }
+    const limit=settings.wallpaper_fps;
+    if(state.fps!==limit){stopVideoFrames(state);state.last=-Infinity;state.fps=limit;}
+    if(!limit){state.canvas?.remove();state.canvas=null;video.style.opacity='';return;}
+    if(!state.canvas){state.canvas=el('canvas',{'aria-hidden':'true','data-hw-video-frame':''});video.after(state.canvas);}
+    const canvas=state.canvas;
+    canvas.style.objectFit=settings.fit;canvas.style.filter=video.style.filter;
+    video.style.opacity='0';
+    if(!videoAllowed(video)){stopVideoFrames(state);return;}
+    if(state.handle!==null)return;
+    const frame=now=>{
+      state.handle=null;
+      if(!videoAllowed(video)||state.fps!==limit)return;
+      const interval=1000/limit;
+      if(video.readyState>=2 && now-state.last>=interval-.5){
+        const width=video.videoWidth,height=video.videoHeight;
+        if(width&&height){
+          if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+          canvas.getContext('2d',{alpha:false}).drawImage(video,0,0,width,height);
+          state.last=now;
+        }
+      }
+      state.handle=state.native?video.requestVideoFrameCallback(frame):requestAnimationFrame(frame);
+    };
+    state.handle=state.native?video.requestVideoFrameCallback(frame):requestAnimationFrame(frame);
+  }
+  function releaseImageSurface(image) {
+    const state=imageSurfaces.get(image);if(!state)return;
+    if(state.handle!==null)cancelAnimationFrame(state.handle);
+    state.canvas?.remove();imageSurfaces.delete(image);
+  }
+  function syncAnimatedImage(image) {
+    if(image?.tagName!=='IMG'||! /\.(gif|webp)$/i.test(image.getAttribute('data-source')||''))return;
+    let state=imageSurfaces.get(image);
+    if(!state){state={canvas:null,handle:null,last:-Infinity,suspended:false};imageSurfaces.set(image,state)}
+    const allowed=foreground()&&settings.enabled&&(image===media?!dialog.open:dialog.open);
+    if(state.handle!==null){cancelAnimationFrame(state.handle);state.handle=null;}
+    if(allowed&&state.suspended){image.src=image.getAttribute('data-source');state.suspended=false;state.last=-Infinity;}
+    const limit=settings.wallpaper_fps;
+    if(allowed&&!limit){state.canvas?.remove();state.canvas=null;image.style.opacity='';return;}
+    if(!state.canvas){state.canvas=el('canvas',{'aria-hidden':'true','data-hw-image-frame':''});image.after(state.canvas);}
+    const canvas=state.canvas;
+    canvas.style.objectFit=settings.fit;canvas.style.filter=image.style.filter;
+    const draw=()=>{if(image.complete&&image.naturalWidth){if(canvas.width!==image.naturalWidth||canvas.height!==image.naturalHeight){canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;}canvas.getContext('2d',{alpha:false}).drawImage(image,0,0)}};
+    if(!allowed){
+      if(!state.suspended){draw();image.removeAttribute('src');state.suspended=true;}
+      image.style.opacity='0';return;
+    }
+    image.style.opacity='0';
+    const frame=now=>{state.handle=null;if(!foreground()||stopped)return;if(now-state.last>=1000/limit-.5){draw();state.last=now;}state.handle=requestAnimationFrame(frame)};
+    state.handle=requestAnimationFrame(frame);
+  }
   function playback() {
-    if (media?.tagName !== 'VIDEO') return;
-    if (document.hidden || !settings?.enabled || dialog.open) media.pause();
-    else media.play().catch(() => status('Bấm nút phát trong cửa sổ cấu hình để cho phép video.'));
+    for(const [video,stage] of [[media,layer],[previewMedia,previewStage]]) {
+      if(video?.tagName==='IMG'){syncAnimatedImage(video);continue;}
+      if(video?.tagName!=='VIDEO')continue;
+      syncVideoSurface(video,stage);
+      if(!videoAllowed(video))video.pause();
+      else video.play().catch(()=>{});
+    }
   }
   function rgba(color, opacity) {
     const hex = /^#[a-f0-9]{6}$/i.test(color || '') ? color.slice(1) : '111827';
@@ -318,7 +518,22 @@ function HungWallpaper(base, selector) {
     document.documentElement.toggleAttribute('data-redrum-glass-active', active && settings.glass);
     if (active && settings.glass) document.documentElement.setAttribute('data-redrum-glass-tone', tone);
     else document.documentElement.removeAttribute('data-redrum-glass-tone');
+    root.toggleAttribute('data-hw-chat-surface', active);
+    const start = settings.chat_follow_wallpaper ? settings.tint_start : settings.chat_tint_start;
+    const end = settings.chat_follow_wallpaper ? settings.tint_end : settings.chat_tint_end;
+    const alpha = settings.chat_opacity / 100;
+    const paint = settings.chat_surface === 'gradient' ? 'linear-gradient(145deg,'+rgba(start,alpha)+','+rgba(end,alpha)+')' : rgba(start,alpha);
+    const backdrop = settings.chat_surface === 'glass' && settings.glass ? 'blur('+settings.chat_blur+'px) saturate(145%)' : 'none';
+    const surfaceCSS = '[data-hw-chat-surface]{--hw-chat-paint:'+paint+';--hw-chat-backdrop:'+backdrop+'}';
+    if(surfaceStyle.textContent!==surfaceCSS)surfaceStyle.textContent=surfaceCSS;
+    const mark = (node,name) => {if(node){node.setAttribute(name,'');surfaceNodes.add(node)}};
+    root.querySelectorAll('[data-main-content-header]').forEach(header=>{
+      if([...header.parentElement.children].some(node=>node.hasAttribute('data-main-content-body')))mark(header.parentElement,'data-hw-pane-frame');
+    });
+    const inset = root.querySelector('.agy-inset-shell');
+    if(inset?.previousElementSibling && getComputedStyle(inset.previousElementSibling).display!=='none')mark(inset.previousElementSibling,'data-hw-titlebar');
     const side = root.querySelector('.bg-sidebar');
+    mark(side,'data-hw-sidebar-surface');
     if (side) {
       side.querySelectorAll('.truncate').forEach(node => {
         if (node.getAttribute('data-hw-project-label') !== '1') node.setAttribute('data-hw-project-label', '1');
@@ -343,7 +558,7 @@ function HungWallpaper(base, selector) {
         if (video) { media.muted = true; media.loop = true; media.playsInline = true; media.preload = 'metadata'; }
         else media.alt = '';
         const current = media;
-        current.addEventListener('error', () => { if (current === media && !stopped) status('Không đọc được tệp nền này.'); }, events);
+        current.addEventListener('error', () => { if (current === media && current.getAttribute('src') && !stopped) status('Không đọc được tệp nền này.'); }, events);
         layer.prepend(media);
       }
     }
@@ -354,11 +569,12 @@ function HungWallpaper(base, selector) {
     if (settings.readability) background.push(root.getAttribute('data-hw-tone') === 'light' ? 'linear-gradient(180deg,rgba(250,252,255,.62),rgba(244,248,255,.78))' : 'linear-gradient(180deg,rgba(3,7,14,.62),rgba(3,7,14,.82))');
     if (gradients[settings.gradient]) background.push(gradients[settings.gradient]);
     shade.style.backgroundImage = background.length ? background.join(',') : 'none';
-    previewName.textContent = pendingFile?.name || (settings.selected ? settings.selected.replace(/^[a-f0-9]+_/, '') : 'Chưa chọn nền');
+    previewName.textContent = pendingFile?.name || (settings.selected ? settings.selected.replace(/^[a-f0-9]+_/, '') : t('Chưa chọn nền'));
     paintPreview(url, video);
     playback();
   }
   function releasePreview() {
+    releaseVideoSurface(previewMedia); releaseImageSurface(previewMedia);
     if (previewMedia?.tagName === 'VIDEO') { previewMedia.pause(); previewMedia.removeAttribute('src'); previewMedia.load(); }
     previewMedia?.remove(); previewMedia = null;
   }
@@ -374,16 +590,37 @@ function HungWallpaper(base, selector) {
       }
     }
     if (previewMedia) { previewMedia.style.objectFit = settings.fit; previewMedia.style.filter = 'brightness(' + (1-settings.dim/100) + ')'; }
-    if (previewMedia?.tagName === 'VIDEO') previewMedia.play().catch(() => {});
+    if (previewMedia?.tagName === 'VIDEO') syncVideoSurface(previewMedia,previewStage);
     previewShade.style.backgroundImage = shade.style.backgroundImage;
+  }
+  function updateValues(){
+    panel.querySelectorAll('.hw-field').forEach(field=>{const input=field.querySelector('input'),output=field.querySelector('output');if(!input||!output)return;output.textContent=input.value+(input===chatBlur?' px':input.type==='range'?'%':'')});
+  }
+  function updateLanguage(){
+    uiLanguage=languages.includes(settings.ui_language)?settings.ui_language:'vi';
+    for(const container of [panel,dialog]){
+      container.lang=uiLanguage;
+      container.querySelectorAll('[data-i18n]').forEach(n=>n.textContent=t(n.getAttribute('data-i18n')));
+      container.querySelectorAll('[data-i18n-aria]').forEach(n=>n.setAttribute('aria-label',t(n.getAttribute('data-i18n-aria'))));
+    }
+    language.value=uiLanguage;
+    if(!standalone){launch.title=t('Settings');launch.setAttribute('aria-label',t('Settings'));}
   }
   function applyControls() {
     if (!settings) return;
     select.value = settings.selected || ''; dim.value = settings.dim; fit.value = settings.fit; enabled.checked = settings.enabled;
     gradient.value = settings.gradient; colorStart.value = settings.tint_start; colorEnd.value = settings.tint_end;
     tint.value = settings.tint_opacity; readable.checked = settings.readability;
-    glass.checked = settings.glass;
-    remove.disabled = !settings.selected;
+    glass.checked = settings.glass; fps.value=String(settings.wallpaper_fps);
+    chatSurface.value=settings.chat_surface; chatFollow.checked=settings.chat_follow_wallpaper;
+    chatStart.value=settings.chat_tint_start; chatEnd.value=settings.chat_tint_end;
+    chatOpacity.value=settings.chat_opacity; chatBlur.value=settings.chat_blur;
+    chatStart.disabled=chatEnd.disabled=chatFollow.checked;
+    chatColors.hidden=chatFollow.checked;
+    chatBlur.disabled=!glass.checked||chatSurface.value!=='glass';
+    colors.hidden=gradient.value==='none';
+    tint.closest('label').hidden=gradient.value==='none';
+    remove.disabled = !settings.selected;updateLanguage();updateValues();
   }
   async function refresh() {
     if (saveTimer || saving || pendingFile) return;
@@ -402,7 +639,13 @@ function HungWallpaper(base, selector) {
   function changed() {
     if (!settings) return;
     revision++;
-    settings = { enabled: enabled.checked, selected: select.value || null, dim: Number(dim.value), fit: fit.value, gradient: gradient.value, tint_start: colorStart.value, tint_end: colorEnd.value, tint_opacity: Number(tint.value), readability: readable.checked, glass: glass.checked };
+    settings = { enabled: enabled.checked, selected: select.value || null, dim: Number(dim.value), fit: fit.value, gradient: gradient.value, tint_start: colorStart.value, tint_end: colorEnd.value, tint_opacity: Number(tint.value), readability: readable.checked, glass: glass.checked, chat_surface:chatSurface.value, chat_follow_wallpaper:chatFollow.checked, chat_tint_start:chatStart.value, chat_tint_end:chatEnd.value, chat_opacity:Number(chatOpacity.value), chat_blur:Number(chatBlur.value), wallpaper_fps:Number(fps.value), ui_language:language.value };
+    updateLanguage();updateValues();
+    chatStart.disabled=chatEnd.disabled=chatFollow.checked;
+    chatColors.hidden=chatFollow.checked;
+    chatBlur.disabled=!glass.checked||chatSurface.value!=='glass';
+    colors.hidden=gradient.value==='none';
+    tint.closest('label').hidden=gradient.value==='none';
     paint(); clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
       saveTimer = null; saving = true;
@@ -411,8 +654,8 @@ function HungWallpaper(base, selector) {
       finally { saving = false; }
     }, 180);
   }
-  [select, fit, enabled, gradient, readable, glass].forEach(node => node.addEventListener('change', changed, events));
-  [dim, tint, colorStart, colorEnd].forEach(node => node.addEventListener('input', changed, events));
+  [select, fit, enabled, gradient, readable, glass, chatSurface, chatFollow, fps, language].forEach(node => node.addEventListener('change', changed, events));
+  [dim, tint, colorStart, colorEnd, chatStart, chatEnd, chatOpacity, chatBlur].forEach(node => node.addEventListener('input', changed, events));
   function clearCandidate() {
     candidateMedia.querySelectorAll('video').forEach(video => { video.pause(); video.removeAttribute('src'); video.load(); });
     candidateMedia.replaceChildren(); candidate.hidden = true; stagedPreview = false; pendingFile = null;
@@ -423,7 +666,7 @@ function HungWallpaper(base, selector) {
   remove.addEventListener('click', () => {
     deletingName = settings?.selected;
     if (!deletingName) return;
-    deleteName.textContent = 'Xóa khỏi thư viện: ' + deletingName.replace(/^[a-f0-9]+_/, '') + '?';
+    deleteName.textContent = t('Xóa khỏi thư viện')+': ' + deletingName.replace(/^[a-f0-9]+_/, '') + '?';
     deleteBox.hidden = false;
   }, events);
   deleteCancel.addEventListener('click', () => { deleteBox.hidden = true; deletingName = null; }, events);
@@ -444,7 +687,7 @@ function HungWallpaper(base, selector) {
     clearCandidate();
     if (!/\.(mp4|webm|png|jpg|jpeg|webp|gif)$/i.test(file.name) || file.size > 150 * 1048576) { status('Chọn ảnh/video hỗ trợ, tối đa 150 MB.'); return; }
     pendingFile = file; previewUrl = URL.createObjectURL(file); stagedPreview = true;
-    candidateTitle.textContent = 'Xem trước: ' + file.name;
+    candidateTitle.textContent = t('Xem trước')+': ' + file.name;
     const video = file.type.startsWith('video/') || /\.(mp4|webm)$/i.test(file.name);
     const preview = el(video ? 'video' : 'img', { src: previewUrl, alt: 'Xem trước nền sắp thêm' });
     if (video) { preview.controls = true; preview.muted = true; preview.preload = 'metadata'; }
@@ -483,6 +726,8 @@ function HungWallpaper(base, selector) {
     if (!document.hidden && !stopped) refreshTimer = setTimeout(async () => { await refresh(); updateQuota(); scheduleRefresh(); }, 2000);
   }
   document.addEventListener('visibilitychange', visibility, events);
+  window.addEventListener('blur',()=>{focused=false;playback()},events);
+  window.addEventListener('focus',()=>{focused=true;visibility()},events);
   window.addEventListener('resize', scheduleGeometry, events);
   window.__hungWallpaper = { destroy() {
     stopped = true; session.abort(); clearTimeout(saveTimer); clearTimeout(refreshTimer); if (raf) cancelAnimationFrame(raf);

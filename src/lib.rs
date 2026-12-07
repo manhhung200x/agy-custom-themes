@@ -22,6 +22,14 @@ pub struct Settings {
     pub tint_opacity: u8,
     pub readability: bool,
     pub glass: bool,
+    pub chat_surface: String,
+    pub chat_follow_wallpaper: bool,
+    pub chat_tint_start: String,
+    pub chat_tint_end: String,
+    pub chat_opacity: u8,
+    pub chat_blur: u8,
+    pub wallpaper_fps: u16,
+    pub ui_language: String,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -36,6 +44,14 @@ impl Default for Settings {
             tint_opacity: 25,
             readability: true,
             glass: true,
+            chat_surface: "glass".into(),
+            chat_follow_wallpaper: true,
+            chat_tint_start: "#182031".into(),
+            chat_tint_end: "#090c14".into(),
+            chat_opacity: 35,
+            chat_blur: 18,
+            wallpaper_fps: 60,
+            ui_language: "vi".into(),
         }
     }
 }
@@ -55,6 +71,16 @@ impl Settings {
             || !valid_color(&self.tint_end)
         {
             return Err("Invalid gradient/color setting".into());
+        }
+        if !["glass", "gradient", "solid"].contains(&self.chat_surface.as_str())
+            || self.chat_opacity > 100
+            || self.chat_blur > 40
+            || ![0, 30, 60, 120].contains(&self.wallpaper_fps)
+            || !["vi", "en", "ja", "ko", "zh"].contains(&self.ui_language.as_str())
+            || !valid_color(&self.chat_tint_start)
+            || !valid_color(&self.chat_tint_end)
+        {
+            return Err("Invalid chat surface setting".into());
         }
         if self
             .selected
@@ -512,6 +538,10 @@ mod tests {
             serde_json::from_str(r#"{"enabled":true,"dim":45,"fit":"cover","selected":null}"#)
                 .unwrap();
         assert_eq!(settings.gradient, "vertical");
+        assert_eq!(settings.chat_surface, "glass");
+        assert_eq!(settings.wallpaper_fps, 60);
+        assert_eq!(settings.ui_language, "vi");
+        assert!(settings.chat_follow_wallpaper);
         assert!(settings.readability);
         assert!(settings.validate().is_ok());
         for color in ["url(x)", "#12345g", "#fff", "red;display:none"] {
