@@ -1,8 +1,10 @@
-# redRum-wallpaper
+# AGY Custom Themes
 
-redRum-wallpaper đặt ảnh hoặc video làm nền cho Antigravity trên Windows. Bạn có thể chỉnh màu khung chat, bật Liquid Glass và xem quota của model đang dùng. Bấm ◐ trên thanh công cụ để mở Settings ngay trong AGY.
+AGY Custom Themes đặt ảnh hoặc video làm nền cho Antigravity trên Windows. Bạn có thể chỉnh màu khung chat, bật Liquid Glass và xem quota của model đang dùng. Bấm ◐ trên thanh công cụ để mở Settings ngay trong AGY.
 
 Ứng dụng viết bằng Rust và JavaScript, với mã nguồn và lịch sử Git riêng. Chi tiết về nguồn gốc dự án nằm ở PROVENANCE.md.
+
+Tên hiển thị là AGY Custom Themes. Crate, binary và repo dùng `agy-custom-themes`; dữ liệu mặc định ở `%LOCALAPPDATA%\AGYCustomThemes`.
 
 ## Thao tác thật trong Antigravity
 
@@ -42,7 +44,7 @@ Mở PowerShell trong thư mục repo rồi chạy:
 ```powershell
 cargo build --locked --release
 New-Item -ItemType Directory -Path .\dist -Force | Out-Null
-Copy-Item -LiteralPath .\target\release\hung-wallpaper.exe -Destination .\dist\hung-wallpaper.exe
+Copy-Item -LiteralPath .\target\release\agy-custom-themes.exe -Destination .\dist\agy-custom-themes.exe
 ```
 
 Dừng bản đang chạy trước khi thay binary. Nếu đã đặt `CARGO_TARGET_DIR`, lấy file release từ thư mục đó thay cho `target/`.
@@ -52,7 +54,7 @@ Dừng bản đang chạy trước khi thay binary. Nếu đã đặt `CARGO_TAR
 AGY phải có CDP loopback đang hoạt động. Script đọc port từ `DevToolsActivePort` của ứng dụng; nó không tự bật debug hoặc đổi thiết lập bảo mật.
 
 ```powershell
-.\scripts\Start-Hung-Wallpaper.ps1 -ConnectAntigravity
+.\scripts\Start-AGY-Custom-Themes.ps1 -ConnectAntigravity
 ```
 
 Sau khi kết nối, bấm ◐ trong AGY để mở Settings. Nếu script báo thiếu CDP, kiểm tra ứng dụng và cấu hình debug hiện có rồi chạy lại.
@@ -60,20 +62,20 @@ Sau khi kết nối, bấm ◐ trong AGY để mở Settings. Nếu script báo 
 ### 3. Dừng hoặc cập nhật
 
 ```powershell
-.\scripts\Stop-Hung-Wallpaper.ps1
+.\scripts\Stop-AGY-Custom-Themes.ps1
 ```
 
-Script start/stop quản lý tiến trình redRum-wallpaper theo thư mục dữ liệu đã chọn. Chỉ chạy một daemon wallpaper trên cùng trang AGY. Khi sửa `web/client.js`, cần build lại vì Rust nhúng file này vào binary.
+Script start/stop quản lý tiến trình AGY Custom Themes theo thư mục dữ liệu đã chọn. Chỉ chạy một daemon wallpaper trên cùng trang AGY. Khi sửa `web/client.js`, cần build lại vì Rust nhúng file này vào binary.
 
 ### Preview độc lập
 
 Để thử media và phát triển giao diện ngoài AGY, chạy:
 
 ```powershell
-.\dist\hung-wallpaper.exe serve
+.\dist\agy-custom-themes.exe serve
 ```
 
-Lệnh chạy ở foreground và dừng bằng Ctrl+C. Dùng `serve --data D:\HungWallpaper` nếu muốn thư mục dữ liệu riêng, hoặc `--cdp-port PORT` để kết nối port AGY hiện tại. URL capability cấp quyền điều khiển phiên; giữ URL này riêng tư.
+Lệnh chạy ở foreground và dừng bằng Ctrl+C. Dùng `serve --data D:\AGYCustomThemes` nếu muốn thư mục dữ liệu riêng, hoặc `--cdp-port PORT` để kết nối port AGY hiện tại. URL capability cấp quyền điều khiển phiên; giữ URL này riêng tư.
 
 ## Cách chỉnh Settings
 
@@ -150,7 +152,7 @@ Hướng dẫn quay lại nằm trong [docs/demos](docs/demos/README.md).
 
 ## Dữ liệu và bảo vệ truy cập
 
-Cấu hình, thư viện media và metadata phiên nằm trong `%LOCALAPPDATA%\HungWallpaper`. Server chỉ lắng nghe trên loopback, kiểm tra capability và origin, giới hạn upload và hỗ trợ HTTP byte-range. Video được stream theo đoạn thay vì nạp cả file vào RAM.
+Cấu hình, thư viện media và metadata phiên nằm trong `%LOCALAPPDATA%\AGYCustomThemes`. Server chỉ lắng nghe trên loopback, kiểm tra capability và origin, giới hạn upload và hỗ trợ HTTP byte-range. Video được stream theo đoạn thay vì nạp cả file vào RAM.
 
 Không commit `session.json`, URL capability, token, media cá nhân hoặc dữ liệu tài khoản. `dist/`, `target/`, `data/` và log đã được ignore. Không chia sẻ shortcut/URL điều khiển của phiên.
 
@@ -161,13 +163,13 @@ cargo fmt --check
 cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
 cargo build --locked --release
-$env:HUNG_WALLPAPER_EXE = (Resolve-Path .\target\release\hung-wallpaper.exe)
+$env:AGY_THEMES_EXE = (Resolve-Path .\target\release\agy-custom-themes.exe)
 node --check web/client.js
 node --test tests/api.test.mjs tests/client.test.mjs
 git diff --check
 ```
 
-Bài kiểm thử trình duyệt chạy Edge headless với profile tạm. Đặt `HUNG_BROWSER` để chọn Chromium khác và `HUNG_TEST_VIDEO` để dùng video test tự tạo. Nếu không đặt video test, bài kiểm thử dùng PNG mẫu.
+Bài kiểm thử trình duyệt chạy Edge headless với profile tạm. Đặt `AGY_THEMES_BROWSER` để chọn Chromium khác và `AGY_THEMES_TEST_VIDEO` để dùng video test tự tạo. Nếu không đặt video test, bài kiểm thử dùng PNG mẫu.
 
 Bản chức năng đã qua 6 test Rust, 6 test API/browser, build release, Clippy và kiểm tra cú pháp/whitespace. Các luồng giao diện chính cũng đã được thử trong AGY. [TEST_REPORT.md](TEST_REPORT.md) ghi kết quả và phạm vi từng lần kiểm tra.
 

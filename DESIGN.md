@@ -1,6 +1,6 @@
-# Thiết kế redRum-wallpaper
+# Thiết kế AGY Custom Themes
 
-redRum-wallpaper có một tiến trình Rust chạy nền và một client JavaScript gắn vào Antigravity qua CDP loopback. Rust quản lý dữ liệu trên máy; client vẽ wallpaper và mở Settings trong cửa sổ AGY.
+AGY Custom Themes có một tiến trình Rust chạy nền và một client JavaScript gắn vào Antigravity qua CDP loopback. Rust quản lý dữ liệu trên máy; client vẽ wallpaper và mở Settings trong cửa sổ AGY.
 
 ## Phân chia mã nguồn
 
@@ -11,14 +11,14 @@ redRum-wallpaper có một tiến trình Rust chạy nền và một client Java
 | `web/client.js` | Wallpaper, Settings, Liquid Glass, màu khung chat, FPS và quota |
 | `tests/api.test.mjs` | Capability, origin, upload, settings, streaming và xóa media |
 | `tests/client.test.mjs` | Thao tác trình duyệt, lưu cấu hình, layout và vòng đời media |
-| `scripts/Start-Hung-Wallpaper.ps1` | Khởi chạy binary nền và đọc port CDP hiện tại của AGY |
-| `scripts/Stop-Hung-Wallpaper.ps1` | Dừng đúng tiến trình của thư mục dữ liệu đã chọn |
+| `scripts/Start-AGY-Custom-Themes.ps1` | Khởi chạy binary nền và đọc port CDP hiện tại của AGY |
+| `scripts/Stop-AGY-Custom-Themes.ps1` | Dừng đúng tiến trình của thư mục dữ liệu đã chọn |
 
 ## HTTP server và dữ liệu
 
 Mỗi lần chạy tạo capability ngẫu nhiên cho các route. Server chỉ lắng nghe loopback, kiểm tra origin, giới hạn upload 150 MB và dùng bốn worker HTTP. Đường dẫn media được kiểm tra để chặn truy cập ra ngoài thư viện. Video hỗ trợ HTTP byte-range và được stream theo đoạn.
 
-Cấu hình và media lưu trên máy, mặc định ở `%LOCALAPPDATA%\HungWallpaper`. Thư mục dữ liệu, binary và metadata phiên không được đưa vào Git. Thư viện Rust bên thứ ba có phiên bản và giấy phép riêng trong `Cargo.lock` và THIRD_PARTY.md.
+Cấu hình và media lưu trên máy, mặc định ở `%LOCALAPPDATA%\AGYCustomThemes`. Thư mục dữ liệu, binary và metadata phiên không được đưa vào Git. Thư viện Rust bên thứ ba có phiên bản và giấy phép riêng trong `Cargo.lock` và THIRD_PARTY.md.
 
 ## Wallpaper và Settings
 

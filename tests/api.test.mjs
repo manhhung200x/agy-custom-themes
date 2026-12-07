@@ -6,10 +6,10 @@ import os from 'node:os';
 import path from 'node:path';
 
 let processHandle, directory, base, name;
-const exe = process.env.HUNG_WALLPAPER_EXE;
-assert.ok(exe, 'Set HUNG_WALLPAPER_EXE to the built binary');
+const exe = process.env.AGY_THEMES_EXE;
+assert.ok(exe, 'Set AGY_THEMES_EXE to the built binary');
 before(async () => {
-  directory = await fs.mkdtemp(path.join(os.tmpdir(), 'hung-wallpaper-api-'));
+  directory = await fs.mkdtemp(path.join(os.tmpdir(), 'agy-custom-themes-api-'));
   processHandle = spawn(exe, ['serve', '--data', directory], { windowsHide: true, stdio: 'ignore' });
   for (let i = 0; i < 100; i++) {
     try { base = JSON.parse(await fs.readFile(path.join(directory, 'session.json'), 'utf8')).base; break; }
@@ -60,7 +60,7 @@ test('settings persist and malformed settings, traversal and unsupported media a
 });
 test('preview is self-contained and does not fetch third-party resources', async () => {
   const html = await (await fetch(base)).text(); const js = await (await fetch(base + 'client.js')).text();
-  assert.ok(html.includes('redRum-wallpaper')); assert.ok(js.includes('function HungWallpaper'));
+  assert.ok(html.includes('AGY Custom Themes')); assert.ok(js.includes('function AGYCustomThemes'));
   assert.equal(/https?:\/\//.test(html + js), false);
 });
 test('delete is capability protected, scoped to library files and preserves other settings', async () => {

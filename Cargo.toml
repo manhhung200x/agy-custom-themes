@@ -1,8 +1,8 @@
 [package]
-name = "hung-wallpaper"
+name = "agy-custom-themes"
 version = "0.1.0"
 edition = "2021"
-description = "Hung's independent local wallpaper controller for Antigravity Desktop"
+description = "Local theme and wallpaper customization for Antigravity Desktop"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

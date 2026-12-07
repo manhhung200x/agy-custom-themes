@@ -1,4 +1,4 @@
-# Thao tác với redRum-wallpaper
+# Thao tác với AGY Custom Themes
 
 ## Quay trong AGY thật
 
@@ -41,11 +41,11 @@ GIF ghi thao tác chọn giới hạn FPS. Nó không đo hiệu năng hoặc ph
 
 ## Tự quay bộ demo mẫu
 
-Chuẩn bị bản build ở `dist/hung-wallpaper.exe`, Edge và Python. Đặt `HUNG_WALLPAPER_EXE` nếu dùng binary khác, hoặc `HUNG_BROWSER` để chọn trình duyệt.
+Chuẩn bị bản build ở `dist/agy-custom-themes.exe`, Edge và Python. Đặt `AGY_THEMES_EXE` nếu dùng binary khác, hoặc `AGY_THEMES_BROWSER` để chọn trình duyệt.
 
 ```powershell
-python -m pip install --target "$env:TEMP\redrum-gif-python" Pillow
-$env:PYTHONPATH="$env:TEMP\redrum-gif-python"
+python -m pip install --target "$env:TEMP\agy-themes-gif-python" Pillow
+$env:PYTHONPATH="$env:TEMP\agy-themes-gif-python"
 node scripts/Record-Settings-Demos.mjs
 ```
 

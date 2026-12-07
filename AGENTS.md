@@ -1,4 +1,4 @@
-# redRum-wallpaper
+# AGY Custom Themes
 
 Independent implementation. Do not copy code, assets, bundles, adapters, or Git history from Prism/agy-wallpaper. Third-party crates declared in Cargo.toml are allowed. Read C:/Users/Hung/Documents/TRAIN AI/AGENTS.md for Hung's working preferences.
 

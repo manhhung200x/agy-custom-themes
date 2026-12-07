@@ -1,4 +1,4 @@
-use hung_wallpaper::{App, Result};
+use agy_custom_themes::{App, Result};
 use serde::Deserialize;
 use serde_json::json;
 use std::collections::HashSet;
@@ -65,7 +65,7 @@ fn read_discovery(stream: impl Read) -> Result<Vec<Page>> {
 }
 fn renderer(base: &str, selector: &str) -> String {
     format!(
-        "{}\nHungWallpaper({}, {});",
+        "{}\nAGYCustomThemes({}, {});",
         include_str!("../web/client.js"),
         serde_json::to_string(base).unwrap(),
         serde_json::to_string(selector).unwrap()
@@ -157,7 +157,7 @@ fn watch(port: u16, base: String, selector: String) {
 fn run() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() || args[0] == "--help" {
-        println!("redRum-wallpaper 0.1.0\n  serve [--data DIRECTORY] [--cdp-port PORT] [--selector CSS]\n\nWithout --cdp-port, only the independent preview/control panel runs.\nOpen the Open-Hung-Wallpaper.url file in your data directory. Ctrl+C stops the process.");
+        println!("AGY Custom Themes 0.1.0\n  serve [--data DIRECTORY] [--cdp-port PORT] [--selector CSS]\n\nWithout --cdp-port, only the independent preview/control panel runs.\nOpen the Open-AGY-Custom-Themes.url file in your data directory. Ctrl+C stops the process.");
         return Ok(());
     }
     if args[0] != "serve" {
@@ -166,7 +166,7 @@ fn run() -> Result<()> {
     let mut directory = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .unwrap_or(std::env::current_dir()?)
-        .join("HungWallpaper");
+        .join("AGYCustomThemes");
     let mut cdp = None;
     let mut selector = "[data-main-content-body=\"true\"]".to_string();
     let mut i = 1;
@@ -193,15 +193,15 @@ fn run() -> Result<()> {
         serde_json::to_vec_pretty(&session)?,
     )?;
     std::fs::write(
-        app.directory.join("Open-Hung-Wallpaper.url"),
+        app.directory.join("Open-AGY-Custom-Themes.url"),
         format!("[InternetShortcut]\r\nURL={base}\r\n"),
     )?;
     println!(
-        "redRum-wallpaper ready on loopback port {}.\nControl panel shortcut: {}",
+        "AGY Custom Themes ready on loopback port {}.\nControl panel shortcut: {}",
         address.port(),
-        app.directory.join("Open-Hung-Wallpaper.url").display()
+        app.directory.join("Open-AGY-Custom-Themes.url").display()
     );
-    let workers = hung_wallpaper::serve(server, app);
+    let workers = agy_custom_themes::serve(server, app);
     if let Some(port) = cdp {
         std::thread::spawn(move || watch(port, base, selector));
     }
@@ -212,7 +212,7 @@ fn run() -> Result<()> {
 }
 fn main() {
     if let Err(e) = run() {
-        eprintln!("redRum-wallpaper: {e}");
+        eprintln!("AGY Custom Themes: {e}");
         std::process::exit(1);
     }
 }
