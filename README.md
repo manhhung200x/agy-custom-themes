@@ -6,8 +6,8 @@
 
 - Thư viện ảnh/video lưu trên máy: PNG, JPEG, WebP, GIF, MP4, WebM; tối đa 150 MB mỗi tệp.
 - Chọn nền, bật/tắt, chỉnh độ tối và kiểu phủ khung.
-- Chọn ảnh/video là tự lưu vào thư viện và áp dụng, không cần nút xác nhận. Tệp trùng nội dung (kể cả đổi tên) dùng lại bản có sẵn; chọn lại đúng nền đang dùng không tạo tệp hoặc ghi lại cấu hình.
-- Tùy chọn lớp nền sau từng đoạn chat: theo đúng khối tin nhắn, tự chọn nền sáng/tối theo màu chữ; không đổi kích thước đoạn chat.
+- Cơ chế thêm nền đã trở về bản trước: chọn tệp để xem trước, bấm Thêm vào thư viện để lưu; Hủy để bỏ tệp vừa chọn.
+- Xóa nền đã chọn khỏi thư viện ngay trong cấu hình, có bước xác nhận và nút Giữ lại. Xóa nền đang chọn chỉ bỏ lựa chọn đó, vẫn giữ độ tối, màu và gradient.
 - Màu đầu/cuối, độ phủ và kiểu gradient một màu/dọc/tỏa tròn; chế độ ưu tiên chữ dễ đọc có lớp phủ tương phản riêng.
 - Video dừng khi trang ẩn; không dùng vòng lặp quét DOM định kỳ.
 - Bảng điều khiển và bản xem trước độc lập; tùy chọn kết nối Antigravity qua CDP loopback.

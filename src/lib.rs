@@ -21,7 +21,6 @@ pub struct Settings {
     pub tint_end: String,
     pub tint_opacity: u8,
     pub readability: bool,
-    pub chat_backdrop: bool,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -35,7 +34,6 @@ impl Default for Settings {
             tint_end: "#090c14".into(),
             tint_opacity: 25,
             readability: true,
-            chat_backdrop: true,
         }
     }
 }
@@ -130,14 +128,17 @@ pub struct App {
     pub directory: PathBuf,
     pub token: String,
     pub settings: Mutex<Settings>,
-    uploads: Mutex<()>,
 }
 impl App {
     pub fn open(directory: PathBuf) -> Result<Self> {
         fs::create_dir_all(directory.join("media"))?;
         let path = directory.join("settings.json");
         let settings: Settings = if path.exists() {
-            serde_json::from_slice(&fs::read(path)?)?
+            let mut value: serde_json::Value = serde_json::from_slice(&fs::read(path)?)?;
+            if let Some(object) = value.as_object_mut() {
+                object.remove("chat_backdrop");
+            }
+            serde_json::from_value(value)?
         } else {
             Settings::default()
         };
@@ -146,7 +147,6 @@ impl App {
             directory,
             token: random_id()?,
             settings: Mutex::new(settings),
-            uploads: Mutex::new(()),
         })
     }
     fn save(&self, settings: &Settings) -> Result<()> {
@@ -211,25 +211,6 @@ fn safe_file(directory: &Path, name: &str) -> Result<fs::File> {
         return Err("Symlinks not allowed".into());
     }
     Ok(fs::File::open(path)?)
-}
-fn same_file_bytes(a: &Path, b: &Path) -> Result<bool> {
-    let mut left = fs::File::open(a)?;
-    let mut right = fs::File::open(b)?;
-    if left.metadata()?.len() != right.metadata()?.len() {
-        return Ok(false);
-    }
-    let mut x = [0u8; 65536];
-    let mut y = [0u8; 65536];
-    loop {
-        let n = left.read(&mut x)?;
-        if n == 0 {
-            return Ok(true);
-        }
-        right.read_exact(&mut y[..n])?;
-        if x[..n] != y[..n] {
-            return Ok(false);
-        }
-    }
 }
 pub fn handle(mut request: Request, app: &App) {
     let prefix = format!("/{}/", app.token);
@@ -298,10 +279,6 @@ pub fn handle(mut request: Request, app: &App) {
             match result {
                 Ok(settings) => {
                     let mut guard = app.settings.lock().unwrap();
-                    if *guard == settings {
-                        reply(request, 200, "application/json", "{\"ok\":true}");
-                        return;
-                    }
                     if app.save(&settings).is_ok() {
                         *guard = settings;
                         reply(request, 200, "application/json", "{\"ok\":true}");
@@ -310,6 +287,46 @@ pub fn handle(mut request: Request, app: &App) {
                     }
                 }
                 Err(_) => reply(request, 400, "text/plain", "Invalid settings"),
+            }
+        }
+        (&Method::Post, route) if route.starts_with("delete/") => {
+            let name = route.trim_start_matches("delete/");
+            if safe_file(&app.directory, name).is_err() {
+                reply(request, 404, "text/plain", "Media not found");
+                return;
+            }
+            let mut settings = app.settings.lock().unwrap();
+            let path = app.directory.join("media").join(name);
+            let backup = match random_id() {
+                Ok(id) => app.directory.join("media").join(format!("{id}.deleting")),
+                Err(_) => {
+                    reply(request, 500, "text/plain", "Cannot delete media");
+                    return;
+                }
+            };
+            let original = settings.clone();
+            let result = (|| -> Result<()> {
+                fs::rename(&path, &backup)?;
+                if settings.selected.as_deref() == Some(name) {
+                    settings.selected = None;
+                    if let Err(error) = app.save(&settings) {
+                        *settings = original.clone();
+                        let _ = fs::rename(&backup, &path);
+                        return Err(error);
+                    }
+                }
+                if let Err(error) = fs::remove_file(&backup) {
+                    let _ = fs::rename(&backup, &path);
+                    *settings = original.clone();
+                    let _ = app.save(&settings);
+                    return Err(error.into());
+                }
+                Ok(())
+            })();
+            if result.is_ok() {
+                reply(request, 200, "application/json", "{\"ok\":true}");
+            } else {
+                reply(request, 409, "text/plain", "Media is busy; try again");
             }
         }
         (&Method::Post, route) if route.starts_with("upload/") => {
@@ -340,7 +357,7 @@ pub fn handle(mut request: Request, app: &App) {
                 return;
             }
             let temp = app.directory.join("media").join(format!("{id}.part"));
-            let result = (|| -> Result<(String, bool)> {
+            let result = (|| -> Result<()> {
                 let mut out = fs::OpenOptions::new()
                     .write(true)
                     .create_new(true)
@@ -351,29 +368,15 @@ pub fn handle(mut request: Request, app: &App) {
                 }
                 out.sync_all()?;
                 drop(out);
-                // Serialize only the compare/commit step: simultaneous identical
-                // uploads must converge to a single existing library entry.
-                let _guard = app.uploads.lock().unwrap();
-                for entry in fs::read_dir(app.directory.join("media"))? {
-                    let entry = entry?;
-                    let existing = entry.file_name().to_string_lossy().into_owned();
-                    if valid_media_name(&existing)
-                        && entry.file_type()?.is_file()
-                        && same_file_bytes(&temp, &entry.path())?
-                    {
-                        fs::remove_file(&temp)?;
-                        return Ok((existing, true));
-                    }
-                }
                 fs::rename(&temp, app.directory.join("media").join(&stored))?;
-                Ok((stored, false))
+                Ok(())
             })();
-            if let Ok((stored, duplicate)) = result {
+            if result.is_ok() {
                 reply(
                     request,
                     200,
                     "application/json",
-                    serde_json::json!({"name":stored,"duplicate":duplicate}).to_string(),
+                    serde_json::json!({"name":stored}).to_string(),
                 );
             } else {
                 let _ = fs::remove_file(temp);
