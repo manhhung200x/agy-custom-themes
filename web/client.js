@@ -51,9 +51,12 @@ function HungWallpaper(base, selector) {
     '[data-hw-glass] .bg-sidebar :where(a,button):hover,[data-hw-glass] [data-testid="pane-titlebar-toolbar"] button:hover{background-color:var(--hw-glass-control)!important;box-shadow:inset 0 0 0 1px var(--hw-glass-edge)}',
     '[data-hw-glass] .bg-sidebar a[aria-current="page"],[data-hw-glass] .bg-sidebar [data-state="active"]{background-color:var(--hw-glass-control)!important}',
     '#hung-wallpaper-launch{font:13px system-ui;cursor:pointer;flex:none;box-sizing:border-box}',
-    '#redrum-quota{position:fixed;z-index:20;display:flex;align-items:center;gap:12px;height:20px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;font:11px/20px system-ui;color:inherit;pointer-events:auto}',
-    '#redrum-quota[hidden]{display:none}#redrum-quota span{flex:none}#redrum-quota [data-low]{color:#eaa76d}',
+    '#redrum-quota{position:fixed;z-index:20;display:flex;align-items:center;justify-content:safe flex-end;gap:6px;height:20px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;font:11px/18px system-ui;color:inherit;pointer-events:auto}',
+    '#redrum-quota[hidden],#redrum-quota-details[hidden]{display:none}#redrum-quota button{display:flex;align-items:center;gap:5px;flex:none;border:1px solid #91a6c12e;border-radius:999px;padding:0 7px;height:20px;font:inherit;color:inherit;background:#202735eb;cursor:pointer}#redrum-quota button:hover{border-color:#9dcfff99}#redrum-quota button:focus-visible{outline:2px solid #9acfff;outline-offset:-2px}#redrum-quota [data-low]{color:#f5b980}',
+    '#redrum-quota [data-ring]{width:9px;height:9px;border-radius:50%;background:conic-gradient(currentColor var(--quota-fill),#91a6c133 0);mask:radial-gradient(transparent 45%,#000 50%);flex:none}',
+    '#redrum-quota-details{position:fixed;z-index:10000;box-sizing:border-box;width:320px;max-width:calc(100vw - 24px);max-height:300px;overflow:auto;padding:14px;border:1px solid #a1bad54d;border-radius:18px;background:#172030f5;color:#f3f7ff;font:12px/1.5 system-ui;box-shadow:0 12px 36px #0005}#redrum-quota-details h3{font:600 13px system-ui;margin:0 0 10px}#redrum-quota-details p{margin:10px 0}#redrum-quota-details small{display:block;opacity:.8}',
     '[data-redrum-glass-active] #redrum-quota{color:var(--hw-glass-fg);text-shadow:0 1px 2px #0006}',
+    '[data-redrum-glass-active] #redrum-quota button,[data-redrum-glass-active] #redrum-quota-details{background-color:var(--hw-glass-bg);background-image:var(--hw-glass-reflection);color:var(--hw-glass-fg);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 0 1px 0 #ffffff35,inset 0 -1px 0 #a8caff20}',
     '#hung-wallpaper-launch[data-host]{position:static;width:28px;height:28px;padding:0;margin:0 4px;border:0;border-radius:6px;background:transparent;color:inherit}',
     '#hung-wallpaper-launch[data-host]:hover{background:#8882}',
     '#hung-wallpaper-launch:not([data-host]){padding:9px 12px;border:1px solid #414955;border-radius:8px;background:#202733;color:#f3f5f8;width:100%;margin-bottom:12px}',
@@ -124,13 +127,31 @@ function HungWallpaper(base, selector) {
   ].join('\n');
   document.head.append(style); own.add(style);
   const quota = el('div', { id: 'redrum-quota', 'aria-label': 'Quota AGY còn lại', hidden: '' });
-  if (!standalone) { document.body.append(quota); own.add(quota); }
+  const quotaDetails = el('section', { id:'redrum-quota-details', 'aria-label':'Chi tiết quota', hidden:'' });
+  let quotaValues=[];
+  if (!standalone) { document.body.append(quota,quotaDetails); own.add(quota); own.add(quotaDetails); }
+  function closeQuota() { quotaDetails.hidden=true; quota.querySelectorAll('button').forEach(b=>b.setAttribute('aria-expanded','false')); }
+  quota.addEventListener('click', event=>{
+    const button=event.target.closest('button'); if(!button)return;
+    if(!quotaDetails.hidden){closeQuota();return;}
+    quotaDetails.replaceChildren(el('h3',{},'Hạn mức còn lại'));
+    for(const value of quotaValues){const row=el('p',{},value.label+' · '+value.percent+'%');row.append(el('small',{},value.seconds?'Khôi phục '+new Date(value.seconds*1000).toLocaleString('vi-VN'):'AGY chưa cung cấp giờ khôi phục'));quotaDetails.append(row);}
+    quotaDetails.append(el('small',{},'Dữ liệu từ AGY · không phải số token đã dùng'));
+    quotaDetails.hidden=false; const r=quota.getBoundingClientRect();
+    quotaDetails.style.left=Math.max(12,Math.min(r.right-320,innerWidth-Math.min(320,innerWidth-24)-12))+'px';
+    quotaDetails.style.bottom=Math.max(12,innerHeight-r.top+8)+'px';
+    quotaDetails.style.maxHeight=Math.max(40,Math.min(300,r.top-20))+'px';
+    button.setAttribute('aria-expanded','true');
+  },events);
+  document.addEventListener('pointerdown',e=>{if(!quota.contains(e.target)&&!quotaDetails.contains(e.target))closeQuota()},events);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!quotaDetails.hidden){closeQuota();quota.querySelector('button')?.focus()}},events);
   function updateQuota() {
     if (standalone) return;
     const composer = document.querySelector('[data-testid="agent-input-box"]');
     if (!composer || document.hidden) { quota.hidden = true; return; }
     const rect = composer.getBoundingClientRect();
     quota.hidden = rect.width < 100 || rect.height < 1 || rect.bottom + 21 > innerHeight;
+    if(quota.hidden)closeQuota();
     quota.style.left = rect.left + 'px'; quota.style.top = (rect.bottom + 2) + 'px'; quota.style.width = rect.width + 'px';
     if (Date.now() - quotaReadAt < 2000) return;
     quotaReadAt = Date.now();
@@ -151,12 +172,14 @@ function HungWallpaper(base, selector) {
     }
     const values = [...groups.values()], signature = JSON.stringify(values);
     if (signature === quotaSignature) return;
-    quotaSignature = signature; quota.replaceChildren();
+    quotaSignature = signature; quotaValues=values; closeQuota(); quota.replaceChildren();
     if (!values.length) { quota.append(el('span',{},'Quota: chưa đọc được dữ liệu AGY')); return; }
     for (const value of values) {
-      const chip=el('span',{},value.label+': '+value.percent+'%');
+      const short=value.label.replace(/^Gemini\s+\d+\s*/,'').replace(/^Claude\s+/,'').replace(/\s+\d+(\.\d+)?$/,'');
+      const chip=el('button',{type:'button','aria-expanded':'false','aria-controls':'redrum-quota-details'},short+' '+value.percent+'%');
+      const ring=el('i',{'data-ring':'','aria-hidden':'true'});ring.style.setProperty('--quota-fill',value.percent+'%');chip.prepend(ring);
       if (value.percent<=10) chip.setAttribute('data-low','');
-      chip.title='Còn lại '+value.percent+'%'+(value.seconds?' · Khôi phục '+new Date(value.seconds*1000).toLocaleString('vi-VN'):'');
+      chip.title=value.label+' · Còn lại '+value.percent+'%'+(value.seconds?' · Khôi phục '+new Date(value.seconds*1000).toLocaleString('vi-VN'):'');
       quota.append(chip);
     }
   }

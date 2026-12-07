@@ -142,9 +142,14 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
       assert.equal(await evaluate("document.querySelector('#redrum-settings').open===false"), true);
     };
     await verifyBounds();
-    assert.equal(await evaluate("document.querySelector('#redrum-quota').textContent"),'Gemini: 12.5%Claude: 0%');
-    assert.equal(await evaluate("document.querySelectorAll('#redrum-quota span').length"),2);
-    assert.equal(await evaluate("document.querySelector('#redrum-quota span').title.includes('Khôi phục')"),true);
+    assert.equal(await evaluate("document.querySelector('#redrum-quota').textContent"),'Gemini 12.5%Claude 0%');
+    assert.equal(await evaluate("document.querySelectorAll('#redrum-quota button').length"),2);
+    assert.equal(await evaluate("document.querySelector('#redrum-quota button').title.includes('Khôi phục')"),true);
+    await evaluate("document.querySelector('#redrum-quota button').click()");
+    assert.equal(await evaluate("document.querySelector('#redrum-quota-details').hidden"),false);
+    assert.equal(await evaluate("document.querySelector('#redrum-quota-details').textContent.includes('Khôi phục')"),true);
+    await evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))");
+    assert.equal(await evaluate("document.querySelector('#redrum-quota-details').hidden"),true);
     assert.equal(await evaluate("getComputedStyle(document.querySelector('#native-fade')).backgroundImage"), 'none');
     const afterGeometry = await evaluate("(()=>{const r=document.querySelector('[data-main-content-body]'),c=document.querySelector('.composer');return {root:r.getBoundingClientRect().toJSON(),composer:c.getBoundingClientRect().toJSON(),position:getComputedStyle(r).position}})()");
     assert.deepEqual(afterGeometry, originalGeometry);
