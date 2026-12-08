@@ -50,7 +50,7 @@ test('settings persist and malformed settings, traversal and unsupported media a
   assert.deepEqual((await (await fetch(base + 'state')).json()).settings, settings);
   assert.deepEqual(JSON.parse(await fs.readFile(path.join(directory, 'settings.json'), 'utf8')), settings);
   assert.equal((await fetch(base + 'settings', { method: 'POST', body: JSON.stringify({ ...settings, dim: 255 }) })).status, 400);
-  for (const invalid of [{ gradient: 'url(evil)' }, { tint_start: 'red;' }, { tint_opacity: 99 }, { chat_surface: 'url(evil)' }, { chat_tint_start: 'red;' }, { chat_tint_end: '#xyzxyz' }, { chat_opacity: 101 }, { chat_blur: 41 }, { sidebar_blur: 41 }, { wallpaper_fps: 45 }, { wallpaper_fps: 1000 }, { ui_language: "xx" }]) {
+  for (const invalid of [{ gradient: 'url(evil)' }, { tint_start: 'red;' }, { tint_opacity: 99 }, { chat_surface: 'url(evil)' }, { chat_tint_start: 'red;' }, { chat_tint_end: '#xyzxyz' }, { chat_opacity: 101 }, { chat_blur: 41 }, { sidebar_blur: 41 }, { wallpaper_fps: 45 }, { wallpaper_fps: 1000 }, { ui_language: "xx" }, { pet_skin: '../private' }]) {
     assert.equal((await fetch(base + 'settings', { method: 'POST', body: JSON.stringify({ ...settings, ...invalid }) })).status, 400);
   }
   assert.equal((await fetch(base + 'settings', { method: 'POST', body: '{' })).status, 400);
@@ -77,4 +77,9 @@ test('delete is capability protected, scoped to library files and preserves othe
   assert.deepEqual(after, { ...current, selected: null });
   assert.equal((await fetch(base + 'delete/' + name, { method: 'POST' })).status, 404);
   assert.equal(JSON.parse(await fs.readFile(path.join(directory, 'settings.json'), 'utf8')).selected, null);
+});
+
+test('host activity reports only a boolean or null and pet asset paths stay scoped', async()=>{
+ const r=await fetch(base+'activity');assert.equal(r.status,200);const body=await r.json();assert.deepEqual(Object.keys(body),['active']);assert.ok(body.active===null||typeof body.active==='boolean');
+ assert.equal((await fetch(base+'pets/not-installed.png')).status,404);
 });

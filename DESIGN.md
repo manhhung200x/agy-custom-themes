@@ -55,3 +55,9 @@ Dự án có mã nguồn và lịch sử Git riêng. Phạm vi tuyên bố về 
 Ba mèo pixel tự vẽ bằng canvas 16×14, không dùng sprite bên ngoài. Một lớp không nhận chuột theo mép trên bên phải ô prompt, CSS animate vị trí/bước chân. Công tắc `pixel_pets` mặc định bật, lưu cùng cấu hình. CSS animation dừng khi mất focus; reduced-motion bỏ chuyển động. Settings tạm ẩn pets để giảm rối.
 
 Wallpaper nền tiếp tục phát khi mở Settings, preview phát cùng lúc. Cả hai vẫn dừng khi trang ẩn hoặc cửa sổ mất focus. Observer riêng chỉ theo dõi class/style của body/html để nhận theme host và cập nhật shade, Settings, màu chữ prompt ngay; không theo dõi attribute của toàn bộ cây DOM. Với đồng bộ màu wallpaper, theme sáng dùng nền ô nhập sáng; màu tự chọn giữ nguyên và màu chữ được tính từ độ sáng nền.
+
+## Host window activity and pet packs
+
+Windows server exposes session-protected `activity` with one boolean (or null on unsupported OS). User32 identifies the foreground window and its minimized status; Kernel32 checks only whether its executable basename is Antigravity.exe. No titles, process paths, keystrokes or content are returned. Client polls every 500 ms; native host activity takes precedence over renderer focus/visibility, so internal dialogs do not freeze background. On activity transitions frame callbacks are reset, and a stalled canvas callback is rearmed after 1.5 s. Other platforms and standalone preview retain document focus/visibility fallback.
+
+A fourth Pet tab groups enable and pack selection. Natural uses local thin-white-line atlas, jersey retains clothing, natural-v1 preserves the original. Personal files stay outside Git; missing packs remain hidden.

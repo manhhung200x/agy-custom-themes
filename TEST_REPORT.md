@@ -294,3 +294,17 @@ Verification Loop: 6/6 test Rust, Clippy không cảnh báo, build release, 7/7 
 Replace sample cats with a single 56 px sprite pet above the prompt. Frame atlas uses 7-frame directional walking, 8-frame hover greeting and click jump. Animation callbacks stop on blur/hidden; Settings hides the pet; reduced-motion shows a static pose. Settings can choose natural/jersey. Local atlas files live in the data directory `pets/natural.png` and `pets/jersey.png`; only these exact session-protected paths are served. Personal assets are not bundled in Git.
 
 Verification: 6 Rust tests, Clippy, release build and 7 API/browser/reconnect tests passed. Browser checks include motion, click action, pause and teardown. Live AGY renderer: pet visible, moving, hover action row 3, click row 4, width 56 px, center hit test resolves to the pet button. This is renderer event validation, not a native Windows mouse test. Atlas supplied locally for this live test; public installs need to provide their own atlas.
+
+## Pet tab và vệt trắng dạng line — 2026-12-08
+
+Thay bản vệt trắng lớn đã bị Hùng sửa bằng atlas v3: các đường trắng mảnh, gãy và tách nhánh trên nền lông xám, không tô thành mảng. 69 frame đã tách/kiểm tra, atlas 1536×2288; bản cũ giữ ở pack natural-v1. Tab Pet riêng trong cùng Settings chứa bật/tắt và chọn pack (natural mới / áo / bản cũ), có bản dịch năm ngôn ngữ. Ảnh cá nhân chỉ nằm trong dữ liệu máy, không commit.
+
+## Wallpaper foreground và khôi phục — 2026-12-08
+
+Chuyển Windows playback sang trạng thái cửa sổ host thật: endpoint activity chỉ trả boolean dựa trên executable foreground là Antigravity.exe và trạng thái minimized. Không trả tiêu đề hay đường dẫn tiến trình. Poll 500 ms, giữ fallback focus/visibility ở preview/nền tảng khác. Chuyển trạng thái thì hủy callback cũ và phát lại; callback canvas đứng hơn 1.5 giây được đăng ký lại. Mất focus nội bộ trong AGY không còn tự dừng wallpaper.
+
+Kiểm chứng live trong AGY thật: mở custom Settings, video từ 7.431652 s chạy qua cuối vòng thành 0.693349 s, paused=false, host active=true. Thu nhỏ bằng electronNative.minimize thực sự làm document.hidden=true, activity=false, video paused=true và thời gian đứng yên. Khi AGY trở lại foreground, hidden=false, activity=true, video paused=false và thời gian tiến trở lại. Sky không gửi được click Minimize do `coordinate input geometry is unavailable`; phép thu nhỏ dùng API native sẵn có của AGY, không coi đây là kiểm thử click Windows. Công cụ restore báo có input người dùng; phép đo sau đó xác nhận AGY thực sự đã trở lại và nền chạy.
+
+Đổi ba pack qua tab Pet trong AGY: mỗi file trả 200, chọn đúng giá trị và panel Pet hiện; trả lựa chọn về giá trị trước kiểm tra. Không sửa nội dung chat.
+
+Verification Loop: 6/6 Rust, Clippy không cảnh báo, release build, 8/8 API/browser/reconnect đạt. Test mới mô phỏng host foreground=true nhưng renderer blur (vẫn phát), host=false (dừng), host=true không có focus event (tự phát lại), kiểm tra bốn tab và API activity không lộ dữ liệu. Test resize đợi geometry ổn định thay vì giả định hoàn tất trong đúng 150 ms. Không đo coverage/GPU dài hạn, chưa test mọi cửa sổ AGY hoặc monitor.

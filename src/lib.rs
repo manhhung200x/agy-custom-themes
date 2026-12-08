@@ -82,7 +82,7 @@ impl Settings {
             || self.chat_opacity > 100
             || self.chat_blur > 40
             || self.sidebar_blur > 40
-            || !["natural", "jersey"].contains(&self.pet_skin.as_str())
+            || !["natural", "jersey", "natural-v1"].contains(&self.pet_skin.as_str())
             || ![0, 30, 60, 120].contains(&self.wallpaper_fps)
             || !["vi", "en", "ja", "ko", "zh"].contains(&self.ui_language.as_str())
             || !valid_color(&self.chat_tint_start)
@@ -229,6 +229,61 @@ pub fn loopback_origin(value: &str) -> bool {
     };
     ["127.0.0.1", "localhost"].contains(&host) && port.parse::<u16>().is_ok_and(|p| p > 0)
 }
+#[cfg(windows)]
+fn host_activity() -> Option<bool> {
+    use std::ffi::c_void;
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn GetForegroundWindow() -> *mut c_void;
+        fn GetWindowThreadProcessId(window: *mut c_void, pid: *mut u32) -> u32;
+        fn IsIconic(window: *mut c_void) -> i32;
+    }
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn OpenProcess(access: u32, inherit: i32, pid: u32) -> *mut c_void;
+        fn QueryFullProcessImageNameW(
+            process: *mut c_void,
+            flags: u32,
+            name: *mut u16,
+            length: *mut u32,
+        ) -> i32;
+        fn CloseHandle(handle: *mut c_void) -> i32;
+    }
+    // Read only the foreground executable identity; no window titles or input are collected.
+    unsafe {
+        let window = GetForegroundWindow();
+        if window.is_null() {
+            return Some(false);
+        }
+        if IsIconic(window) != 0 {
+            return Some(false);
+        }
+        let mut pid = 0;
+        GetWindowThreadProcessId(window, &mut pid);
+        let process = OpenProcess(0x1000, 0, pid);
+        if process.is_null() {
+            return Some(false);
+        }
+        let mut name = [0u16; 32768];
+        let mut length = name.len() as u32;
+        let ok = QueryFullProcessImageNameW(process, 0, name.as_mut_ptr(), &mut length);
+        CloseHandle(process);
+        if ok == 0 {
+            return Some(false);
+        }
+        let executable = String::from_utf16_lossy(&name[..length as usize]);
+        Some(
+            Path::new(&executable)
+                .file_name()
+                .is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case("Antigravity.exe")),
+        )
+    }
+}
+#[cfg(not(windows))]
+fn host_activity() -> Option<bool> {
+    None
+}
+
 fn reply(request: Request, status: u16, mime: &str, body: impl Into<Vec<u8>>) {
     let mut response = Response::from_data(body)
         .with_status_code(status)
@@ -278,12 +333,19 @@ pub fn handle(mut request: Request, app: &App) {
             "text/javascript; charset=utf-8",
             include_str!("../web/client.js"),
         ),
-        (&Method::Get, route @ ("pets/natural.png" | "pets/jersey.png")) => {
-            match fs::read(app.directory.join(route)) {
-                Ok(bytes) => reply(request, 200, "image/png", bytes),
-                Err(_) => reply(request, 404, "text/plain", "Pet sprite not installed"),
-            }
-        }
+        (
+            &Method::Get,
+            route @ ("pets/natural.png" | "pets/jersey.png" | "pets/natural-v1.png"),
+        ) => match fs::read(app.directory.join(route)) {
+            Ok(bytes) => reply(request, 200, "image/png", bytes),
+            Err(_) => reply(request, 404, "text/plain", "Pet sprite not installed"),
+        },
+        (&Method::Get, "activity") => reply(
+            request,
+            200,
+            "application/json",
+            serde_json::json!({"active":host_activity()}).to_string(),
+        ),
         (&Method::Get, "state") => {
             let settings = app.settings.lock().unwrap().clone();
             let mut library = Vec::new();

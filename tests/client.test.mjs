@@ -169,6 +169,7 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     assert.equal(await evaluate("document.querySelectorAll('#agy-custom-themes-launch').length"), 1);
     await evaluate("window.__agyCustomThemes.destroy()");
     assert.equal(await evaluate("document.querySelectorAll('#agy-custom-themes-launch,[data-agy-custom-themes-layer]').length"), 0);
+    await evaluate("(()=>{const nativeFetch=window.fetch;window.fetch=(url,...args)=>String(url).endsWith('/activity')?Promise.resolve(new Response(JSON.stringify({active:window.testNativeActivity??null}),{headers:{'Content-Type':'application/json'}})):nativeFetch(url,...args)})()");
     const fixture = '<style>html,body{margin:0;width:100%;height:100%;font:14px sans-serif}body{display:flex}.side{width:140px;flex:none}.app{display:flex;flex:1;min-width:0;flex-direction:column}.head{height:40px;flex:none;display:flex;justify-content:flex-end}.toolbar{display:flex;align-items:center}.body{position:relative;isolation:auto;display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden;background:rgb(7,7,8)}.scroll{flex:1;min-height:0;overflow:auto}.composer{height:100px;flex:none}.tools{width:180px;flex:none}</style><aside class="side bg-sidebar"><div class="opacity-50"><span class="truncate text-muted-foreground" id="project-name">Projects</span></div><a class="text-muted-foreground">code</a></aside><section class=app><header class=head data-main-content-header=true><div class=toolbar data-testid=pane-titlebar-toolbar><div id=toolbar-paint class="bg-[var(--shell-canvas)]" style="background:var(--shell-canvas,#111114)"><button id=native-tool>Native tool</button></div></div></header><div class=body data-main-content-body=true><div class=scroll data-testid=autoscroll-viewport><div style="height:1800px">Conversation</div></div><div class="pointer-events-none bottom-0" id=native-fade style="position:absolute;left:16px;right:16px;bottom:100px;height:48px;background-image:linear-gradient(to top,black,transparent)"></div><form class=composer><div data-testid=agent-input-box><div class="surface-composer" style="background:rgb(13,13,17);box-shadow:0 0 0 4px #0d0d11"><div class="surface-composer-card" style="background:rgb(21,21,26);box-shadow:0 0 0 1px #111"><textarea></textarea><div class="agy-composer-footer" style="display:flex;align-items:center;height:32px"><div style="display:flex;align-items:center;flex:1;min-width:0"><button aria-label="Add context">+</button><div><button data-testid="model-selector-trigger" aria-label="Select model, current: Gemini (High)">Gemini</button></div></div><button id="test-send">Send</button></div></div></div></div></form></div></section><aside class=tools data-side-panel-body=true></aside>';
     const wrappedFixture = fixture.replace('<aside class="side bg-sidebar">','<div style="width:140px;flex:none;display:flex"><aside class="side bg-sidebar">').replace('</aside><section class=app>','</aside></div><section class=app>');
     const hostFixture = '<div class=agy-shell style="display:flex;flex-direction:column;width:100%;height:100%"><div id=test-titlebar style="height:30px;flex:none"><div class="bg-[var(--shell-canvas)]" style="background:#111114;height:100%">App menu</div></div><div class=agy-inset-shell style="position:relative;display:flex;flex:1;min-height:0">'+wrappedFixture+'<div id=test-sidebar-toolbar class="absolute left-0" style="position:absolute;left:0;top:0;height:40px;display:flex;align-items:center"><div style="display:flex;padding-left:8px"><button data-testid=app-icon-new-conversation-button style="width:24px;height:24px">A</button><button style="width:24px;height:24px">←</button><button style="width:24px;height:24px">→</button></div></div><div id=test-side-portal class="absolute right-0" style="position:absolute;right:0;top:0;height:40px;display:flex;align-items:center"><div class="bg-[var(--shell-canvas)]" style="background:#111114"><button data-testid=toggle-aux-sidebar style="width:28px;height:28px" aria-label="Toggle Side Panel">◧</button></div></div></div></div>';
@@ -180,6 +181,7 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     await evaluate(`AGYCustomThemes(${JSON.stringify(base)},'[data-main-content-body=true]')`); await sleep(250);
     assert.equal(await evaluate("window.previousThemeDestroyed&&!window['__hung'+'Wallpaper']"),true);
     const verifyBounds = async () => {
+      for(let i=0;i<20;i++){if(await evaluate("(()=>{const r=document.querySelector('[data-agy-custom-themes-layer]').getBoundingClientRect();return Math.abs(r.width-innerWidth)<1&&Math.abs(r.height-innerHeight)<1})()"))break;await sleep(50)}
       assert.equal(await evaluate("(()=>{const el=document.querySelector('[data-agy-custom-themes-layer]'),l=el.getBoundingClientRect();return Math.abs(l.left)<1&&Math.abs(l.top)<1&&Math.abs(l.width-innerWidth)<1&&Math.abs(l.height-innerHeight)<1&&getComputedStyle(el).pointerEvents==='none'})()"), true);
       assert.equal(await evaluate("(()=>{const a=document.querySelector('#agy-custom-themes-launch').getBoundingClientRect(),b=document.querySelector('#native-tool').getBoundingClientRect();return a.right<=b.left+1||b.right<=a.left+1})()"), true);
       assert.equal(await evaluate("document.querySelector('#agy-themes-settings').open===false"), true);
@@ -234,6 +236,15 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
       await sleep(200);
       assert.notEqual(await evaluate("document.querySelector('[data-agy-custom-themes-layer] video').currentTime"),t);
     }
+    if(process.env.AGY_THEMES_TEST_VIDEO){
+      await evaluate("window.testNativeActivity=true;window.dispatchEvent(new Event('blur'))");await sleep(650);
+      assert.equal(await evaluate("document.querySelector('[data-agy-custom-themes-layer] video').paused"),false,'Internal focus loss while host stays foreground must keep playing');
+      await evaluate("window.testNativeActivity=false");await sleep(650);
+      assert.equal(await evaluate("document.querySelector('[data-agy-custom-themes-layer] video').paused"),true,'Host in background pauses');
+      await evaluate("window.testNativeActivity=true");await sleep(650);
+      assert.equal(await evaluate("document.querySelector('[data-agy-custom-themes-layer] video').paused"),false,'Host returns without a renderer focus event');
+      await evaluate("window.testNativeActivity=null;window.dispatchEvent(new Event('focus'))");await sleep(650);
+    }
     await evaluate("document.body.classList.add('light')");await sleep(100);
     assert.equal(await evaluate("document.querySelector('#agy-themes-settings').getAttribute('data-hw-tone')"),'light');
     assert.equal(await evaluate("getComputedStyle(document.querySelector('#agy-custom-themes-panel')).color"),'rgb(23, 35, 59)');
@@ -245,8 +256,8 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     assert.equal(await evaluate("getComputedStyle(document.querySelector('#native-fade')).backgroundImage.includes('linear-gradient')"), true);
     await evaluate("(()=>{const c=document.querySelector('#agy-themes-settings [data-setting-label=\"Bật nền\"]');c.checked=true;c.dispatchEvent(new Event('change'));})()");
     assert.equal(await evaluate("document.querySelector('[data-preview-name]').getBoundingClientRect().bottom<=document.querySelector('[data-modal-preview]').getBoundingClientRect().top"), true);
-    assert.equal(await evaluate("document.querySelectorAll('#agy-custom-themes-panel [role=tab]').length"),3);
-    for(const index of [1,2,0]){
+    assert.equal(await evaluate("document.querySelectorAll('#agy-custom-themes-panel [role=tab]').length"),4);
+    for(const index of [1,2,3,0]){
       await evaluate(`document.querySelectorAll('#agy-custom-themes-panel [role=tab]')[${index}].click()`);
       assert.equal(await evaluate("[...document.querySelectorAll('#agy-custom-themes-panel [role=tabpanel]')].filter(n=>!n.hidden).length"),1);
       assert.equal(await evaluate(`document.querySelectorAll('#agy-custom-themes-panel [role=tab]')[${index}].getAttribute('aria-selected')`),'true');
