@@ -195,7 +195,7 @@ function AGYCustomThemes(base, selector) {
     '[data-hw-full] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has(:is([data-testid="app-icon-new-conversation-button"],[data-testid="app-logo-menu-trigger"])){left:var(--agt-sidebar-left)!important;top:var(--agt-sidebar-top)!important;width:var(--agt-sidebar-width)!important;justify-content:center!important}',
     '[data-hw-full] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has(:is([data-testid="app-icon-new-conversation-button"],[data-testid="app-logo-menu-trigger"]))>div{padding-left:0!important;padding-right:0!important}',
     '#agy-custom-themes-launch,#agy-themes-settings{app-region:no-drag!important;-webkit-app-region:no-drag!important}',
-    '[data-agy-themes-glass-active] body>[class~="fixed"]:has(>[data-testid="window-control-close"]){top:8px!important;right:8px!important}',
+    '[data-agy-themes-glass-active] body>[class~="fixed"]:has(>[data-testid="window-control-close"]){top:8px!important;right:14px!important}',
     '[data-agy-themes-glass-active] [data-testid="window-control-close"]{width:28px!important;height:28px!important;margin-top:0!important;padding:0!important;align-self:center!important;align-items:center!important;justify-content:center!important}',
 
     '[data-hw-full] [data-main-content-header] :is(button,a,input,select,[role="button"],[role="combobox"]){app-region:no-drag!important;-webkit-app-region:no-drag!important}',

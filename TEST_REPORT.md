@@ -267,3 +267,8 @@ Khôi phục khoảng hở 8 px phía trên và bên phải thanh kính để th
 
 Kiểm tra live renderer ở viewport 1536 px: header top 8, right 1528; khung nội dung right 1528 và bottom 808. Nút đóng và span hover cùng kích thước 28×28 px, top 19, right 1528, tâm dọc 33; nút thu nhỏ và Settings cũng có tâm dọc 33. Build release và kiểm tra cú pháp JS đạt. Đây là số đo DOM trong AGY thật; chưa thao tác hover Windows bằng chuột thật.
 Test trình duyệt cuối đạt, gồm khoảng hở 8 px tính từ inset shell và mép phải khớp portal nút cửa sổ.
+
+## Dịch nút cửa sổ sang trái — 2026-12-08
+
+Tăng khoảng cách phải của cụm nút cửa sổ LG từ 8 lên 14 px, tức dịch trái 6 px. Giữ nguyên khoảng cách trên và hình học khung.
+Build release và cú pháp JS đạt. Kiểm tra live: mép phải nút đóng/hover là 1522 thay vì 1528 ở viewport 1536 px; tâm dọc giữ 33 px. Không chạy lại toàn bộ test cho thay đổi một khoảng cách CSS.
