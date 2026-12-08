@@ -289,7 +289,10 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
       await evaluate(`(()=>{const e=document.querySelector('[data-setting-label="Ngôn ngữ"]');e.value='${lang}';e.dispatchEvent(new Event('change'))})()`);
       assert.equal(await evaluate("document.querySelector('#hw-tab-1').textContent"),expected);
       assert.equal(await evaluate("document.querySelector('#agy-custom-themes-panel').lang"),lang);
-      await sleep(250);
+      for(let i=0;i<40;i++){
+        if((await (await fetch(base+'state')).json()).settings.ui_language===lang)break;
+        await sleep(50);
+      }
       assert.equal((await (await fetch(base+'state')).json()).settings.ui_language,lang);
     }
     assert.equal(await evaluate("document.querySelector('[data-setting-label=\"Độ tối\"]').closest('label').querySelector('output').textContent"),'65%');
