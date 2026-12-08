@@ -234,3 +234,7 @@ Phần màu đơn, gradient và kính mờ nay chỉ áp dụng cho khung nhập
 Khi tắt LG, bỏ lề và bo góc của vùng nội dung để khung chạm mép dưới. Trong AGY thật đo được khoảng hở dưới 0 px và bán kính 0 px khi LG tắt; LG bật giữ khoảng cách 8 px và bo góc 24 px. Đã kiểm tra trực tiếp màu đơn, gradient và blur 24 px của ô nhập trong cả hai chế độ qua renderer. Không dùng chuột Windows trong lượt này.
 
 Build release và 7/7 test API/browser/reconnect đạt. Test trình duyệt bổ sung kiểm tra màu/blur trên chính ô nhập, blur vẫn hoạt động khi LG tắt, mép dưới bằng mép khung cha và các vùng còn lại giữ hình học gốc. Lượt sửa này chỉ đổi JS/CSS, bản dịch và tài liệu; không đổi mã Rust.
+
+## Thanh bên theo wallpaper — 2026-12-08
+
+Thanh bên bỏ lớp nền riêng, hiển thị trực tiếp wallpaper và lớp phủ màu phía sau. LG bật thêm blur 18 px; LG tắt giữ trong suốt. Màu, gradient và độ mờ của ô prompt không điều khiển thanh bên. Test trình duyệt kiểm tra nền thanh bên vẫn trong suốt và không có gradient riêng trong khi lần lượt đổi ba kiểu nền prompt.

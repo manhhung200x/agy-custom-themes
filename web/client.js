@@ -147,6 +147,9 @@ function AGYCustomThemes(base, selector) {
     '[data-hw-glass] [data-hw-pane-frame]{padding:8px 8px 8px 4px!important;gap:8px!important;box-sizing:border-box}',
     '[data-hw-glass] [data-hw-pane-frame]>[data-main-content-body]{margin:0!important}',
     '[data-hw-glass] [data-hw-sidebar-surface]{margin:8px 4px 8px 8px!important;width:calc(100% - 12px)!important;height:calc(100% - 16px)!important;box-sizing:border-box}',
+    // Sidebar samples the wallpaper layer, independently of the prompt surface.
+    '[data-hw-full] [data-hw-sidebar-surface]{background:transparent!important;backdrop-filter:none!important}',
+    '[data-hw-glass] [data-hw-sidebar-surface]{backdrop-filter:blur(18px) saturate(145%)!important}',
     '[data-hw-full] [data-hw-sidebar-surface] .bg-sidebar{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important}',
     '[data-agy-themes-glass-active] [role="menu"]{background-color:rgba(26,34,51,.96)!important;backdrop-filter:blur(28px) saturate(125%)!important;color:#f4f7fd!important;border-radius:14px!important;text-shadow:none!important;isolation:isolate}',
     '[data-agy-themes-glass-active][data-agy-themes-glass-tone="light"] [role="menu"]{background-color:rgba(244,248,255,.97)!important;color:#142034!important}',

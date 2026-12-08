@@ -292,6 +292,8 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
         await evaluate(`(()=>{const e=document.querySelector('[data-setting-label="Kiểu nền khung chat"]');e.value=${JSON.stringify(surface)};e.dispatchEvent(new Event('change'));const f=document.querySelector('[data-setting-label="Dùng màu lớp phủ hình nền"]');f.checked=false;f.dispatchEvent(new Event('change'));for(const [label,value] of [['Màu đầu khung chat','#275381'],['Màu cuối khung chat','#8451a3'],['Độ phủ khung chat','60'],['Độ mờ kính khung chat','24']]){const n=document.querySelector('[data-setting-label="'+label+'"]');n.value=value;n.dispatchEvent(new Event('input'))}})()`);
         const surfaceComputed=await evaluate("(()=>{const c=getComputedStyle(document.querySelector('[data-testid=agent-input-box]'));return {background:c.backgroundImage,color:c.backgroundColor,blur:c.backdropFilter,filter:getComputedStyle(document.querySelector('.scroll')).filter}})()");
         assert.equal(surfaceComputed.filter,'none');
+        assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-hw-sidebar-surface]')).backgroundColor"),'rgba(0, 0, 0, 0)');
+        assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-hw-sidebar-surface]')).backgroundImage"),'none');
         if(surface==='gradient')assert.ok(surfaceComputed.background.includes('linear-gradient'));
         else assert.equal(surfaceComputed.color,'rgba(39, 83, 129, 0.6)');
         assert.equal(surfaceComputed.blur,surface==='glass'?'blur(24px) saturate(1.45)':'none');
