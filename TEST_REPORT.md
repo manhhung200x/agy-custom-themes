@@ -242,3 +242,9 @@ Thanh bên bỏ lớp nền riêng, hiển thị trực tiếp wallpaper và l�
 ## Giảm mờ thanh bên — 2026-12-08
 
 Giảm blur thanh bên từ 18 xuống 9 px và saturation từ 145% xuống 125% để thấy wallpaper rõ hơn. Giữ nguyên các quy tắc tương phản và bóng chữ hiện có; không thay đổi ô nhập prompt.
+
+## Thanh trượt độ mờ thanh bên — 2026-12-08
+
+Thêm thanh trượt 0–40 px trong Giao diện, mặc định 9 px. Thay đổi hiện ngay và tự lưu; có nhãn Việt/Anh/Nhật/Hàn/Trung. Tắt LG thì thanh bên giữ trong suốt và thanh trượt tạm vô hiệu hóa, giá trị vẫn được giữ khi bật lại. Cấu hình cũ tự nhận mặc định 9 px. API từ chối giá trị quá 40.
+
+Kiểm chứng: 6/6 test Rust, Clippy, build release, 7/7 test API/browser/reconnect đạt. Test trình duyệt kéo mức 7 px, kiểm tra blur thực tế và đọc lại giá trị đã lưu từ API. Binary đã cập nhật vào tác vụ khởi động; chưa xác nhận thao tác kéo bằng chuột Windows.

@@ -19,7 +19,7 @@ GIF dùng client thật trong workspace mẫu, với wallpaper tự tạo. Các 
 | Nhóm | Tính năng |
 | --- | --- |
 | Wallpaper | Ảnh/video local, thư viện media, preview trước khi thêm, Fill/Fit, làm tối và phủ màu |
-| Giao diện | Liquid Glass, độ rõ của chữ, màu đơn/gradient/kính mờ cho khung nhập prompt |
+| Giao diện | Liquid Glass, độ mờ thanh bên (0–40 px), độ rõ của chữ, màu đơn/gradient/kính mờ cho khung nhập prompt |
 | Hiệu năng | 30 / 60 / 120 FPS / Không giới hạn; tự dừng animation khi thu nhỏ hoặc mất focus |
 | Ngôn ngữ | Tiếng Việt, English, 日本語, 한국어, 中文 |
 | Quota | % còn lại của model đang chọn, bấm để xem các model và thời điểm khôi phục |

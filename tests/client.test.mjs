@@ -300,6 +300,10 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
 
       }
       assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-main-content-body]'),'::before').content"),'none');
+      await evaluate("(()=>{const e=document.querySelector('[data-setting-label=\"Độ mờ thanh bên\"]');e.value='7';e.dispatchEvent(new Event('input'))})()");
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-hw-sidebar-surface]')).backdropFilter"),'blur(7px) saturate(1.25)');
+      await sleep(400);
+      assert.equal((await (await fetch(base+'state')).json()).settings.sidebar_blur,7);
       const verifySurfaceShells = "(()=>{const c=document.querySelector('[data-testid=agent-input-box]');return [...c.querySelectorAll('.surface-composer,.surface-composer-card')].every(n=>getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(n).boxShadow==='none')})()";
       assert.equal(await evaluate(verifySurfaceShells),true);
       assert.equal(await evaluate("(()=>{const s=document.querySelector('[data-hw-sidebar-surface]').getBoundingClientRect(),t=document.querySelector('#test-sidebar-toolbar'),g=t.firstElementChild.getBoundingClientRect(),r=t.getBoundingClientRect();return Math.abs((g.left+g.right-s.left-s.right)/2)<1&&Math.abs((g.top+g.bottom-r.top-r.bottom)/2)<1&&Math.abs(r.top-s.top)<1})()"),true);

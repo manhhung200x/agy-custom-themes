@@ -28,6 +28,7 @@ pub struct Settings {
     pub chat_tint_end: String,
     pub chat_opacity: u8,
     pub chat_blur: u8,
+    pub sidebar_blur: u8,
     pub wallpaper_fps: u16,
     pub ui_language: String,
 }
@@ -50,6 +51,7 @@ impl Default for Settings {
             chat_tint_end: "#090c14".into(),
             chat_opacity: 35,
             chat_blur: 18,
+            sidebar_blur: 9,
             wallpaper_fps: 60,
             ui_language: "vi".into(),
         }
@@ -75,6 +77,7 @@ impl Settings {
         if !["glass", "gradient", "solid"].contains(&self.chat_surface.as_str())
             || self.chat_opacity > 100
             || self.chat_blur > 40
+            || self.sidebar_blur > 40
             || ![0, 30, 60, 120].contains(&self.wallpaper_fps)
             || !["vi", "en", "ja", "ko", "zh"].contains(&self.ui_language.as_str())
             || !valid_color(&self.chat_tint_start)
