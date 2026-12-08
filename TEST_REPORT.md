@@ -248,3 +248,9 @@ Giảm blur thanh bên từ 18 xuống 9 px và saturation từ 145% xuống 125
 Thêm thanh trượt 0–40 px trong Giao diện, mặc định 9 px. Thay đổi hiện ngay và tự lưu; có nhãn Việt/Anh/Nhật/Hàn/Trung. Tắt LG thì thanh bên giữ trong suốt và thanh trượt tạm vô hiệu hóa, giá trị vẫn được giữ khi bật lại. Cấu hình cũ tự nhận mặc định 9 px. API từ chối giá trị quá 40.
 
 Kiểm chứng: 6/6 test Rust, Clippy, build release, 7/7 test API/browser/reconnect đạt. Test trình duyệt kéo mức 7 px, kiểm tra blur thực tế và đọc lại giá trị đã lưu từ API. Binary đã cập nhật vào tác vụ khởi động; chưa xác nhận thao tác kéo bằng chuột Windows.
+
+## Độ mờ khung dùng chung — 2026-12-08
+
+Đổi nhãn hiển thị thành “Độ mờ khung” trong năm ngôn ngữ. Thanh bên, thanh trên và titlebar dùng chung thanh trượt 0–40 px, cùng lấy wallpaper phía sau. Giữ khóa `sidebar_blur` để tương thích cấu hình đã lưu. Ô nhập prompt tiếp tục dùng điều khiển riêng. Test trình duyệt kiểm tra cả ba vùng cùng có blur 7 px sau khi kéo thanh trượt.
+
+Build release, kiểm tra cú pháp JS, kiểm tra whitespace và test trình duyệt đạt. Đã cập nhật binary đang dùng. Chưa xác nhận bằng thao tác chuột Windows.
