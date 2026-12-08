@@ -230,6 +230,8 @@ function AGYCustomThemes(base, selector) {
     '#agy-themes-pets .hw-personal-pet{position:absolute;left:0;bottom:0;width:56px;height:56px;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;app-region:no-drag;-webkit-app-region:no-drag}',
     '#agy-themes-pets .hw-personal-pet canvas{width:56px;height:56px;animation:none!important;image-rendering:pixelated}',
     '#agy-themes-pets .hw-personal-pet:focus-visible{outline:2px solid #dca644;outline-offset:2px;border-radius:8px}',
+    'html:has([data-hw-full]) :is([role="dialog"],[role="alertdialog"],dialog,.settings-modal-container):not(#agy-themes-settings){background:#1b2230!important;background-image:none!important;color:#f4f7fd!important;--foreground:#f4f7fd;--secondary-foreground:#d7deeb;--muted-foreground:#bbc6d8;text-shadow:none!important;isolation:isolate;backdrop-filter:blur(24px) saturate(125%)!important}',
+    'html:has([data-hw-full][data-hw-tone="light"]) :is([role="dialog"],[role="alertdialog"],dialog,.settings-modal-container):not(#agy-themes-settings){background:#f4f7fc!important;color:#17233b!important;--foreground:#17233b;--secondary-foreground:#3c4f6a;--muted-foreground:#52657e}',
   ].join('\n');
   document.head.append(style); own.add(style);
   const petTrack=el('div',{id:'agy-themes-pets','aria-hidden':'true',hidden:''});
