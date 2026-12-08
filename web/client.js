@@ -195,13 +195,14 @@ function AGYCustomThemes(base, selector) {
     '[data-hw-full] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has(:is([data-testid="app-icon-new-conversation-button"],[data-testid="app-logo-menu-trigger"])){left:var(--agt-sidebar-left)!important;top:var(--agt-sidebar-top)!important;width:var(--agt-sidebar-width)!important;justify-content:center!important}',
     '[data-hw-full] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has(:is([data-testid="app-icon-new-conversation-button"],[data-testid="app-logo-menu-trigger"]))>div{padding-left:0!important;padding-right:0!important}',
     '#agy-custom-themes-launch,#agy-themes-settings{app-region:no-drag!important;-webkit-app-region:no-drag!important}',
+    '[data-agy-themes-glass-active] body>[class~="fixed"]:has(>[data-testid="window-control-close"]){top:8px!important;right:8px!important}',
+    '[data-agy-themes-glass-active] [data-testid="window-control-close"]{width:28px!important;height:28px!important;margin-top:0!important;padding:0!important;align-self:center!important;align-items:center!important;justify-content:center!important}',
+
     '[data-hw-full] [data-main-content-header] :is(button,a,input,select,[role="button"],[role="combobox"]){app-region:no-drag!important;-webkit-app-region:no-drag!important}',
     // Native window controls keep their original top edge in the newer AGY chrome.
     '[data-hw-full][data-hw-window-controls] [data-main-content-header]{height:var(--titlebar-row-height,46px)!important;min-height:var(--titlebar-row-height,46px)!important;padding-top:0!important;box-sizing:border-box}',
     '[data-hw-full][data-hw-window-controls] [data-main-content-header]>div{height:100%!important;min-height:0!important;box-sizing:border-box;padding-top:var(--titlebar-row-top-padding,4px)!important}',
-    '[data-hw-glass][data-hw-window-controls] [data-hw-pane-frame]{padding-top:0!important}',
-    '[data-hw-glass][data-hw-window-controls] [data-main-content-header]{margin-right:-8px!important}',
-    '[data-hw-glass][data-hw-window-controls] [data-hw-sidebar-surface]{margin-top:0!important;height:calc(100% - 8px)!important}',
+    '[data-hw-glass][data-hw-window-controls] .agy-inset-shell>[class~="absolute"][class~="right-0"]:has([data-testid="window-controls-reserve"]){top:8px!important;right:8px!important}',
     '[data-hw-full][data-hw-window-controls] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has([data-testid="app-logo-menu-trigger"]){padding-top:var(--titlebar-row-top-padding,4px)!important}',
   ].join('\n');
   document.head.append(style); own.add(style);

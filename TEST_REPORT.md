@@ -260,3 +260,10 @@ Build release, kiểm tra cú pháp JS, kiểm tra whitespace và test trình du
 Vùng nút Windows nằm sát mép cửa sổ, nhưng khung kính có lề phải 8 px khiến hover nút đóng vượt khỏi khung. Chỉ với chrome mới có vùng dự trữ nút cửa sổ và LG bật, thanh trên bù lại 8 px này; vùng nội dung bên dưới giữ lề. Test trình duyệt kiểm tra mép phải header bằng mép phải portal nút cửa sổ.
 
 Build release, cú pháp JS và test trình duyệt đạt, gồm mở Settings bằng sự kiện chuột và khớp mép phải vùng nút cửa sổ. Fixture chrome mới mô phỏng vùng dự trữ 104 px và không mở panel phụ. Chưa xác nhận hover native bằng chuột Windows.
+
+## Khoảng hở đồng đều quanh thanh trên — 2026-12-08
+
+Khôi phục khoảng hở 8 px phía trên và bên phải thanh kính để thẳng mép với khung nội dung bên dưới. Cụm nút cửa sổ của AGY mới thực tế là một lớp fixed trực tiếp trong body; dịch lớp này cùng 8 px khi LG bật, thay vì kéo khung kính ra sát mép cửa sổ. Chuẩn hóa vùng nút đóng thành 28×28 px để vùng hover nằm đúng vị trí biểu tượng. LG tắt trả về vị trí và hình học gốc. Mức blur chung và phần chỉnh prompt được giữ nguyên.
+
+Kiểm tra live renderer ở viewport 1536 px: header top 8, right 1528; khung nội dung right 1528 và bottom 808. Nút đóng và span hover cùng kích thước 28×28 px, top 19, right 1528, tâm dọc 33; nút thu nhỏ và Settings cũng có tâm dọc 33. Build release và kiểm tra cú pháp JS đạt. Đây là số đo DOM trong AGY thật; chưa thao tác hover Windows bằng chuột thật.
+Test trình duyệt cuối đạt, gồm khoảng hở 8 px tính từ inset shell và mép phải khớp portal nút cửa sổ.
