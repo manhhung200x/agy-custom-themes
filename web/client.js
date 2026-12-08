@@ -191,8 +191,16 @@ function AGYCustomThemes(base, selector) {
     '#agy-themes-settings #agy-custom-themes-panel :is(select,input[type="color"],.hw-media-actions button){box-shadow:inset 0 1px 0 #ffffff0d!important;border:1px solid #a9bbd633!important;border-radius:10px!important;background-image:none!important}',
     '#agy-themes-settings #agy-custom-themes-panel select{background-color:#111b2c66!important}',
     '#agy-themes-settings #agy-custom-themes-panel input[type="range"]{accent-color:#c8758c}',
-    '[data-hw-full] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has([data-testid="app-icon-new-conversation-button"]){left:var(--agt-sidebar-left)!important;top:var(--agt-sidebar-top)!important;width:var(--agt-sidebar-width)!important;justify-content:center!important}',
-    '[data-hw-full] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has([data-testid="app-icon-new-conversation-button"])>div{padding-left:0!important;padding-right:0!important}',
+    '[data-hw-full] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has(:is([data-testid="app-icon-new-conversation-button"],[data-testid="app-logo-menu-trigger"])){left:var(--agt-sidebar-left)!important;top:var(--agt-sidebar-top)!important;width:var(--agt-sidebar-width)!important;justify-content:center!important}',
+    '[data-hw-full] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has(:is([data-testid="app-icon-new-conversation-button"],[data-testid="app-logo-menu-trigger"]))>div{padding-left:0!important;padding-right:0!important}',
+    '#agy-custom-themes-launch,#agy-themes-settings{app-region:no-drag!important;-webkit-app-region:no-drag!important}',
+    '[data-hw-full] [data-main-content-header] :is(button,a,input,select,[role="button"],[role="combobox"]){app-region:no-drag!important;-webkit-app-region:no-drag!important}',
+    // Native window controls keep their original top edge in the newer AGY chrome.
+    '[data-hw-full][data-hw-window-controls] [data-main-content-header]{height:var(--titlebar-row-height,46px)!important;min-height:var(--titlebar-row-height,46px)!important;padding-top:0!important;box-sizing:border-box}',
+    '[data-hw-full][data-hw-window-controls] [data-main-content-header]>div{height:100%!important;min-height:0!important;box-sizing:border-box;padding-top:var(--titlebar-row-top-padding,4px)!important}',
+    '[data-hw-glass][data-hw-window-controls] [data-hw-pane-frame]{padding-top:0!important}',
+    '[data-hw-glass][data-hw-window-controls] [data-hw-sidebar-surface]{margin-top:0!important;height:calc(100% - 8px)!important}',
+    '[data-hw-full][data-hw-window-controls] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has([data-testid="app-logo-menu-trigger"]){padding-top:var(--titlebar-row-top-padding,4px)!important}',
   ].join('\n');
   document.head.append(style); own.add(style);
   const quota = el('div', { id: 'agy-themes-quota', 'aria-label': 'Quota AGY còn lại', hidden: '' });
@@ -371,7 +379,7 @@ function AGYCustomThemes(base, selector) {
     surfaceNodes.forEach(node=>{for(const name of ['data-hw-pane-frame','data-hw-sidebar-surface','data-hw-titlebar'])node.removeAttribute(name)}); surfaceNodes.clear();
     surfaceStyle.textContent='';
     if (!root) return;
-    root.removeAttribute('data-hw-chat-surface');
+    root.removeAttribute('data-hw-chat-surface');root.removeAttribute('data-hw-window-controls');
     root.querySelectorAll('[data-hw-native-fade]').forEach(node => node.removeAttribute('data-hw-native-fade'));
     root.querySelectorAll('[data-hw-project-label]').forEach(node => node.removeAttribute('data-hw-project-label'));
     delete root.dataset.agyCustomThemesRoot; delete root.dataset.hwReadable; delete root.dataset.hwRelative; delete root.dataset.hwFull; delete root.dataset.hwGlass; delete root.dataset.hwTone; delete root.dataset.hwPreviewActive;
@@ -523,6 +531,7 @@ function AGYCustomThemes(base, selector) {
     if (active && settings.glass) document.documentElement.setAttribute('data-agy-themes-glass-tone', tone);
     else document.documentElement.removeAttribute('data-agy-themes-glass-tone');
     root.toggleAttribute('data-hw-chat-surface', active);
+    root.toggleAttribute('data-hw-window-controls',!!root.querySelector('[data-testid="window-controls-reserve"]'));
     const start = settings.chat_follow_wallpaper ? settings.tint_start : settings.chat_tint_start;
     const end = settings.chat_follow_wallpaper ? settings.tint_end : settings.chat_tint_end;
     const alpha = settings.chat_opacity / 100;

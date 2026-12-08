@@ -334,6 +334,24 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
       assert.equal(await evaluate("document.querySelector('#agy-themes-settings').open"),true);
       await evaluate("(()=>{const e=document.querySelector('[data-setting-label=\"Bật nền\"]');e.checked=true;e.dispatchEvent(new Event('change'));document.querySelector('#agy-themes-settings').close()})()"); await sleep(250);
     }
+    // New AGY chrome: draggable titlebar, renamed app menu and native window-control reserve.
+    await evaluate("window.__agyCustomThemes.destroy()");
+    await evaluate(`(()=>{const inset=document.querySelector('.agy-inset-shell');inset.style.setProperty('--titlebar-row-height','46px');const header=document.querySelector('[data-main-content-header]');header.style.cssText='app-region:drag;min-height:46px;padding-top:4px';header.firstElementChild.style.cssText='app-region:drag;height:100%;min-height:40px';document.querySelector('[data-testid=app-icon-new-conversation-button]').setAttribute('data-testid','app-logo-menu-trigger');const left=document.querySelector('#test-sidebar-toolbar');left.style.height='46px';left.style.paddingTop='4px';left.style.boxSizing='border-box';document.querySelector('#test-side-portal').style.height='46px';document.querySelector('#test-side-portal').innerHTML='<div data-testid="window-controls-reserve" style="width:104px;height:46px;app-region:drag"></div>'})()`);
+    await evaluate(`AGYCustomThemes(${JSON.stringify(base)},'[data-main-content-body=true]')`);await sleep(250);
+    for(const enabled of [true,false]){
+      await evaluate(`(()=>{const g=document.querySelector('[data-setting-label="Liquid glass"]');g.checked=${enabled};g.dispatchEvent(new Event('change'))})()`);await sleep(100);
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('#agy-custom-themes-launch')).getPropertyValue('app-region')"),'no-drag');
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-main-content-header]')).getPropertyValue('app-region')"),'drag');
+      assert.equal(await evaluate("(()=>{const s=document.querySelector('[data-hw-sidebar-surface]').getBoundingClientRect(),g=document.querySelector('#test-sidebar-toolbar>div').getBoundingClientRect(),h=document.querySelector('[data-main-content-header]').getBoundingClientRect(),r=document.querySelector('#test-side-portal').getBoundingClientRect();return Math.abs((g.left+g.right-s.left-s.right)/2)<1&&Math.abs((g.top+g.bottom-h.top-h.bottom)/2-2)<1&&Math.abs(h.top-r.top)<1})()"),true);
+      assert.equal(await evaluate("(()=>{const g=document.querySelector('#test-sidebar-toolbar>div').getBoundingClientRect(),c=(g.top+g.bottom)/2;return [...document.querySelectorAll('[data-main-content-header] button')].every(b=>{const r=b.getBoundingClientRect();return Math.abs((r.top+r.bottom)/2-c)<1})})()"),true);
+      const launchRect=await evaluate("document.querySelector('#agy-custom-themes-launch').getBoundingClientRect().toJSON()");
+      const x=launchRect.x+launchRect.width/2,y=launchRect.y+launchRect.height/2;
+      await call('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});
+      await call('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1});
+      assert.equal(await evaluate("document.querySelector('#agy-themes-settings').open"),true);
+      await evaluate("document.querySelector('#agy-themes-settings').close()");
+    }
+    await sleep(500); // Let the last appearance change persist before refreshing the library.
     // Two-frame synthetic GIF: backgrounding releases the animated image source too.
     const gif=Buffer.from('4749463839610100010080000028518cca527321ff0b4e45545343415045322e30030100000021f904000a0000002c000000000100010000020244010021f904000a0000002c00000000010001000002024c01003b','hex');
     const gifName=(await (await fetch(base+'upload/generated-animation.gif',{method:'POST',body:gif})).json()).name;

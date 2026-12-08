@@ -214,3 +214,15 @@ The new --connect-antigravity option starts the daemon even when AGY has not ope
 Verification: 6 Rust tests, Clippy warnings denied, release build and 7 Node API/browser tests passed. New reconnect test starts without a port file, confirms discovery against one loopback endpoint, survives an invalid port file and then reaches another endpoint. PowerShell scripts pass AST parsing; JavaScript syntax/whitespace pass. Installed logon task was manually started: Running, RunLevel Limited, autoConnect true and exactly one daemon. Stop command produced Ready and zero daemons; starting the task returned Running with one daemon. Existing settings/media remain.
 
 Live AGY was reloaded only after checking that the composer had no unsent text. Old usage strip disappeared; AGY Custom Themes heading, one layer and centered toolbar returned. Temporary CDP focus emulation was restored after inspection. Physical Windows reboot and a full AGY restart were not operated; startup-task execution and port-change behavior were tested separately. No old project code/assets were copied into this implementation.
+
+## Tương thích thanh tiêu đề AGY mới — 2026-12-08
+
+AGY sau cập nhật đổi nút logo thành `app-logo-menu-trigger` và đặt thanh tiêu đề trong vùng kéo cửa sổ. Nút Settings tùy chỉnh trước đó kế thừa vùng kéo nên không nhận click chuột; quy tắc căn thanh công cụ cũ cũng không còn khớp.
+
+- Tách nút Settings và các điều khiển tương tác khỏi vùng kéo; giữ phần trống của thanh tiêu đề có thể kéo cửa sổ.
+- Nhận diện cả tên nút logo cũ và mới. Với chrome có `window-controls-reserve`, dùng chiều cao và khoảng đệm do AGY cung cấp, giữ thanh kính tại mép trên và căn tâm các cụm nút theo khoảng đệm gốc.
+- Bổ sung fixture chrome mới, kiểm tra LG bật/tắt, tâm nút và mở Settings bằng sự kiện chuột CDP. Fixture cũ vẫn nằm trong cùng bộ kiểm thử.
+- Kiểm tra nền trong AGY thật xác nhận Settings có `app-region: no-drag`, thanh tiêu đề và vùng nút cửa sổ chung mép trên. Ảnh cửa sổ đã được xem tại máy, không đưa vào Git.
+- Thử click chuột Windows chưa xác nhận được: Computer Use trả `coordinate input geometry is unavailable`, sau đó phát hiện người dùng thao tác. Không coi click CDP trong fixture là xác nhận click Windows thật. Chưa kiểm tra mọi bố cục split hoặc mọi phiên bản AGY.
+
+Lượt kiểm chứng cuối: 6/6 test Rust, Clippy không cảnh báo, build release, 7/7 test API/browser/reconnect, kiểm tra cú pháp JS và `git diff --check` đạt. Binary mới đã cài vào tác vụ khởi động. Trong AGY đang chạy, tâm dọc cụm bên trái, Settings, dấu ba chấm và Open IDE đều là 25 CSS px; thanh tiêu đề cao 46 px, mép trên 0. Mở/đóng Settings bằng lời gọi DOM trong live renderer đạt, nhưng không thay thế kiểm tra chuột Windows nêu trên. Không đo coverage trong lượt này.
