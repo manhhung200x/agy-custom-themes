@@ -176,3 +176,7 @@ Chưa kiểm tra hết các phiên bản AGY, tổ hợp split/popup, kích thư
 ### Custom local pet atlas
 
 Place a v3 1536×2288 PNG atlas in the data directory as `pets/natural.png` or `pets/jersey.png`. Appearance offers the two skins. Hover greets and click jumps; only the pet itself receives pointer input. These local personal assets are not included in the repository. The sprite pet requires its atlas; missing assets hide it rather than showing a broken image.
+
+### Pet reactions
+
+Typing in the prompt makes the cat sit and type; an active Stop-generation control or streaming/busy state makes it sit and think. Completion triggers a short celebration. Hover picks a different expression from the previous one; click jumps. Focus greets, Enter briefly waits, and idle time alternates walking and resting. Input handlers read event timing only, never prompt text. Reduced-motion keeps a static pose.

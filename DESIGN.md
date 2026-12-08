@@ -61,3 +61,7 @@ Wallpaper nền tiếp tục phát khi mở Settings, preview phát cùng lúc. 
 Windows server exposes session-protected `activity` with one boolean (or null on unsupported OS). User32 identifies the foreground window and its minimized status; Kernel32 checks only whether its executable basename is Antigravity.exe. No titles, process paths, keystrokes or content are returned. Client polls every 500 ms; native host activity takes precedence over renderer focus/visibility, so internal dialogs do not freeze background. On activity transitions frame callbacks are reset, and a stalled canvas callback is rearmed after 1.5 s. Other platforms and standalone preview retain document focus/visibility fallback.
 
 A fourth Pet tab groups enable and pack selection. Natural uses local thin-white-line atlas, jersey retains clothing, natural-v1 preserves the original. Personal files stay outside Git; missing packs remain hidden.
+
+## Pet activity priority
+
+Priority: recent prompt input (2.2 s) → agent streaming/busy → temporary reaction → idle rest/walk. Typing and thinking keep pet X fixed. Typing uses atlas row 7, thinking row 6, completion row 8. Hover excludes the last chosen row to prevent immediate repetitions. Agent state checks explicit aria-busy/streaming attributes and Stop control labels, without parsing message content. Only event presence/timing is read for typing; no key capture or prompt text storage.

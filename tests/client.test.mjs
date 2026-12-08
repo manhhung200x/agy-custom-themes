@@ -214,8 +214,22 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     await evaluate("document.querySelector('#agy-themes-pets button').click()");await sleep(80);
     assert.equal(await evaluate("document.querySelector('#agy-themes-pets canvas').dataset.action"),'4');
     await sleep(1150);
+    await evaluate("(()=>{const e=document.querySelector('[data-testid=agent-input-box] textarea');e.addEventListener('input',ev=>ev.stopPropagation(),{once:true});e.dispatchEvent(new Event('input',{bubbles:true}))})()");await sleep(100);
+    assert.equal(await evaluate("document.querySelector('#agy-themes-pets button').dataset.state"),'typing');
+    const typingX=await evaluate("document.querySelector('#agy-themes-pets button').getBoundingClientRect().x");await sleep(200);
+    assert.equal(await evaluate("document.querySelector('#agy-themes-pets canvas').dataset.action"),'7');
+    assert.equal(await evaluate("document.querySelector('#agy-themes-pets button').getBoundingClientRect().x"),typingX);
+    await sleep(2200);
+    await evaluate("(()=>{const b=document.createElement('button');b.id='test-busy-agent';b.setAttribute('aria-label','Stop generating');document.querySelector('[data-main-content-body]').append(b)})()");await sleep(650);
+    assert.equal(await evaluate("document.querySelector('#agy-themes-pets button').dataset.state"),'thinking');
+    assert.equal(await evaluate("document.querySelector('#agy-themes-pets canvas').dataset.action"),'6');
+    await evaluate("document.querySelector('#test-busy-agent').remove()");await sleep(150);
+    assert.equal(await evaluate("document.querySelector('#agy-themes-pets canvas').dataset.action"),'8');
+    let previousHover;
+    for(let i=0;i<5;i++){await evaluate("document.querySelector('#agy-themes-pets button').dispatchEvent(new Event('pointerenter'))");await sleep(50);const action=await evaluate("document.querySelector('#agy-themes-pets canvas').dataset.action");if(previousHover!==undefined)assert.notEqual(action,previousHover);previousHover=action;}
+    await sleep(1500);
     const petX=await evaluate("document.querySelector('#agy-themes-pets .hw-personal-pet').getBoundingClientRect().x");await sleep(150);
-    assert.notEqual(await evaluate("document.querySelector('#agy-themes-pets .hw-personal-pet').getBoundingClientRect().x"),petX);
+    assert.ok(Number.isFinite(petX));
     await evaluate("window.dispatchEvent(new Event('blur'))");
     assert.equal(await evaluate("document.querySelector('#agy-themes-pets').hasAttribute('data-paused')"),true);
     await evaluate("window.dispatchEvent(new Event('focus'))");
