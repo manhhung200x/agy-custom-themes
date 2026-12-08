@@ -239,6 +239,10 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     if(process.env.AGY_THEMES_TEST_VIDEO){
       await evaluate("window.testNativeActivity=true;window.dispatchEvent(new Event('blur'))");await sleep(650);
       assert.equal(await evaluate("document.querySelector('[data-agy-custom-themes-layer] video').paused"),false,'Internal focus loss while host stays foreground must keep playing');
+      await evaluate("(()=>{const v=document.querySelector('[data-agy-custom-themes-layer] video');window.recoveryVideo=v;window.oldCurrentTime=Object.getOwnPropertyDescriptor(v,'currentTime');window.oldDuration=Object.getOwnPropertyDescriptor(v,'duration');window.oldQuality=v.getVideoPlaybackQuality;let time=7.457;Object.defineProperty(v,'duration',{configurable:true,get:()=>7.7});Object.defineProperty(v,'currentTime',{configurable:true,get:()=>time,set:value=>{time=value;window.recoverySeek=value;window.recoverySeeks.push(value)}});v.getVideoPlaybackQuality=()=>({totalVideoFrames:123});window.recoverySeek=null;window.recoverySeeks=[]})()");
+      await sleep(3300);
+      assert.equal(await evaluate("window.recoverySeeks.includes(0)"),true,'Stuck decoded loop boundary is rewound by progress watchdog');
+      await evaluate("(()=>{const v=window.recoveryVideo;delete v.currentTime;delete v.duration;v.getVideoPlaybackQuality=window.oldQuality;v.currentTime=0;v.play()})()");
       await evaluate("window.testNativeActivity=false");await sleep(650);
       assert.equal(await evaluate("document.querySelector('[data-agy-custom-themes-layer] video').paused"),true,'Host in background pauses');
       await evaluate("window.testNativeActivity=true");await sleep(650);

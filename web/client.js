@@ -14,6 +14,7 @@ function AGYCustomThemes(base, selector) {
   let nativeActive=null,activityTimer=null,activityBusy=false;
   let themeObserver = null, themeFrame = 0;
   const videoSurfaces = new Map();
+  const videoHealth = new Map();
   const imageSurfaces = new Map();
   let needsPosition = false;
   let observer = null, resizeObserver = null, raf = 0, refreshTimer = null, saveTimer = null;
@@ -499,9 +500,30 @@ function AGYCustomThemes(base, selector) {
     geometry(); paint();
   }
   function foreground() { return !stopped && (nativeActive===null ? focused&&!document.hidden : nativeActive); }
+  function recoverVideoProgress(video){
+    if(video?.tagName!=='VIDEO')return;
+    if(!videoAllowed(video)){videoHealth.delete(video);return;}
+    const now=performance.now(),time=video.currentTime,frames=video.getVideoPlaybackQuality?.().totalVideoFrames||0;
+    let health=videoHealth.get(video);
+    if(!health){videoHealth.set(video,{time,frames,at:now,attempts:0});return;}
+    if(Math.abs(time-health.time)>.01||frames!==health.frames){health.time=time;health.frames=frames;health.at=now;health.attempts=0;return;}
+    const duration=video.duration,nearEnd=Number.isFinite(duration)&&duration-time<.5;
+    if(video.seeking||now-health.at<(nearEnd?700:2500)||video.readyState<2)return;
+    health.at=now;health.attempts++;
+    // Chromium can remain "playing" at the loop boundary with no decoded frames.
+    // A real seek restarts decoding; reload only if that fails to make progress.
+    if(health.attempts<2){try{const target=nearEnd?0:Math.min(time+.04,Number.isFinite(duration)?Math.max(0,duration-.1):time+.04);health.time=target;video.currentTime=target}catch{}}
+    else{
+      const resume=nearEnd?0:time;health.attempts=0;
+      video.addEventListener('loadedmetadata',()=>{if(stopped)return;try{video.currentTime=Math.min(resume,Math.max(0,video.duration-.1))}catch{}if(videoAllowed(video))video.play().catch(()=>{})},{...events,once:true});
+      video.load();
+    }
+    const surface=videoSurfaces.get(video);if(surface)stopVideoFrames(surface);
+    if(videoAllowed(video))video.play().catch(()=>{});
+  }
   async function checkActivity(){
     if(standalone||stopped||activityBusy)return;activityBusy=true;
-    try{const state=await api('activity');const next=typeof state.active==='boolean'?state.active:null;if(next!==nativeActive){nativeActive=next;for(const state of videoSurfaces.values())stopVideoFrames(state);if(foreground()){attach();scheduleGeometry()}}if(foreground()){for(const state of videoSurfaces.values())if(state.handle!==null&&performance.now()-state.last>1500)stopVideoFrames(state)}playback();}
+    try{const state=await api('activity');const next=typeof state.active==='boolean'?state.active:null;if(next!==nativeActive){nativeActive=next;for(const state of videoSurfaces.values())stopVideoFrames(state);if(foreground()){attach();scheduleGeometry()}}if(foreground()){for(const state of videoSurfaces.values())if(state.handle!==null&&performance.now()-state.last>1500)stopVideoFrames(state)}playback();recoverVideoProgress(media);recoverVideoProgress(previewMedia);}
     catch{if(!stopped){nativeActive=null;playback()}}finally{activityBusy=false}
   }
   function videoAllowed(video) { return foreground() && settings?.enabled && (video === media || dialog.open && video === previewMedia); }
@@ -513,6 +535,7 @@ function AGYCustomThemes(base, selector) {
     state.handle=null;
   }
   function releaseVideoSurface(video) {
+    videoHealth.delete(video);
     const state=videoSurfaces.get(video); if(!state)return;
     stopVideoFrames(state); state.canvas?.remove(); videoSurfaces.delete(video);
   }
@@ -523,6 +546,12 @@ function AGYCustomThemes(base, selector) {
       state={video,canvas:null,handle:null,last:-Infinity,fps:null,native:typeof video.requestVideoFrameCallback==='function'};
       videoSurfaces.set(video,state);
       video.addEventListener('play',()=>{if(!videoAllowed(video))video.pause()},events);
+      video.addEventListener('waiting',()=>{
+        const duration=video.duration;
+        if(videoAllowed(video)&&video.loop&&Number.isFinite(duration)&&duration-video.currentTime<.5&&video.buffered.length&&video.buffered.end(video.buffered.length-1)>=duration-.02){
+          video.currentTime=0;video.play().catch(()=>{});
+        }
+      },events);
     }
     const limit=settings.wallpaper_fps;
     if(state.fps!==limit){stopVideoFrames(state);state.last=-Infinity;state.fps=limit;}

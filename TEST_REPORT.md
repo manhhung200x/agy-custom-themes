@@ -308,3 +308,11 @@ Kiểm chứng live trong AGY thật: mở custom Settings, video từ 7.431652 
 Đổi ba pack qua tab Pet trong AGY: mỗi file trả 200, chọn đúng giá trị và panel Pet hiện; trả lựa chọn về giá trị trước kiểm tra. Không sửa nội dung chat.
 
 Verification Loop: 6/6 Rust, Clippy không cảnh báo, release build, 8/8 API/browser/reconnect đạt. Test mới mô phỏng host foreground=true nhưng renderer blur (vẫn phát), host=false (dừng), host=true không có focus event (tự phát lại), kiểm tra bốn tab và API activity không lộ dữ liệu. Test resize đợi geometry ổn định thay vì giả định hoàn tất trong đúng 150 ms. Không đo coverage/GPU dài hạn, chưa test mọi cửa sổ AGY hoặc monitor.
+
+## Decoder stall at MP4 loop boundary — 2026-12-08
+
+Live reproduction: foreground AGY true, video paused=false but currentTime stayed 7.45779 for four consecutive one-second samples, readyState=2, decoded frame count stayed 456, duration=7.7, buffered range [0,7.7]. This is distinct from expected background pausing. Seeking to 0 immediately recovered readyState=4 and time 1.076164 with 524 frames after 1.2 s.
+
+Added real progress watchdog (media time and decoded frame count). For a stuck near-end video, seek back to 0; for other stuck playback, try a small decode seek, then reload only if progress still fails. Paused/background media is never restarted by this watchdog. A waiting event at a fully buffered loop tail also rewinds immediately. Frame callbacks are reset on recovery. Browser regression models frozen currentTime/frame count at the loop boundary and verifies a rewind, while retaining foreground/background tests.
+
+Final validation: release build and JS syntax passed. 8/8 API/browser/reconnect passed, then the final browser suite was repeated after the waiting-event fast path and passed. New regression confirms the stuck boundary produces a seek to 0. Installed binary updated. During follow-up live sampling AGY was hidden/minimized (hidden=true, focus=false), video paused at 1.669167 with readyState=4 as expected; long CDP sampling in the hidden renderer timed out, so sustained multi-loop foreground acceptance after installation was not claimed. No Rust code changed in this fix.
