@@ -311,6 +311,11 @@ function AGYCustomThemes(base, selector) {
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!quotaDetails.hidden){closeQuota();quota.querySelector('button')?.focus()}},events);
   function updateQuota() {
     if (standalone) return;
+    // Host rerenders/reinjection can leave a detached instance's chip behind.
+    // Keep our actual node, rather than trusting the first matching DOM id.
+    document.querySelectorAll('[id="agy-themes-quota"],[id="agy-themes-quota-details"]').forEach(node=>{
+      if(node!==quota&&node!==quotaDetails)node.remove();
+    });
     const composer = document.querySelector('[data-testid="agent-input-box"]');
     const modelTrigger = composer?.querySelector('[data-testid="model-selector-trigger"]');
     const footer = modelTrigger?.closest('.agy-composer-footer');

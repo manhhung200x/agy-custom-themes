@@ -192,6 +192,19 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     assert.equal(await evaluate("document.querySelector('#agy-themes-quota').textContent"),'Quota 12.5%');
     assert.equal(await evaluate("document.querySelectorAll('#agy-themes-quota button').length"),1);
     assert.equal(await evaluate("document.querySelector('#agy-themes-quota button').title.includes('Khôi phục')"),true);
+    // Reproduce orphaned chips left by host DOM cloning, including a stale
+    // node before the current instance (querySelector would select it first).
+    for(let cycle=0;cycle<3;cycle++){
+      await evaluate("(()=>{const q=document.querySelector('#agy-themes-quota');q.before(q.cloneNode(true));q.after(q.cloneNode(true));document.body.append(document.querySelector('#agy-themes-quota-details').cloneNode(true))})()");
+      for(let i=0;i<60;i++){
+        if(await evaluate("document.querySelectorAll('[id=agy-themes-quota]').length===1&&document.querySelectorAll('[id=agy-themes-quota-details]').length===1"))break;
+        await sleep(50);
+      }
+      assert.equal(await evaluate("document.querySelectorAll('[id=agy-themes-quota]').length"),1);
+      assert.equal(await evaluate("document.querySelectorAll('[id=agy-themes-quota-details]').length"),1);
+      await evaluate(`AGYCustomThemes(${JSON.stringify(base)},'[data-main-content-body=true]')`);await waitForClient();
+      assert.equal(await evaluate("document.querySelectorAll('[id=agy-themes-quota]').length"),1);
+    }
     const quotaAligned = "(()=>{const q=document.querySelector('#agy-themes-quota').getBoundingClientRect(),m=document.querySelector('[data-testid=model-selector-trigger]').getBoundingClientRect(),send=document.querySelector('#test-send').getBoundingClientRect();return q.width>0&&q.left>=m.right&&q.right<=send.left&&Math.abs((q.top+q.bottom-m.top-m.bottom)/2)<1})()";
     assert.equal(await evaluate(quotaAligned),true);
     await evaluate("document.querySelector('[data-testid=model-selector-trigger]').setAttribute('aria-label','Select model, current: Claude')");
