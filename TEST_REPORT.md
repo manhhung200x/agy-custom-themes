@@ -254,3 +254,9 @@ Kiểm chứng: 6/6 test Rust, Clippy, build release, 7/7 test API/browser/recon
 Đổi nhãn hiển thị thành “Độ mờ khung” trong năm ngôn ngữ. Thanh bên, thanh trên và titlebar dùng chung thanh trượt 0–40 px, cùng lấy wallpaper phía sau. Giữ khóa `sidebar_blur` để tương thích cấu hình đã lưu. Ô nhập prompt tiếp tục dùng điều khiển riêng. Test trình duyệt kiểm tra cả ba vùng cùng có blur 7 px sau khi kéo thanh trượt.
 
 Build release, kiểm tra cú pháp JS, kiểm tra whitespace và test trình duyệt đạt. Đã cập nhật binary đang dùng. Chưa xác nhận bằng thao tác chuột Windows.
+
+## Mép phải thanh trên và hover nút cửa sổ — 2026-12-08
+
+Vùng nút Windows nằm sát mép cửa sổ, nhưng khung kính có lề phải 8 px khiến hover nút đóng vượt khỏi khung. Chỉ với chrome mới có vùng dự trữ nút cửa sổ và LG bật, thanh trên bù lại 8 px này; vùng nội dung bên dưới giữ lề. Test trình duyệt kiểm tra mép phải header bằng mép phải portal nút cửa sổ.
+
+Build release, cú pháp JS và test trình duyệt đạt, gồm mở Settings bằng sự kiện chuột và khớp mép phải vùng nút cửa sổ. Fixture chrome mới mô phỏng vùng dự trữ 104 px và không mở panel phụ. Chưa xác nhận hover native bằng chuột Windows.

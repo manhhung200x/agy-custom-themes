@@ -200,6 +200,7 @@ function AGYCustomThemes(base, selector) {
     '[data-hw-full][data-hw-window-controls] [data-main-content-header]{height:var(--titlebar-row-height,46px)!important;min-height:var(--titlebar-row-height,46px)!important;padding-top:0!important;box-sizing:border-box}',
     '[data-hw-full][data-hw-window-controls] [data-main-content-header]>div{height:100%!important;min-height:0!important;box-sizing:border-box;padding-top:var(--titlebar-row-top-padding,4px)!important}',
     '[data-hw-glass][data-hw-window-controls] [data-hw-pane-frame]{padding-top:0!important}',
+    '[data-hw-glass][data-hw-window-controls] [data-main-content-header]{margin-right:-8px!important}',
     '[data-hw-glass][data-hw-window-controls] [data-hw-sidebar-surface]{margin-top:0!important;height:calc(100% - 8px)!important}',
     '[data-hw-full][data-hw-window-controls] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has([data-testid="app-logo-menu-trigger"]){padding-top:var(--titlebar-row-top-padding,4px)!important}',
   ].join('\n');
