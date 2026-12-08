@@ -332,3 +332,15 @@ Final live capture-phase input check: typingState=typing, atlas row=7, X unchang
 
 Test harness follow-up: asynchronous UI checks now wait (bounded) for the rendered hover frame, FPS save and client mount instead of assuming completion after 50/250 ms. The expected values and non-repeating-hover assertions remain unchanged. Earlier reruns exposed timing races in those checks while the live AGY 4K wallpaper was also playing; they are not counted as passing runs.
 Final browser run after the bounded asynchronous waits: PASS (43.1 s), including capture-phase typing, thinking/completion, five non-repeating hover selections, wallpaper lifecycle and decoder recovery checks.
+
+## Random click and autonomous reactions
+
+Click and hover now both choose a random expression excluding the immediately previous choice. During free roaming the pet schedules an autonomous reaction every 4.5–9 seconds, holds it briefly, then continues moving. Thinking/typing take precedence over autonomous reactions. No extra random gesture interrupts an active AI response.
+
+## Real AI state and smoke-thinking animation
+
+A real text-only request was submitted after the user switched to an account with quota. Initial model on old account could not send (quota 0%); its unsent test draft was removed without changing unrelated text. Real AGY exposes `input-cancel-button`, aria-label `Cancel (Ctrl+D)`, while processing, rather than a Stop control. Added that selector/label and gave AI processing priority. Default and jersey local atlases now have eight drawn thinking frames in row 9 with paw at chin and rotating comic smoke above head. Original pack keeps waiting fallback. Personal assets stay local; upstream import packs were not overwritten with this custom row mapping.
+
+Real AI acceptance after account change: actual AGY model Gemini Hydrogen Low accepted the isolated text-only math explanation request. During generation AGY used enabled `input-cancel-button` / `Cancel (Ctrl+D)`. 248 busy samples at 200 ms cadence, 247 already in thinking row 9 (the initial sample preceded detection); after Cancel disappeared, 11 samples showed celebration row 8. The generated answer included DONE, no alert was present. No tools/files were requested by the test prompt. One earlier successful request exposed the Cancel selector mismatch; the final request verified the corrected transition end to end. The old-account draft failed to send and was cleared; no paid models were selected.
+
+Five live clicks produced rows [6,3,6,0,5], with no consecutive duplicates. Fifteen idle samples showed walking with X advancing, autonomous greeting row 3, resting and autonomous jump row 4 while no user event was sent. Final browser suite passed (51.7 s); it now covers the actual Cancel test ID/label and thinking row 9. GIF library checks wait for the uploaded option/image to finish loading rather than assuming 250 ms. The expanded scenario timeout is 60 s.

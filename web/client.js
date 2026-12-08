@@ -238,13 +238,15 @@ function AGYCustomThemes(base, selector) {
   petTrack.removeAttribute('aria-hidden');
   let petAtlas=null,petSkin='',petFrameHandle=0,petLast=0,petElapsed=0,petX=0,petDirection=1,petActionUntil=0,petActionRow=0;
   const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
-  let petTypingUntil=0,petThinking=false,petHoverPrevious=-1,petLastRow=-1,petUserAt=performance.now();
+  let petTypingUntil=0,petThinking=false,petHoverPrevious=-1,petLastRow=-1,petUserAt=performance.now(),petRandomAt=performance.now()+3500;
   function petReact(row,duration=1400){petActionRow=row;petActionUntil=performance.now()+duration;petElapsed=0;}
-  pet.addEventListener('pointerenter',()=>{
+  function petRandomReact(event){
+    if(event)petUserAt=performance.now();
     const choices=[0,3,4,5,6,8].filter(row=>row!==petHoverPrevious);
-    petHoverPrevious=choices[Math.floor(Math.random()*choices.length)];petReact(petHoverPrevious);
-  },events);
-  pet.addEventListener('click',()=>petReact(4,1200),events);
+    petHoverPrevious=choices[Math.floor(Math.random()*choices.length)];petReact(petHoverPrevious,1400+Math.random()*600);petRandomAt=performance.now()+4500+Math.random()*4500;
+  }
+  pet.addEventListener('pointerenter',petRandomReact,events);
+  pet.addEventListener('click',petRandomReact,events);
   pet.addEventListener('keydown',e=>{if(e.key==='Escape')petActionUntil=0},events);
   const composerEvent=e=>e.target instanceof Element&&!!e.target.closest('[data-testid="agent-input-box"]');
   document.addEventListener('input',e=>{if(composerEvent(e)){petTypingUntil=performance.now()+2200;petUserAt=performance.now();petActionUntil=0}},{...events,capture:true});
@@ -252,17 +254,18 @@ function AGYCustomThemes(base, selector) {
   document.addEventListener('keydown',e=>{if(composerEvent(e)&&e.key==='Enter'&&!e.shiftKey){petTypingUntil=0;petReact(6,1800)}},{...events,capture:true});
   function detectPetThinking(){
     const body=root?.querySelector('[data-main-content-body]');if(!body)return false;
-    if(body.querySelector('[aria-busy="true"],[data-state="streaming"],[data-is-streaming="true"],[data-testid="stop-generation-button"],[data-testid="stop-button"],[data-testid="stop-streaming-button"]'))return true;
-    return [...body.querySelectorAll('button[aria-label]')].some(b=>!b.disabled&&/^(stop|dừng|停止|중지)(?:\s|$)/i.test(b.getAttribute('aria-label')||''));
+    if(body.querySelector('[aria-busy="true"],[data-state="streaming"],[data-is-streaming="true"],[data-testid="input-cancel-button"],[data-testid="stop-generation-button"],[data-testid="stop-button"],[data-testid="stop-streaming-button"]'))return true;
+    return [...body.querySelectorAll('button[aria-label]')].some(b=>!b.disabled&&/^(stop|cancel|dừng|hủy|停止|取消|중지)(?:\s|$)/i.test(b.getAttribute('aria-label')||''));
   }
   function petTick(now){
     petFrameHandle=0;if(petTrack.hidden||!foreground()||!petAtlas)return;
     const dt=petLast?Math.min((now-petLast)/1000,.06):0;petLast=now;petElapsed+=dt;
     const width=petTrack.clientWidth,max=Math.max(0,width-56),typing=now<petTypingUntil;
     const resting=(now-petUserAt>30000)||Math.floor(now/6000)%3===2;
+    if(!reducedMotion.matches&&!typing&&!petThinking&&now>=petRandomAt&&now>=petActionUntil)petRandomReact();
     const reacting=now<petActionUntil;
-    const state=typing?'typing':petThinking?'thinking':reacting?'reacting':resting?'resting':'walking';
-    const row=typing?7:petThinking?6:reacting?petActionRow:resting?0:petDirection>0?1:2;
+    const state=petThinking?'thinking':typing?'typing':reacting?'reacting':resting?'resting':'walking';
+    const row=petThinking?(petSkin!=='natural-v1'?9:6):typing?7:reacting?petActionRow:resting?0:petDirection>0?1:2;
     if(!reducedMotion.matches&&state==='walking'){petX+=petDirection*12*dt;if(petX>=max){petX=max;petDirection=-1}if(petX<=0){petX=0;petDirection=1}}
     if(petLastRow!==row){petElapsed=0;petLastRow=row;}
     const count=row<3?7:8,frame=reducedMotion.matches?0:Math.floor(petElapsed*(petThinking?3:7))%count;

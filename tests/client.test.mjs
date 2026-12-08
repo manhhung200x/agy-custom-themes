@@ -11,7 +11,7 @@ async function stop(child) {
     const exited = new Promise(resolve => child.once('exit', resolve)); child.kill(); await exited;
   }
 }
-test('real browser preview: upload, controls, visibility pause, restoration and cleanup', { timeout: 45000 }, async () => {
+test('real browser preview: upload, controls, visibility pause, restoration and cleanup', { timeout: 60000 }, async () => {
   const executable = process.env.AGY_THEMES_EXE;
   const browser = process.env.AGY_THEMES_BROWSER || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
   assert.ok(executable, 'Set AGY_THEMES_EXE');
@@ -214,7 +214,7 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     assert.equal(await evaluate("document.querySelector('#agy-themes-pets').hidden"),false);
     assert.equal(await evaluate("getComputedStyle(document.querySelector('#agy-themes-pets')).pointerEvents"),'none');
     await evaluate("document.querySelector('#agy-themes-pets button').click()");await sleep(80);
-    assert.equal(await evaluate("document.querySelector('#agy-themes-pets canvas').dataset.action"),'4');
+    assert.ok(['0','3','4','5','6','8'].includes(await evaluate("document.querySelector('#agy-themes-pets canvas').dataset.action")));
     await sleep(1150);
     await evaluate("(()=>{const e=document.querySelector('[data-testid=agent-input-box] textarea');e.addEventListener('input',ev=>ev.stopPropagation(),{once:true});e.dispatchEvent(new Event('input',{bubbles:true}))})()");await sleep(100);
     assert.equal(await evaluate("document.querySelector('#agy-themes-pets button').dataset.state"),'typing');
@@ -222,9 +222,9 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     assert.equal(await evaluate("document.querySelector('#agy-themes-pets canvas').dataset.action"),'7');
     assert.equal(await evaluate("document.querySelector('#agy-themes-pets button').getBoundingClientRect().x"),typingX);
     await sleep(2200);
-    await evaluate("(()=>{const b=document.createElement('button');b.id='test-busy-agent';b.setAttribute('aria-label','Stop generating');document.querySelector('[data-main-content-body]').append(b)})()");await sleep(650);
+    await evaluate("(()=>{const b=document.createElement('button');b.id='test-busy-agent';b.setAttribute('aria-label','Cancel (Ctrl+D)');b.setAttribute('data-testid','input-cancel-button');document.querySelector('[data-main-content-body]').append(b)})()");await sleep(650);
     assert.equal(await evaluate("document.querySelector('#agy-themes-pets button').dataset.state"),'thinking');
-    assert.equal(await evaluate("document.querySelector('#agy-themes-pets canvas').dataset.action"),'6');
+    assert.equal(await evaluate("document.querySelector('#agy-themes-pets canvas').dataset.action"),'9');
     await evaluate("document.querySelector('#test-busy-agent').remove()");await sleep(150);
     assert.equal(await evaluate("document.querySelector('#agy-themes-pets canvas').dataset.action"),'8');
     let previousHover;
@@ -425,8 +425,10 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     // Two-frame synthetic GIF: backgrounding releases the animated image source too.
     const gif=Buffer.from('4749463839610100010080000028518cca527321ff0b4e45545343415045322e30030100000021f904000a0000002c000000000100010000020244010021f904000a0000002c00000000010001000002024c01003b','hex');
     const gifName=(await (await fetch(base+'upload/generated-animation.gif',{method:'POST',body:gif})).json()).name;
-    await evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await sleep(250);
-    await evaluate(`(()=>{const e=document.querySelector('[data-setting-label=\"Chọn nền\"]');e.value=${JSON.stringify(gifName)};e.dispatchEvent(new Event('change'))})()`);await sleep(250);
+    await evaluate("document.dispatchEvent(new Event('visibilitychange'))");
+    for(let i=0;i<60;i++){if(await evaluate(`!!document.querySelector('[data-setting-label=\"Chọn nền\"] option[value=\"${gifName}\"]')`))break;await sleep(50)}
+    await evaluate(`(()=>{const e=document.querySelector('[data-setting-label=\"Chọn nền\"]');e.value=${JSON.stringify(gifName)};e.dispatchEvent(new Event('change'))})()`);
+    for(let i=0;i<60;i++){if(await evaluate("document.querySelector('[data-agy-custom-themes-layer] img')?.naturalWidth===1"))break;await sleep(50)}
     assert.equal(await evaluate("document.querySelector('[data-agy-custom-themes-layer] img').naturalWidth"),1);
     await evaluate("document.querySelector('#agy-custom-themes-launch').click()");
     assert.equal(await evaluate("document.querySelector('[data-agy-custom-themes-layer] img').hasAttribute('src')"),true);

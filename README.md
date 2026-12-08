@@ -179,4 +179,6 @@ Place a v3 1536×2288 PNG atlas in the data directory as `pets/natural.png` or `
 
 ### Pet reactions
 
-Typing in the prompt makes the cat sit and type; an active Stop-generation control or streaming/busy state makes it sit and think. Completion triggers a short celebration. Hover picks a different expression from the previous one; click jumps. Focus greets, Enter briefly waits, and idle time alternates walking and resting. Input handlers read event timing only, never prompt text. Reduced-motion keeps a static pose.
+Typing in the prompt makes the cat sit and type; an active Stop-generation control or streaming/busy state makes it sit and think. Completion triggers a short celebration. Hover and click each pick a random expression without immediately repeating the previous one. Free roaming also triggers occasional random gestures. Focus greets, Enter briefly waits, and idle time alternates walking and resting. Input handlers read event timing only, never prompt text. Reduced-motion keeps a static pose.
+
+Active AGY generation is detected from its native Cancel control as well as streaming states. Natural and jersey packs use an eight-frame pondering pose with a comic smoke ring overhead; completion celebrates after generation ends.

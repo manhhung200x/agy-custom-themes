@@ -64,4 +64,6 @@ A fourth Pet tab groups enable and pack selection. Natural uses local thin-white
 
 ## Pet activity priority
 
-Priority: recent prompt input (2.2 s) → agent streaming/busy → temporary reaction → idle rest/walk. Typing and thinking keep pet X fixed. Typing uses atlas row 7, thinking row 6, completion row 8. Hover excludes the last chosen row to prevent immediate repetitions. Agent state checks explicit aria-busy/streaming attributes and Stop control labels, without parsing message content. Only event presence/timing is read for typing; no key capture or prompt text storage.
+Priority: agent streaming/busy → recent prompt input (2.2 s) → temporary reaction → idle rest/walk. Typing and thinking keep pet X fixed. Typing uses atlas row 7, thinking row 6, completion row 8. Hover excludes the last chosen row to prevent immediate repetitions. Agent state checks explicit aria-busy/streaming attributes and Stop control labels, without parsing message content. Only event presence/timing is read for typing; no key capture or prompt text storage.
+
+Default/jersey chat atlases use custom row 9 for eight pondering frames with rotating comic smoke. Native AGY `input-cancel-button` is a first-class busy signal. Hover and click share a no-immediate-repeat random selector; autonomous reactions are scheduled 4.5–9 s apart and cannot override an active AI response. These local atlases are not drop-in upstream pet packs because upstream reserves that row for eye directions.
