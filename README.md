@@ -172,3 +172,7 @@ Bài kiểm thử trình duyệt chạy Edge headless với profile tạm. Đặ
 Bản chức năng đã qua 6 test Rust, 6 test API/browser, build release, Clippy và kiểm tra cú pháp/whitespace. Các luồng giao diện chính cũng đã được thử trong AGY. [TEST_REPORT.md](TEST_REPORT.md) ghi kết quả và phạm vi từng lần kiểm tra.
 
 Chưa kiểm tra hết các phiên bản AGY, tổ hợp split/popup, kích thước cửa sổ, mức dùng GPU dài hạn và nhịp hiển thị 120 Hz. Hiệu ứng kính dùng CSS blur, tint và phản sáng; chưa có khúc xạ WebGPU/WebGL.
+
+### Custom local pet atlas
+
+Place a v3 1536×2288 PNG atlas in the data directory as `pets/natural.png` or `pets/jersey.png`. Appearance offers the two skins. Hover greets and click jumps; only the pet itself receives pointer input. These local personal assets are not included in the repository. The sprite pet requires its atlas; missing assets hide it rather than showing a broken image.

@@ -224,23 +224,41 @@ function AGYCustomThemes(base, selector) {
     '@keyframes agy-pet-roam{from{transform:translateX(0)}to{transform:translateX(var(--pet-travel))}}',
     '@keyframes agy-pet-step{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}',
     '@media(prefers-reduced-motion:reduce){#agy-themes-pets :is(.hw-pet,canvas){animation:none!important}#agy-themes-pets .hw-pet:nth-child(2){left:36px}#agy-themes-pets .hw-pet:nth-child(3){left:72px}}',
+    '#agy-themes-pets{height:56px;pointer-events:none!important}',
+    '#agy-themes-pets .hw-personal-pet{position:absolute;left:0;bottom:0;width:56px;height:56px;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;app-region:no-drag;-webkit-app-region:no-drag}',
+    '#agy-themes-pets .hw-personal-pet canvas{width:56px;height:56px;animation:none!important;image-rendering:pixelated}',
+    '#agy-themes-pets .hw-personal-pet:focus-visible{outline:2px solid #dca644;outline-offset:2px;border-radius:8px}',
   ].join('\n');
   document.head.append(style); own.add(style);
   const petTrack=el('div',{id:'agy-themes-pets','aria-hidden':'true',hidden:''});
-  const catPixels=['................','...oo.....oo....','...oco...oco....','...ocoooooco....','...occccccco....','...ocwccwcco....','...ocdccdcco....','...occcpccco....','.ooocccccccoo...','.occcccccccco...','..oocccccccco...','....occcccco....','....oooccooo....','.....oo..oo.....'];
-  for(const [i,fur] of ['#d7e9ff','#f4b78d','#b8a4e4'].entries()){
-    const pet=el('span',{class:'hw-pet'}),canvas=el('canvas',{width:'16',height:'14'}),ctx=canvas.getContext('2d');
-    const colors={o:'#303d55',c:fur,w:'#ffffff',d:'#17243b',p:'#d97892'};
-    catPixels.forEach((row,y)=>[...row].forEach((v,x)=>{if(colors[v]){ctx.fillStyle=colors[v];ctx.fillRect(x,y,1,1)}}));
-    pet.style.setProperty('--pet-speed',[13,19,23][i]+'s');pet.style.setProperty('--pet-delay',[-5,-11,-18][i]+'s');pet.append(canvas);petTrack.append(pet);
+  const pet=el('button',{class:'hw-personal-pet',type:'button','aria-label':'Pet cat'}),petCanvas=el('canvas',{width:'192',height:'208'});
+  pet.append(petCanvas);petTrack.append(pet);document.body.append(petTrack);own.add(petTrack);
+  petTrack.removeAttribute('aria-hidden');
+  let petAtlas=null,petSkin='',petFrameHandle=0,petLast=0,petElapsed=0,petX=0,petDirection=1,petActionUntil=0,petActionRow=0;
+  const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
+  pet.addEventListener('pointerenter',()=>{petActionRow=3;petActionUntil=performance.now()+1100},events);
+  pet.addEventListener('click',()=>{petActionRow=4;petActionUntil=performance.now()+1100},events);
+  pet.addEventListener('keydown',e=>{if(e.key==='Escape'){petActionUntil=0}},events);
+  function petTick(now){
+    petFrameHandle=0;if(petTrack.hidden||!foreground()||!petAtlas)return;
+    const dt=petLast?Math.min((now-petLast)/1000,.06):0;petLast=now;petElapsed+=dt;
+    const width=petTrack.clientWidth,max=Math.max(0,width-56);
+    if(!reducedMotion.matches&&now>petActionUntil){petX+=petDirection*12*dt;if(petX>=max){petX=max;petDirection=-1}if(petX<=0){petX=0;petDirection=1}}
+    const row=reducedMotion.matches?0:now<petActionUntil?petActionRow:petDirection>0?1:2;
+    const count=row<3?7:8,frame=reducedMotion.matches?0:Math.floor(petElapsed*7)%count;
+    const ctx=petCanvas.getContext('2d');ctx.clearRect(0,0,192,208);ctx.imageSmoothingEnabled=false;ctx.drawImage(petAtlas,frame*192,row*208,192,208,0,0,192,208);
+    pet.style.transform='translateX('+petX+'px)';petCanvas.dataset.frame=String(frame);petCanvas.dataset.action=String(row);
+    if(!reducedMotion.matches)petFrameHandle=requestAnimationFrame(petTick);
   }
-  document.body.append(petTrack);own.add(petTrack);
   function syncPets(){
-    const composer=root?.querySelector('[data-testid="agent-input-box"]');
-    const r=composer?.getBoundingClientRect();
-    petTrack.hidden=!settings?.pixel_pets||!r||r.width<100||r.top<28||r.top>innerHeight||dialog.open;
+    const composer=root?.querySelector('[data-testid="agent-input-box"]'),r=composer?.getBoundingClientRect();
+    const skin=settings?.pet_skin||'natural';
+    if(settings&&skin!==petSkin){petSkin=skin;petAtlas=null;const img=new Image();img.onload=()=>{if(petSkin!==skin||stopped)return;petAtlas=img;syncPets()};img.onerror=()=>{petTrack.hidden=true};img.src=base+'pets/'+skin+'.png'}
+    petTrack.hidden=!settings?.pixel_pets||!petAtlas||!r||r.width<100||r.top<56||r.top>innerHeight||dialog.open;
     petTrack.toggleAttribute('data-paused',!foreground());
-    if(r){const width=Math.min(190,r.width*.45);petTrack.style.left=(r.right-width-12)+'px';petTrack.style.top=(r.top-27)+'px';petTrack.style.width=width+'px';petTrack.style.setProperty('--pet-travel',Math.max(0,width-28)+'px');}
+    if(r){const width=Math.min(240,r.width*.48);petTrack.style.left=(r.right-width-16)+'px';petTrack.style.top=(r.top-53)+'px';petTrack.style.width=width+'px';}
+    if(petTrack.hidden||!foreground()){if(petFrameHandle)cancelAnimationFrame(petFrameHandle);petFrameHandle=0;petLast=0}
+    else if(!petFrameHandle){petLast=0;petFrameHandle=requestAnimationFrame(petTick)}
   }
   const quota = el('div', { id: 'agy-themes-quota', 'aria-label': 'Quota AGY còn lại', hidden: '' });
   const quotaDetails = el('section', { id:'agy-themes-quota-details', 'aria-label':'Chi tiết quota', hidden:'' });
@@ -332,6 +350,7 @@ function AGYCustomThemes(base, selector) {
   const chatStart = el('input', {type:'color','aria-label':'Màu đầu khung chat'});
   const chatEnd = el('input', {type:'color','aria-label':'Màu cuối khung chat'});
   const chatOpacity = el('input', {type:'range',min:'0',max:'100','aria-label':'Độ phủ khung chat'});
+  const petSkinSelect=el('select',{'aria-label':'Trang phục mèo'});for(const [v,n] of [['natural','Xám–trắng'],['jersey','Áo xanh–trắng']])petSkinSelect.append(el('option',{value:v},n));
   const pixelPets = el('input',{type:'checkbox','aria-label':'Thú pixel'});
   const sidebarBlur = el('input', {type:'range',min:'0',max:'40','aria-label':'Độ mờ thanh bên'});
   const chatBlur = el('input', {type:'range',min:'0',max:'40','aria-label':'Độ mờ kính khung chat'});
@@ -389,7 +408,7 @@ function AGYCustomThemes(base, selector) {
   const mediaActions=el('div',{class:'hw-media-actions'});mediaActions.append(add,remove);
   add.className='hw-primary';remove.className='hw-danger';
   wallpaperPage.append(label('Bật hình nền',enabled,true),label('Chọn nền',select),mediaActions,deleteBox,upload,candidate,label('Cách hiển thị',fit),label('Độ tối',dim),label('Lớp phủ màu',gradient),colors,label('Độ phủ màu',tint));
-  appearancePage.append(label('Thú pixel',pixelPets,true),label('Liquid glass',glass,true),label('Độ mờ thanh bên',sidebarBlur),el('p',{class:'hw-hint'},'Glass hint'),label('Ưu tiên chữ dễ đọc',readable,true),el('h3',{},'Bề mặt khung chat'),label('Kiểu nền khung chat',chatSurface),label('Dùng màu lớp phủ hình nền',chatFollow,true),el('p',{class:'hw-hint'},'Color hint'),chatColors,label('Độ phủ khung chat',chatOpacity),label('Độ mờ kính khung chat',chatBlur));
+  appearancePage.append(label('Thú pixel',pixelPets,true),label('Trang phục mèo',petSkinSelect),label('Liquid glass',glass,true),label('Độ mờ thanh bên',sidebarBlur),el('p',{class:'hw-hint'},'Glass hint'),label('Ưu tiên chữ dễ đọc',readable,true),el('h3',{},'Bề mặt khung chat'),label('Kiểu nền khung chat',chatSurface),label('Dùng màu lớp phủ hình nền',chatFollow,true),el('p',{class:'hw-hint'},'Color hint'),chatColors,label('Độ phủ khung chat',chatOpacity),label('Độ mờ kính khung chat',chatBlur));
   performancePage.append(label('FPS hình nền',fps),el('p',{class:'hw-hint'},'Performance hint'));
   const footer=el('p',{class:'hw-save-note'},'Auto save');
   panel.append(preferences,tabs,...pages,footer,message);
@@ -682,7 +701,7 @@ function AGYCustomThemes(base, selector) {
     glass.checked = settings.glass; fps.value=String(settings.wallpaper_fps);
     chatSurface.value=settings.chat_surface; chatFollow.checked=settings.chat_follow_wallpaper;
     chatStart.value=settings.chat_tint_start; chatEnd.value=settings.chat_tint_end;
-    pixelPets.checked=settings.pixel_pets ?? true; sidebarBlur.value=settings.sidebar_blur ?? 9; sidebarBlur.disabled=!glass.checked; chatOpacity.value=settings.chat_opacity; chatBlur.value=settings.chat_blur;
+    petSkinSelect.value=settings.pet_skin||'natural'; pixelPets.checked=settings.pixel_pets ?? true; sidebarBlur.value=settings.sidebar_blur ?? 9; sidebarBlur.disabled=!glass.checked; chatOpacity.value=settings.chat_opacity; chatBlur.value=settings.chat_blur;
     chatStart.disabled=chatEnd.disabled=chatFollow.checked;
     chatColors.hidden=chatFollow.checked;
     sidebarBlur.disabled=!glass.checked;
@@ -708,7 +727,7 @@ function AGYCustomThemes(base, selector) {
   function changed() {
     if (!settings) return;
     revision++;
-    settings = { enabled: enabled.checked, selected: select.value || null, dim: Number(dim.value), fit: fit.value, gradient: gradient.value, tint_start: colorStart.value, tint_end: colorEnd.value, tint_opacity: Number(tint.value), readability: readable.checked, glass: glass.checked, chat_surface:chatSurface.value, chat_follow_wallpaper:chatFollow.checked, chat_tint_start:chatStart.value, chat_tint_end:chatEnd.value, chat_opacity:Number(chatOpacity.value), chat_blur:Number(chatBlur.value), sidebar_blur:Number(sidebarBlur.value), pixel_pets:pixelPets.checked, wallpaper_fps:Number(fps.value), ui_language:language.value };
+    settings = { enabled: enabled.checked, selected: select.value || null, dim: Number(dim.value), fit: fit.value, gradient: gradient.value, tint_start: colorStart.value, tint_end: colorEnd.value, tint_opacity: Number(tint.value), readability: readable.checked, glass: glass.checked, chat_surface:chatSurface.value, chat_follow_wallpaper:chatFollow.checked, chat_tint_start:chatStart.value, chat_tint_end:chatEnd.value, chat_opacity:Number(chatOpacity.value), chat_blur:Number(chatBlur.value), sidebar_blur:Number(sidebarBlur.value), pixel_pets:pixelPets.checked, pet_skin:petSkinSelect.value, wallpaper_fps:Number(fps.value), ui_language:language.value };
     updateLanguage();updateValues();
     chatStart.disabled=chatEnd.disabled=chatFollow.checked;
     chatColors.hidden=chatFollow.checked;
@@ -724,7 +743,7 @@ function AGYCustomThemes(base, selector) {
       finally { saving = false; }
     }, 180);
   }
-  [select, fit, enabled, gradient, readable, glass, pixelPets, chatSurface, chatFollow, fps, language].forEach(node => node.addEventListener('change', changed, events));
+  [select, fit, enabled, gradient, readable, glass, pixelPets, petSkinSelect, chatSurface, chatFollow, fps, language].forEach(node => node.addEventListener('change', changed, events));
   [dim, tint, colorStart, colorEnd, chatStart, chatEnd, chatOpacity, chatBlur, sidebarBlur].forEach(node => node.addEventListener('input', changed, events));
   function clearCandidate() {
     candidateMedia.querySelectorAll('video').forEach(video => { video.pause(); video.removeAttribute('src'); video.load(); });
@@ -801,7 +820,7 @@ function AGYCustomThemes(base, selector) {
   window.addEventListener('resize', scheduleGeometry, events);
   window.__agyCustomThemes = { destroy() {
     stopped = true; session.abort(); clearTimeout(saveTimer); clearTimeout(refreshTimer); if (raf) cancelAnimationFrame(raf);
-    observer?.disconnect(); themeObserver?.disconnect(); if(themeFrame)cancelAnimationFrame(themeFrame); resizeObserver?.disconnect(); petTrack.remove(); clearCandidate(); releaseMedia(); releasePreview(); if (dialog.open) dialog.close(); layer?.remove(); restoreRoot(); own.forEach(node => node.remove());
+    observer?.disconnect(); themeObserver?.disconnect(); if(themeFrame)cancelAnimationFrame(themeFrame); resizeObserver?.disconnect(); if(petFrameHandle)cancelAnimationFrame(petFrameHandle);petTrack.remove(); clearCandidate(); releaseMedia(); releasePreview(); if (dialog.open) dialog.close(); layer?.remove(); restoreRoot(); own.forEach(node => node.remove());
   } };
   themeObserver=new MutationObserver(()=>{if(!themeFrame)themeFrame=requestAnimationFrame(()=>{themeFrame=0;if(!stopped){paint();scheduleGeometry()}})});
   for(const host of [document.documentElement,document.body])themeObserver.observe(host,{attributes:true,attributeFilter:['class','style']});

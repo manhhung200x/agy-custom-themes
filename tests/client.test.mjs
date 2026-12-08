@@ -19,6 +19,8 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
   let server, edge, socket;
   try {
     const data = path.join(directory, 'app');
+    await fs.mkdir(path.join(data,'pets'),{recursive:true});
+    for(const skin of ['natural','jersey']){if(process.env.AGY_PET_FIXTURE)await fs.copyFile(process.env.AGY_PET_FIXTURE,path.join(data,'pets',skin+'.png'));else await fs.writeFile(path.join(data,'pets',skin+'.png'),Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aZ1sAAAAASUVORK5CYII=','base64'));}
     server = spawn(executable, ['serve', '--data', data], { windowsHide: true, stdio: 'ignore' });
     let base;
     for (let i = 0; i < 100; i++) {
@@ -204,13 +206,16 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     const afterGeometry = await evaluate("(()=>{const r=document.querySelector('[data-main-content-body]'),c=document.querySelector('.composer');return {root:r.getBoundingClientRect().toJSON(),composer:c.getBoundingClientRect().toJSON(),position:getComputedStyle(r).position}})()");
     assert.ok(afterGeometry.root.width < originalGeometry.root.width);
     assert.equal(await evaluate("(()=>{const h=document.querySelector('[data-main-content-header]').getBoundingClientRect(),b=document.querySelector('[data-main-content-body]').getBoundingClientRect(),s=document.querySelector('[data-hw-sidebar-surface]').getBoundingClientRect();return Math.abs(b.top-h.bottom-8)<1&&Math.abs(s.bottom-b.bottom)<1&&h.left>s.right})()"),true);
-    assert.equal(await evaluate("document.querySelectorAll('#agy-themes-pets canvas').length"),3);
+    assert.equal(await evaluate("document.querySelectorAll('#agy-themes-pets canvas').length"),1);
     assert.equal(await evaluate("document.querySelector('#agy-themes-pets').hidden"),false);
     assert.equal(await evaluate("getComputedStyle(document.querySelector('#agy-themes-pets')).pointerEvents"),'none');
-    const petX=await evaluate("document.querySelector('#agy-themes-pets .hw-pet').getBoundingClientRect().x");await sleep(150);
-    assert.notEqual(await evaluate("document.querySelector('#agy-themes-pets .hw-pet').getBoundingClientRect().x"),petX);
+    await evaluate("document.querySelector('#agy-themes-pets button').click()");await sleep(80);
+    assert.equal(await evaluate("document.querySelector('#agy-themes-pets canvas').dataset.action"),'4');
+    await sleep(1150);
+    const petX=await evaluate("document.querySelector('#agy-themes-pets .hw-personal-pet').getBoundingClientRect().x");await sleep(150);
+    assert.notEqual(await evaluate("document.querySelector('#agy-themes-pets .hw-personal-pet').getBoundingClientRect().x"),petX);
     await evaluate("window.dispatchEvent(new Event('blur'))");
-    assert.equal(await evaluate("getComputedStyle(document.querySelector('#agy-themes-pets .hw-pet')).animationPlayState"),'paused');
+    assert.equal(await evaluate("document.querySelector('#agy-themes-pets').hasAttribute('data-paused')"),true);
     await evaluate("window.dispatchEvent(new Event('focus'))");
     await evaluate("(()=>{const e=document.querySelector('[data-setting-label=\"Thú pixel\"]');e.checked=false;e.dispatchEvent(new Event('change'))})()");
     assert.equal(await evaluate("document.querySelector('#agy-themes-pets').hidden"),true);

@@ -288,3 +288,9 @@ Theo dõi class/style body/html để nhận theme gốc ngay, cập nhật lớ
 Đã bấm lựa chọn Light gốc của AGY qua handler DOM, mở Settings tùy chỉnh: host class `theme-light`, dialog tone `light`, chữ panel rgb(23,35,59), nền prompt rgba(247,250,255,.62); video vẫn tiến thời gian. Kiểm tra lại khi LG tắt: Settings vẫn mở, chữ panel đúng màu tối. Đã trả theme gốc về Dark và trả công tắc LG về giá trị trước kiểm tra. Ảnh crop Settings sáng đã được xem tại máy.
 
 Verification Loop: 6/6 test Rust, Clippy không cảnh báo, build release, 7/7 test API/browser/reconnect, cú pháp JS và diff whitespace đạt. Browser còn kiểm tra pets di chuyển, không chặn chuột, dừng khi blur, bật/tắt và lưu giá trị, cập nhật theme ngay khi modal mở và dọn sạch pets khi destroy. Không đo coverage, GPU dài hạn hoặc kiểm chứng mọi bố cục/split của AGY.
+
+## Personal sprite pet in chat — 2026-12-08
+
+Replace sample cats with a single 56 px sprite pet above the prompt. Frame atlas uses 7-frame directional walking, 8-frame hover greeting and click jump. Animation callbacks stop on blur/hidden; Settings hides the pet; reduced-motion shows a static pose. Settings can choose natural/jersey. Local atlas files live in the data directory `pets/natural.png` and `pets/jersey.png`; only these exact session-protected paths are served. Personal assets are not bundled in Git.
+
+Verification: 6 Rust tests, Clippy, release build and 7 API/browser/reconnect tests passed. Browser checks include motion, click action, pause and teardown. Live AGY renderer: pet visible, moving, hover action row 3, click row 4, width 56 px, center hit test resolves to the pet button. This is renderer event validation, not a native Windows mouse test. Atlas supplied locally for this live test; public installs need to provide their own atlas.

@@ -30,6 +30,7 @@ pub struct Settings {
     pub chat_blur: u8,
     pub sidebar_blur: u8,
     pub pixel_pets: bool,
+    pub pet_skin: String,
     pub wallpaper_fps: u16,
     pub ui_language: String,
 }
@@ -54,6 +55,7 @@ impl Default for Settings {
             chat_blur: 18,
             sidebar_blur: 9,
             pixel_pets: true,
+            pet_skin: "natural".into(),
             wallpaper_fps: 60,
             ui_language: "vi".into(),
         }
@@ -80,6 +82,7 @@ impl Settings {
             || self.chat_opacity > 100
             || self.chat_blur > 40
             || self.sidebar_blur > 40
+            || !["natural", "jersey"].contains(&self.pet_skin.as_str())
             || ![0, 30, 60, 120].contains(&self.wallpaper_fps)
             || !["vi", "en", "ja", "ko", "zh"].contains(&self.ui_language.as_str())
             || !valid_color(&self.chat_tint_start)
@@ -275,6 +278,12 @@ pub fn handle(mut request: Request, app: &App) {
             "text/javascript; charset=utf-8",
             include_str!("../web/client.js"),
         ),
+        (&Method::Get, route @ ("pets/natural.png" | "pets/jersey.png")) => {
+            match fs::read(app.directory.join(route)) {
+                Ok(bytes) => reply(request, 200, "image/png", bytes),
+                Err(_) => reply(request, 404, "text/plain", "Pet sprite not installed"),
+            }
+        }
         (&Method::Get, "state") => {
             let settings = app.settings.lock().unwrap().clone();
             let mut library = Vec::new();
