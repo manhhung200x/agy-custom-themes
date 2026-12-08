@@ -8,7 +8,7 @@ AGY Custom Themes có một tiến trình Rust chạy nền và một client Jav
 | --- | --- |
 | `src/lib.rs` | Cấu hình, thư viện media, HTTP server, upload/xóa media và byte-range |
 | `src/main.rs` | CLI, tìm renderer qua CDP và inject client |
-| `web/client.js` | Wallpaper, Settings, Liquid Glass, màu khung chat, FPS và quota |
+| `web/client.js` | Wallpaper, Settings, Liquid Glass, màu khung nhập prompt, FPS và quota |
 | `tests/api.test.mjs` | Capability, origin, upload, settings, streaming và xóa media |
 | `tests/client.test.mjs` | Thao tác trình duyệt, lưu cấu hình, layout và vòng đời media |
 | `scripts/Start-AGY-Custom-Themes.ps1` | Khởi chạy binary nền và đọc port CDP hiện tại của AGY |

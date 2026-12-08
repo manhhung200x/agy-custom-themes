@@ -1,6 +1,6 @@
 # AGY Custom Themes
 
-AGY Custom Themes đặt ảnh hoặc video làm nền cho Antigravity trên Windows. Bạn có thể chỉnh màu khung chat, bật Liquid Glass và xem quota của model đang dùng. Bấm ◐ trên thanh công cụ để mở Settings ngay trong AGY.
+AGY Custom Themes đặt ảnh hoặc video làm nền cho Antigravity trên Windows. Bạn có thể chỉnh màu khung nhập prompt, bật Liquid Glass và xem quota của model đang dùng. Bấm ◐ trên thanh công cụ để mở Settings ngay trong AGY.
 
 Ứng dụng viết bằng Rust và JavaScript, với mã nguồn và lịch sử Git riêng. Chi tiết về nguồn gốc dự án nằm ở PROVENANCE.md.
 
@@ -19,7 +19,7 @@ GIF dùng client thật trong workspace mẫu, với wallpaper tự tạo. Các 
 | Nhóm | Tính năng |
 | --- | --- |
 | Wallpaper | Ảnh/video local, thư viện media, preview trước khi thêm, Fill/Fit, làm tối và phủ màu |
-| Giao diện | Liquid Glass, độ rõ của chữ, màu đơn/gradient/kính mờ cho khung chat |
+| Giao diện | Liquid Glass, độ rõ của chữ, màu đơn/gradient/kính mờ cho khung nhập prompt |
 | Hiệu năng | 30 / 60 / 120 FPS / Không giới hạn; tự dừng animation khi thu nhỏ hoặc mất focus |
 | Ngôn ngữ | Tiếng Việt, English, 日本語, 한국어, 中文 |
 | Quota | % còn lại của model đang chọn, bấm để xem các model và thời điểm khôi phục |
@@ -98,7 +98,7 @@ Bạn có thể dùng PNG, JPEG, WebP, GIF, MP4 và WebM, tối đa 150 MB mỗi
 | Liquid Glass | Bật kính/bo góc/khoảng hở riêng. Tắt trả bố cục lớn về gốc, giữ wallpaper và màu tùy chỉnh |
 | Tăng độ rõ của chữ | Tăng tương phản theo theme và làm rõ chữ sidebar |
 | Kiểu hiển thị | Kính mờ, Gradient hoặc Màu đơn |
-| Đồng bộ màu wallpaper | Dùng hai màu lớp phủ wallpaper. Tắt để chọn màu riêng cho khung chat |
+| Đồng bộ màu wallpaper | Dùng hai màu lớp phủ wallpaper. Tắt để chọn màu riêng cho khung nhập prompt |
 | Độ đậm nền chat | 0 đến 100%; càng cao càng ít nhìn xuyên nền |
 | Độ mờ kính | 0 đến 40 px; chỉ áp dụng khi chọn Kính mờ và bật LG |
 
@@ -132,7 +132,7 @@ Các GIF sau chạy client thật trong workspace mẫu, với wallpaper tự t�
 
 ### Màu, độ đậm và blur
 
-![Chỉnh màu và độ mờ khung chat](docs/demos/03-chat-colors.gif)
+![Chỉnh màu và độ mờ khung nhập prompt](docs/demos/03-chat-colors.gif)
 
 ### Chọn FPS
 

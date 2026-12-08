@@ -290,14 +290,14 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
       await evaluate("document.querySelector('#test-native-menu').remove()");
       for(const surface of ['gradient','solid','glass']) {
         await evaluate(`(()=>{const e=document.querySelector('[data-setting-label="Kiểu nền khung chat"]');e.value=${JSON.stringify(surface)};e.dispatchEvent(new Event('change'));const f=document.querySelector('[data-setting-label="Dùng màu lớp phủ hình nền"]');f.checked=false;f.dispatchEvent(new Event('change'));for(const [label,value] of [['Màu đầu khung chat','#275381'],['Màu cuối khung chat','#8451a3'],['Độ phủ khung chat','60'],['Độ mờ kính khung chat','24']]){const n=document.querySelector('[data-setting-label="'+label+'"]');n.value=value;n.dispatchEvent(new Event('input'))}})()`);
-        const surfaceComputed=await evaluate("(()=>{const c=getComputedStyle(document.querySelector('[data-main-content-body]'),'::before');return {background:c.backgroundImage,color:c.backgroundColor,blur:c.backdropFilter,filter:getComputedStyle(document.querySelector('.scroll')).filter}})()");
+        const surfaceComputed=await evaluate("(()=>{const c=getComputedStyle(document.querySelector('[data-testid=agent-input-box]'));return {background:c.backgroundImage,color:c.backgroundColor,blur:c.backdropFilter,filter:getComputedStyle(document.querySelector('.scroll')).filter}})()");
         assert.equal(surfaceComputed.filter,'none');
         if(surface==='gradient')assert.ok(surfaceComputed.background.includes('linear-gradient'));
         else assert.equal(surfaceComputed.color,'rgba(39, 83, 129, 0.6)');
         assert.equal(surfaceComputed.blur,surface==='glass'?'blur(24px) saturate(1.45)':'none');
-        assert.equal(await evaluate("(()=>{const input=getComputedStyle(document.querySelector('[data-testid=agent-input-box]'));return ['[data-hw-sidebar-surface]','[data-main-content-header]','#test-titlebar'].every(selector=>{const c=getComputedStyle(document.querySelector(selector));return c.backgroundColor===input.backgroundColor&&c.backgroundImage===input.backgroundImage&&c.backdropFilter===input.backdropFilter})})()"),true);
 
       }
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-main-content-body]'),'::before').content"),'none');
       const verifySurfaceShells = "(()=>{const c=document.querySelector('[data-testid=agent-input-box]');return [...c.querySelectorAll('.surface-composer,.surface-composer-card')].every(n=>getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(n).boxShadow==='none')})()";
       assert.equal(await evaluate(verifySurfaceShells),true);
       assert.equal(await evaluate("(()=>{const s=document.querySelector('[data-hw-sidebar-surface]').getBoundingClientRect(),t=document.querySelector('#test-sidebar-toolbar'),g=t.firstElementChild.getBoundingClientRect(),r=t.getBoundingClientRect();return Math.abs((g.left+g.right-s.left-s.right)/2)<1&&Math.abs((g.top+g.bottom-r.top-r.bottom)/2)<1&&Math.abs(r.top-s.top)<1})()"),true);
@@ -309,7 +309,8 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
       assert.equal(persisted.chat_opacity,60); assert.equal(persisted.chat_tint_start,'#275381');
       await evaluate("(()=>{const e=document.querySelector('[data-setting-label=\"Liquid glass\"]');e.checked=false;e.dispatchEvent(new Event('change'))})()");
       assert.equal(await evaluate("getComputedStyle(document.querySelector('.bg-sidebar')).backdropFilter"),'none');
-      assert.deepEqual(await evaluate(nativeShapeExpression),nativeShape);
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-main-content-body]')).marginBottom"),'0px');
+      assert.deepEqual((await evaluate(nativeShapeExpression)).filter((_,i)=>i!==1),nativeShape.filter((_,i)=>i!==1));
       assert.equal(await evaluate("getComputedStyle(document.querySelector('#test-side-portal>div')).backgroundColor"),'rgba(0, 0, 0, 0)');
       assert.equal(await evaluate("getComputedStyle(document.querySelector('.side')).boxShadow"),'none');
 
@@ -318,8 +319,9 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
 
       assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-testid=agent-input-box]')).borderRadius"),'24px');
       assert.equal(await evaluate("getComputedStyle(document.querySelector('#test-titlebar>div')).backgroundColor"),'rgba(0, 0, 0, 0)');
-      assert.equal(await evaluate("getComputedStyle(document.querySelector('#test-titlebar')).backgroundColor"),'rgba(39, 83, 129, 0.6)');
       assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-testid=agent-input-box]')).backgroundColor"),'rgba(39, 83, 129, 0.6)');
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-testid=agent-input-box]')).backdropFilter"),'blur(24px) saturate(1.45)');
+      assert.equal(await evaluate("document.querySelector('[data-setting-label=\"Độ mờ kính khung chat\"]').disabled"),false);
       assert.equal(await evaluate("document.querySelector('[data-agy-custom-themes-layer]').hidden"),false);
 
       await evaluate("(()=>{const e=document.querySelector('[data-setting-label=\"Ưu tiên chữ dễ đọc\"]');e.checked=false;e.dispatchEvent(new Event('change'))})()");
@@ -336,7 +338,7 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     }
     // New AGY chrome: draggable titlebar, renamed app menu and native window-control reserve.
     await evaluate("window.__agyCustomThemes.destroy()");
-    await evaluate(`(()=>{const inset=document.querySelector('.agy-inset-shell');inset.style.setProperty('--titlebar-row-height','46px');const header=document.querySelector('[data-main-content-header]');header.style.cssText='app-region:drag;min-height:46px;padding-top:4px';header.firstElementChild.style.cssText='app-region:drag;height:100%;min-height:40px';document.querySelector('[data-testid=app-icon-new-conversation-button]').setAttribute('data-testid','app-logo-menu-trigger');const left=document.querySelector('#test-sidebar-toolbar');left.style.height='46px';left.style.paddingTop='4px';left.style.boxSizing='border-box';document.querySelector('#test-side-portal').style.height='46px';document.querySelector('#test-side-portal').innerHTML='<div data-testid="window-controls-reserve" style="width:104px;height:46px;app-region:drag"></div>'})()`);
+    await evaluate(`(()=>{document.querySelector('[data-main-content-body]').style.cssText='margin-bottom:8px;border-radius:12px';const inset=document.querySelector('.agy-inset-shell');inset.style.setProperty('--titlebar-row-height','46px');const header=document.querySelector('[data-main-content-header]');header.style.cssText='app-region:drag;min-height:46px;padding-top:4px';header.firstElementChild.style.cssText='app-region:drag;height:100%;min-height:40px';document.querySelector('[data-testid=app-icon-new-conversation-button]').setAttribute('data-testid','app-logo-menu-trigger');const left=document.querySelector('#test-sidebar-toolbar');left.style.height='46px';left.style.paddingTop='4px';left.style.boxSizing='border-box';document.querySelector('#test-side-portal').style.height='46px';document.querySelector('#test-side-portal').innerHTML='<div data-testid="window-controls-reserve" style="width:104px;height:46px;app-region:drag"></div>'})()`);
     await evaluate(`AGYCustomThemes(${JSON.stringify(base)},'[data-main-content-body=true]')`);await sleep(250);
     for(const enabled of [true,false]){
       await evaluate(`(()=>{const g=document.querySelector('[data-setting-label="Liquid glass"]');g.checked=${enabled};g.dispatchEvent(new Event('change'))})()`);await sleep(100);
@@ -344,6 +346,7 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
       assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-main-content-header]')).getPropertyValue('app-region')"),'drag');
       assert.equal(await evaluate("(()=>{const s=document.querySelector('[data-hw-sidebar-surface]').getBoundingClientRect(),g=document.querySelector('#test-sidebar-toolbar>div').getBoundingClientRect(),h=document.querySelector('[data-main-content-header]').getBoundingClientRect(),r=document.querySelector('#test-side-portal').getBoundingClientRect();return Math.abs((g.left+g.right-s.left-s.right)/2)<1&&Math.abs((g.top+g.bottom-h.top-h.bottom)/2-2)<1&&Math.abs(h.top-r.top)<1})()"),true);
       assert.equal(await evaluate("(()=>{const g=document.querySelector('#test-sidebar-toolbar>div').getBoundingClientRect(),c=(g.top+g.bottom)/2;return [...document.querySelectorAll('[data-main-content-header] button')].every(b=>{const r=b.getBoundingClientRect();return Math.abs((r.top+r.bottom)/2-c)<1})})()"),true);
+      if(!enabled) assert.equal(await evaluate("(()=>{const b=document.querySelector('[data-main-content-body]'),r=b.getBoundingClientRect(),p=b.parentElement.getBoundingClientRect();return Math.abs(r.bottom-p.bottom)<1&&getComputedStyle(b).borderRadius==='0px'})()"),true);
       const launchRect=await evaluate("document.querySelector('#agy-custom-themes-launch').getBoundingClientRect().toJSON()");
       const x=launchRect.x+launchRect.width/2,y=launchRect.y+launchRect.height/2;
       await call('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});

@@ -226,3 +226,11 @@ AGY sau cập nhật đổi nút logo thành `app-logo-menu-trigger` và đặt 
 - Thử click chuột Windows chưa xác nhận được: Computer Use trả `coordinate input geometry is unavailable`, sau đó phát hiện người dùng thao tác. Không coi click CDP trong fixture là xác nhận click Windows thật. Chưa kiểm tra mọi bố cục split hoặc mọi phiên bản AGY.
 
 Lượt kiểm chứng cuối: 6/6 test Rust, Clippy không cảnh báo, build release, 7/7 test API/browser/reconnect, kiểm tra cú pháp JS và `git diff --check` đạt. Binary mới đã cài vào tác vụ khởi động. Trong AGY đang chạy, tâm dọc cụm bên trái, Settings, dấu ba chấm và Open IDE đều là 25 CSS px; thanh tiêu đề cao 46 px, mép trên 0. Mở/đóng Settings bằng lời gọi DOM trong live renderer đạt, nhưng không thay thế kiểm tra chuột Windows nêu trên. Không đo coverage trong lượt này.
+
+## Khung nhập prompt và mép dưới — 2026-12-08
+
+Phần màu đơn, gradient và kính mờ nay chỉ áp dụng cho khung nhập prompt. Bỏ lớp màu tùy chỉnh từng phủ lên toàn bộ nội dung, sidebar và thanh tiêu đề. Đổi tên mục hiển thị trong năm ngôn ngữ; giữ khóa cấu hình cũ để đọc được thiết lập đã lưu. Kính mờ của ô nhập hoạt động cả khi tắt LG toàn giao diện.
+
+Khi tắt LG, bỏ lề và bo góc của vùng nội dung để khung chạm mép dưới. Trong AGY thật đo được khoảng hở dưới 0 px và bán kính 0 px khi LG tắt; LG bật giữ khoảng cách 8 px và bo góc 24 px. Đã kiểm tra trực tiếp màu đơn, gradient và blur 24 px của ô nhập trong cả hai chế độ qua renderer. Không dùng chuột Windows trong lượt này.
+
+Build release và 7/7 test API/browser/reconnect đạt. Test trình duyệt bổ sung kiểm tra màu/blur trên chính ô nhập, blur vẫn hoạt động khi LG tắt, mép dưới bằng mép khung cha và các vùng còn lại giữ hình học gốc. Lượt sửa này chỉ đổi JS/CSS, bản dịch và tài liệu; không đổi mã Rust.
