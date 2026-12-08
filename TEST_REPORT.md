@@ -238,3 +238,7 @@ Build release và 7/7 test API/browser/reconnect đạt. Test trình duyệt b�
 ## Thanh bên theo wallpaper — 2026-12-08
 
 Thanh bên bỏ lớp nền riêng, hiển thị trực tiếp wallpaper và lớp phủ màu phía sau. LG bật thêm blur 18 px; LG tắt giữ trong suốt. Màu, gradient và độ mờ của ô prompt không điều khiển thanh bên. Test trình duyệt kiểm tra nền thanh bên vẫn trong suốt và không có gradient riêng trong khi lần lượt đổi ba kiểu nền prompt.
+
+## Giảm mờ thanh bên — 2026-12-08
+
+Giảm blur thanh bên từ 18 xuống 9 px và saturation từ 145% xuống 125% để thấy wallpaper rõ hơn. Giữ nguyên các quy tắc tương phản và bóng chữ hiện có; không thay đổi ô nhập prompt.
