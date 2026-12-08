@@ -272,3 +272,19 @@ Test trình duyệt cuối đạt, gồm khoảng hở 8 px tính từ inset she
 
 Tăng khoảng cách phải của cụm nút cửa sổ LG từ 8 lên 14 px, tức dịch trái 6 px. Giữ nguyên khoảng cách trên và hình học khung.
 Build release và cú pháp JS đạt. Kiểm tra live: mép phải nút đóng/hover là 1522 thay vì 1528 ở viewport 1536 px; tâm dọc giữ 33 px. Không chạy lại toàn bộ test cho thay đổi một khoảng cách CSS.
+
+## Pixel pets — 2026-12-08
+
+Thêm ba mèo pixel do dự án tự vẽ, đi lại/bước nhẹ trên mép phải ô prompt, không nhận chuột. Bật/tắt trong Giao diện; giá trị lưu vào `pixel_pets`, cấu hình cũ mặc định bật. Theo vị trí composer khi scroll/resize, dừng khi mất focus hoặc trang ẩn, bỏ chuyển động khi hệ thống yêu cầu reduced-motion, tạm ẩn khi mở Settings. Đã xem ảnh crop trong AGY thật để xác nhận sprite và vị trí. Không đưa ảnh giao diện cá nhân vào repo.
+
+## Wallpaper khi mở Settings — 2026-12-08
+
+Bỏ điều kiện chủ động dừng media nền khi dialog mở; background và preview có thể phát cùng lúc. Việc dừng khi chuyển ứng dụng/ẩn trang vẫn giữ. Kiểm thử browser xác nhận currentTime video tiếp tục tăng khi modal mở; GIF giữ nguồn ảnh khi mở modal. Trong AGY thật, video cá nhân vẫn phát và tiến thời gian sau khi mở Settings qua renderer. Chưa xác nhận thao tác chuột Windows.
+
+## Theme sáng và Settings — 2026-12-08
+
+Theo dõi class/style body/html để nhận theme gốc ngay, cập nhật lớp phủ và bảng màu Settings khi theme đổi. Light dùng chữ tối và control sáng cả khi LG tắt. Prompt đồng bộ wallpaper tự dùng nền sáng trong Light; màu riêng giữ nguyên, màu chữ tính theo độ sáng nền. Backdrop Settings bớt tối để thấy wallpaper chuyển động phía sau.
+
+Đã bấm lựa chọn Light gốc của AGY qua handler DOM, mở Settings tùy chỉnh: host class `theme-light`, dialog tone `light`, chữ panel rgb(23,35,59), nền prompt rgba(247,250,255,.62); video vẫn tiến thời gian. Kiểm tra lại khi LG tắt: Settings vẫn mở, chữ panel đúng màu tối. Đã trả theme gốc về Dark và trả công tắc LG về giá trị trước kiểm tra. Ảnh crop Settings sáng đã được xem tại máy.
+
+Verification Loop: 6/6 test Rust, Clippy không cảnh báo, build release, 7/7 test API/browser/reconnect, cú pháp JS và diff whitespace đạt. Browser còn kiểm tra pets di chuyển, không chặn chuột, dừng khi blur, bật/tắt và lưu giá trị, cập nhật theme ngay khi modal mở và dọn sạch pets khi destroy. Không đo coverage, GPU dài hạn hoặc kiểm chứng mọi bố cục/split của AGY.

@@ -204,13 +204,35 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     const afterGeometry = await evaluate("(()=>{const r=document.querySelector('[data-main-content-body]'),c=document.querySelector('.composer');return {root:r.getBoundingClientRect().toJSON(),composer:c.getBoundingClientRect().toJSON(),position:getComputedStyle(r).position}})()");
     assert.ok(afterGeometry.root.width < originalGeometry.root.width);
     assert.equal(await evaluate("(()=>{const h=document.querySelector('[data-main-content-header]').getBoundingClientRect(),b=document.querySelector('[data-main-content-body]').getBoundingClientRect(),s=document.querySelector('[data-hw-sidebar-surface]').getBoundingClientRect();return Math.abs(b.top-h.bottom-8)<1&&Math.abs(s.bottom-b.bottom)<1&&h.left>s.right})()"),true);
+    assert.equal(await evaluate("document.querySelectorAll('#agy-themes-pets canvas').length"),3);
+    assert.equal(await evaluate("document.querySelector('#agy-themes-pets').hidden"),false);
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('#agy-themes-pets')).pointerEvents"),'none');
+    const petX=await evaluate("document.querySelector('#agy-themes-pets .hw-pet').getBoundingClientRect().x");await sleep(150);
+    assert.notEqual(await evaluate("document.querySelector('#agy-themes-pets .hw-pet').getBoundingClientRect().x"),petX);
+    await evaluate("window.dispatchEvent(new Event('blur'))");
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('#agy-themes-pets .hw-pet')).animationPlayState"),'paused');
+    await evaluate("window.dispatchEvent(new Event('focus'))");
+    await evaluate("(()=>{const e=document.querySelector('[data-setting-label=\"Thú pixel\"]');e.checked=false;e.dispatchEvent(new Event('change'))})()");
+    assert.equal(await evaluate("document.querySelector('#agy-themes-pets').hidden"),true);
+    await sleep(300);assert.equal((await (await fetch(base+'state')).json()).settings.pixel_pets,false);
+    await evaluate("(()=>{const e=document.querySelector('[data-setting-label=\"Thú pixel\"]');e.checked=true;e.dispatchEvent(new Event('change'))})()");
     const beforeScroll = await evaluate("document.querySelector('[data-agy-custom-themes-layer]').getBoundingClientRect().toJSON()");
     await evaluate("document.querySelector('.scroll').scrollTop=500"); await sleep(100);
     assert.deepEqual(await evaluate("document.querySelector('[data-agy-custom-themes-layer]').getBoundingClientRect().toJSON()"), beforeScroll);
     await evaluate("window.open=()=>{window.externalSettingsOpened=true};document.querySelector('#agy-custom-themes-launch').click()");
     assert.equal(await evaluate("!!window.externalSettingsOpened"), false);
     assert.equal(await evaluate("document.querySelector('#agy-themes-settings').open"), true);
-    assert.equal(await evaluate("document.querySelector('[data-agy-custom-themes-layer] video')?.paused ?? true"), true);
+    if(process.env.AGY_THEMES_TEST_VIDEO){
+      await sleep(150);
+      assert.equal(await evaluate("document.querySelector('[data-agy-custom-themes-layer] video').paused"),false);
+      const t=await evaluate("document.querySelector('[data-agy-custom-themes-layer] video').currentTime");
+      await sleep(200);
+      assert.notEqual(await evaluate("document.querySelector('[data-agy-custom-themes-layer] video').currentTime"),t);
+    }
+    await evaluate("document.body.classList.add('light')");await sleep(100);
+    assert.equal(await evaluate("document.querySelector('#agy-themes-settings').getAttribute('data-hw-tone')"),'light');
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('#agy-custom-themes-panel')).color"),'rgb(23, 35, 59)');
+    await evaluate("document.body.classList.remove('light')");await sleep(100);
     assert.equal(await evaluate("(()=>{const r=document.querySelector('#agy-themes-settings').getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight})()"), true);
     assert.equal(await evaluate("document.querySelector('#agy-themes-settings [data-setting-label=\"Kiểu gradient\"]')!==null"), true);
     await evaluate("(()=>{const c=document.querySelector('#agy-themes-settings [data-setting-label=\"Bật nền\"]');c.checked=false;c.dispatchEvent(new Event('change'));})()");
@@ -370,6 +392,9 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     await evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await sleep(250);
     await evaluate(`(()=>{const e=document.querySelector('[data-setting-label=\"Chọn nền\"]');e.value=${JSON.stringify(gifName)};e.dispatchEvent(new Event('change'))})()`);await sleep(250);
     assert.equal(await evaluate("document.querySelector('[data-agy-custom-themes-layer] img').naturalWidth"),1);
+    await evaluate("document.querySelector('#agy-custom-themes-launch').click()");
+    assert.equal(await evaluate("document.querySelector('[data-agy-custom-themes-layer] img').hasAttribute('src')"),true);
+    await evaluate("document.querySelector('#agy-themes-settings').close()");
     for(const rate of [30,0]){
       await evaluate(`(()=>{const e=document.querySelector('[data-setting-label="FPS hình nền"]');e.value='${rate}';e.dispatchEvent(new Event('change'))})()`);await sleep(100);
       await evaluate("window.dispatchEvent(new Event('blur'))");
@@ -382,6 +407,7 @@ test('real browser preview: upload, controls, visibility pause, restoration and 
     await evaluate("window.__agyCustomThemes.destroy()");
     assert.equal(await evaluate("document.querySelector('.agy-shell').hasAttribute('data-agy-custom-themes-root')"), false);
     assert.equal(await evaluate("document.querySelector('#agy-themes-quota')"),null);
+    assert.equal(await evaluate("document.querySelector('#agy-themes-pets')"),null);
     assert.equal(await evaluate("getComputedStyle(document.querySelector('#native-fade')).backgroundImage.includes('linear-gradient')"), true);
     await call('Browser.close');
   } finally {

@@ -11,6 +11,7 @@ function AGYCustomThemes(base, selector) {
   let settings = null, root = null, viewport = null, layer = null, media = null, shade = null;
   let previewMedia = null;
   let focused = document.hasFocus();
+  let themeObserver = null, themeFrame = 0;
   const videoSurfaces = new Map();
   const imageSurfaces = new Map();
   let needsPosition = false;
@@ -20,7 +21,7 @@ function AGYCustomThemes(base, selector) {
   let quotaReadAt = 0, quotaSignature = '';
   const languages = ['vi','en','ja','ko','zh'];
   let uiLanguage = 'vi';
-  const uiText = {"Độ mờ thanh bên":["Độ mờ khung","Frame blur","フレームのぼかし","프레임 흐림","框架模糊"],"Settings":["Cài đặt","Settings","設定","설정","设置"],"Wallpaper":["Wallpaper","Wallpaper","壁紙","배경화면","壁纸"],"Appearance":["Giao diện","Appearance","外観","모양","外观"],"Performance":["Hiệu năng","Performance","パフォーマンス","성능","性能"],"Ngôn ngữ":["Ngôn ngữ","Language","言語","언어","语言"],"Bật hình nền":["Bật wallpaper","Enable wallpaper","壁紙を有効にする","배경화면 사용","启用壁纸"],"Bật nền":["Bật wallpaper","Enable wallpaper","壁紙を有効にする","배경화면 사용","启用壁纸"],"Chọn nền":["Thư viện","Library","ライブラリ","라이브러리","素材库"],"Chưa chọn nền":["Chọn wallpaper…","Choose a wallpaper…","壁紙を選択…","배경화면 선택…","选择壁纸…"],"Chọn ảnh hoặc video":["Thêm ảnh hoặc video","Add photo or video","画像・動画を追加","사진 또는 동영상 추가","添加图片或视频"],"Xóa nền đã chọn":["Xóa khỏi thư viện","Remove from library","ライブラリから削除","라이브러리에서 삭제","从素材库删除"],"Xác nhận xóa":["Xóa wallpaper","Delete wallpaper","壁紙を削除","배경화면 삭제","删除壁纸"],"Giữ lại":["Giữ lại","Keep it","残す","유지","保留"],"Thêm vào thư viện":["Thêm vào thư viện","Add to library","ライブラリに追加","라이브러리에 추가","添加到素材库"],"Hủy":["Hủy","Cancel","キャンセル","취소","取消"],"Độ tối":["Làm tối nền","Dim wallpaper","壁紙の暗さ","배경 어둡게","壁纸亮度遮罩"],"Ưu tiên chữ dễ đọc":["Tăng độ rõ của chữ","Improve text contrast","文字を読みやすくする","텍스트 대비 높이기","增强文字对比度"],"Liquid glass":["Liquid Glass","Liquid Glass","Liquid Glass","Liquid Glass","Liquid Glass"],"Cách hiển thị":["Cách căn ảnh","Image fit","画像の表示方法","이미지 맞춤","图片适应方式"],"Phủ đầy khung":["Lấp đầy","Fill","画面いっぱい","채우기","填充"],"Giữ toàn khung":["Vừa khung","Fit","全体を表示","맞추기","适应"],"FPS hình nền":["Giới hạn FPS","Frame rate limit","フレームレート上限","프레임 속도 제한","帧率限制"],"Không giới hạn":["Không giới hạn","Unlimited","無制限","제한 없음","无限制"],"Kiểu gradient":["Phủ màu nền","Color overlay","カラーオーバーレイ","색상 오버레이","颜色叠加"],"Lớp phủ màu":["Phủ màu nền","Color overlay","カラーオーバーレイ","색상 오버레이","颜色叠加"],"Không phủ màu":["Tắt","Off","オフ","끄기","关闭"],"Một màu":["Màu đơn","Solid color","単色","단색","纯色"],"Gradient dọc":["Gradient dọc","Linear gradient","縦グラデーション","선형 그라데이션","线性渐变"],"Gradient tỏa tròn":["Gradient tròn","Radial gradient","円形グラデーション","원형 그라데이션","径向渐变"],"Màu đầu":["Màu chính","Primary color","メインカラー","기본 색상","主色"],"Màu cuối":["Màu phụ","Secondary color","サブカラー","보조 색상","辅助色"],"Độ phủ màu":["Độ đậm màu","Overlay opacity","色の不透明度","색상 불투명도","叠加不透明度"],"Bề mặt khung chat":["Khung nhập prompt","Prompt box","プロンプト入力欄","프롬프트 입력창","提示词输入框"],"Kiểu nền khung chat":["Kiểu hiển thị","Surface style","背景スタイル","배경 스타일","背景样式"],"Liquid glass theo nền":["Kính mờ","Frosted glass","すりガラス","반투명 유리","磨砂玻璃"],"Gradient":["Gradient","Gradient","グラデーション","그라데이션","渐变"],"Màu đặc":["Màu đơn","Solid color","単色","단색","纯色"],"Dùng màu lớp phủ hình nền":["Đồng bộ màu wallpaper","Match wallpaper colors","壁紙の色に合わせる","배경화면 색상 동기화","同步壁纸颜色"],"Màu đầu khung chat":["Màu chính","Primary color","メインカラー","기본 색상","主色"],"Màu cuối khung chat":["Màu phụ","Secondary color","サブカラー","보조 색상","辅助色"],"Độ phủ khung chat":["Độ đậm nền ô nhập","Prompt opacity","入力欄の不透明度","입력창 불투명도","输入框不透明度"],"Độ mờ kính khung chat":["Độ mờ kính","Background blur","ぼかし","배경 흐림","背景模糊"],"Đóng cấu hình":["Đóng cài đặt","Close settings","設定を閉じる","설정 닫기","关闭设置"],"Xem trước hình nền\nChữ mẫu để kiểm tra độ tương phản.":["Preview","Preview","プレビュー","미리보기","预览"],"Auto save":["Thay đổi được lưu tự động","Changes save automatically","変更は自動保存されます","변경 사항은 자동 저장됩니다","更改会自动保存"],"Performance hint":["Tự dừng khi thu nhỏ hoặc chuyển sang ứng dụng khác. FPS thực tế tùy video và màn hình.","Pauses when minimized or unfocused. Actual FPS depends on your video and display.","最小化・非アクティブ時は自動停止。実際のFPSは動画と画面に依存します。","최소화하거나 다른 앱으로 전환하면 일시 정지합니다. 실제 FPS는 영상과 화면에 따라 달라집니다.","最小化或切换应用时自动暂停。实际帧率取决于视频和显示器。"],"Glass hint":["Bo góc và hiệu ứng kính. Tắt để dùng bố cục gốc, vẫn giữ wallpaper.","Rounded glass surfaces. Turn off for the original layout while keeping your wallpaper.","角丸とガラス効果。オフにすると壁紙を残して元のレイアウトに戻ります。","유리 효과와 둥근 모서리. 끄면 배경은 유지하고 기본 레이아웃을 사용합니다.","圆角与玻璃效果。关闭后保留壁纸，恢复原始布局。"],"Color hint":["Tắt đồng bộ để chọn màu riêng cho ô nhập prompt.","Turn off matching to choose custom prompt box colors.","同期をオフにすると入力欄の色を個別に選べます。","동기화를 끄면 입력창 색상을 직접 선택할 수 있습니다.","关闭同步可自定义输入框颜色。"],"Xóa khỏi thư viện":["Xóa khỏi thư viện","Remove from library","ライブラリから削除","라이브러리에서 삭제","从素材库删除"],"Xem trước":["Xem trước","Preview","プレビュー","미리보기","预览"],"Không đọc được tệp nền này.":["Không mở được wallpaper này.","Could not open this wallpaper.","この壁紙を開けません。","배경화면을 열 수 없습니다.","无法打开此壁纸。"],"Chọn ảnh/video hỗ trợ, tối đa 150 MB.":["Chọn ảnh hoặc video hợp lệ, tối đa 150 MB.","Choose a supported photo or video, up to 150 MB.","対応する画像・動画を選択してください（最大150 MB）。","지원되는 사진 또는 동영상을 선택하세요(최대 150 MB).","请选择支持的图片或视频，最大 150 MB。"]};
+  const uiText = {"Thú pixel":["Thú pixel trên ô nhập","Pixel pets on prompt","入力欄のピクセルペット","입력창 픽셀 펫","输入框像素宠物"],"Độ mờ thanh bên":["Độ mờ khung","Frame blur","フレームのぼかし","프레임 흐림","框架模糊"],"Settings":["Cài đặt","Settings","設定","설정","设置"],"Wallpaper":["Wallpaper","Wallpaper","壁紙","배경화면","壁纸"],"Appearance":["Giao diện","Appearance","外観","모양","外观"],"Performance":["Hiệu năng","Performance","パフォーマンス","성능","性能"],"Ngôn ngữ":["Ngôn ngữ","Language","言語","언어","语言"],"Bật hình nền":["Bật wallpaper","Enable wallpaper","壁紙を有効にする","배경화면 사용","启用壁纸"],"Bật nền":["Bật wallpaper","Enable wallpaper","壁紙を有効にする","배경화면 사용","启用壁纸"],"Chọn nền":["Thư viện","Library","ライブラリ","라이브러리","素材库"],"Chưa chọn nền":["Chọn wallpaper…","Choose a wallpaper…","壁紙を選択…","배경화면 선택…","选择壁纸…"],"Chọn ảnh hoặc video":["Thêm ảnh hoặc video","Add photo or video","画像・動画を追加","사진 또는 동영상 추가","添加图片或视频"],"Xóa nền đã chọn":["Xóa khỏi thư viện","Remove from library","ライブラリから削除","라이브러리에서 삭제","从素材库删除"],"Xác nhận xóa":["Xóa wallpaper","Delete wallpaper","壁紙を削除","배경화면 삭제","删除壁纸"],"Giữ lại":["Giữ lại","Keep it","残す","유지","保留"],"Thêm vào thư viện":["Thêm vào thư viện","Add to library","ライブラリに追加","라이브러리에 추가","添加到素材库"],"Hủy":["Hủy","Cancel","キャンセル","취소","取消"],"Độ tối":["Làm tối nền","Dim wallpaper","壁紙の暗さ","배경 어둡게","壁纸亮度遮罩"],"Ưu tiên chữ dễ đọc":["Tăng độ rõ của chữ","Improve text contrast","文字を読みやすくする","텍스트 대비 높이기","增强文字对比度"],"Liquid glass":["Liquid Glass","Liquid Glass","Liquid Glass","Liquid Glass","Liquid Glass"],"Cách hiển thị":["Cách căn ảnh","Image fit","画像の表示方法","이미지 맞춤","图片适应方式"],"Phủ đầy khung":["Lấp đầy","Fill","画面いっぱい","채우기","填充"],"Giữ toàn khung":["Vừa khung","Fit","全体を表示","맞추기","适应"],"FPS hình nền":["Giới hạn FPS","Frame rate limit","フレームレート上限","프레임 속도 제한","帧率限制"],"Không giới hạn":["Không giới hạn","Unlimited","無制限","제한 없음","无限制"],"Kiểu gradient":["Phủ màu nền","Color overlay","カラーオーバーレイ","색상 오버레이","颜色叠加"],"Lớp phủ màu":["Phủ màu nền","Color overlay","カラーオーバーレイ","색상 오버레이","颜色叠加"],"Không phủ màu":["Tắt","Off","オフ","끄기","关闭"],"Một màu":["Màu đơn","Solid color","単色","단색","纯色"],"Gradient dọc":["Gradient dọc","Linear gradient","縦グラデーション","선형 그라데이션","线性渐变"],"Gradient tỏa tròn":["Gradient tròn","Radial gradient","円形グラデーション","원형 그라데이션","径向渐变"],"Màu đầu":["Màu chính","Primary color","メインカラー","기본 색상","主色"],"Màu cuối":["Màu phụ","Secondary color","サブカラー","보조 색상","辅助色"],"Độ phủ màu":["Độ đậm màu","Overlay opacity","色の不透明度","색상 불투명도","叠加不透明度"],"Bề mặt khung chat":["Khung nhập prompt","Prompt box","プロンプト入力欄","프롬프트 입력창","提示词输入框"],"Kiểu nền khung chat":["Kiểu hiển thị","Surface style","背景スタイル","배경 스타일","背景样式"],"Liquid glass theo nền":["Kính mờ","Frosted glass","すりガラス","반투명 유리","磨砂玻璃"],"Gradient":["Gradient","Gradient","グラデーション","그라데이션","渐变"],"Màu đặc":["Màu đơn","Solid color","単色","단색","纯色"],"Dùng màu lớp phủ hình nền":["Đồng bộ màu wallpaper","Match wallpaper colors","壁紙の色に合わせる","배경화면 색상 동기화","同步壁纸颜色"],"Màu đầu khung chat":["Màu chính","Primary color","メインカラー","기본 색상","主色"],"Màu cuối khung chat":["Màu phụ","Secondary color","サブカラー","보조 색상","辅助色"],"Độ phủ khung chat":["Độ đậm nền ô nhập","Prompt opacity","入力欄の不透明度","입력창 불투명도","输入框不透明度"],"Độ mờ kính khung chat":["Độ mờ kính","Background blur","ぼかし","배경 흐림","背景模糊"],"Đóng cấu hình":["Đóng cài đặt","Close settings","設定を閉じる","설정 닫기","关闭设置"],"Xem trước hình nền\nChữ mẫu để kiểm tra độ tương phản.":["Preview","Preview","プレビュー","미리보기","预览"],"Auto save":["Thay đổi được lưu tự động","Changes save automatically","変更は自動保存されます","변경 사항은 자동 저장됩니다","更改会自动保存"],"Performance hint":["Tự dừng khi thu nhỏ hoặc chuyển sang ứng dụng khác. FPS thực tế tùy video và màn hình.","Pauses when minimized or unfocused. Actual FPS depends on your video and display.","最小化・非アクティブ時は自動停止。実際のFPSは動画と画面に依存します。","최소화하거나 다른 앱으로 전환하면 일시 정지합니다. 실제 FPS는 영상과 화면에 따라 달라집니다.","最小化或切换应用时自动暂停。实际帧率取决于视频和显示器。"],"Glass hint":["Bo góc và hiệu ứng kính. Tắt để dùng bố cục gốc, vẫn giữ wallpaper.","Rounded glass surfaces. Turn off for the original layout while keeping your wallpaper.","角丸とガラス効果。オフにすると壁紙を残して元のレイアウトに戻ります。","유리 효과와 둥근 모서리. 끄면 배경은 유지하고 기본 레이아웃을 사용합니다.","圆角与玻璃效果。关闭后保留壁纸，恢复原始布局。"],"Color hint":["Tắt đồng bộ để chọn màu riêng cho ô nhập prompt.","Turn off matching to choose custom prompt box colors.","同期をオフにすると入力欄の色を個別に選べます。","동기화를 끄면 입력창 색상을 직접 선택할 수 있습니다.","关闭同步可自定义输入框颜色。"],"Xóa khỏi thư viện":["Xóa khỏi thư viện","Remove from library","ライブラリから削除","라이브러리에서 삭제","从素材库删除"],"Xem trước":["Xem trước","Preview","プレビュー","미리보기","预览"],"Không đọc được tệp nền này.":["Không mở được wallpaper này.","Could not open this wallpaper.","この壁紙を開けません。","배경화면을 열 수 없습니다.","无法打开此壁纸。"],"Chọn ảnh/video hỗ trợ, tối đa 150 MB.":["Chọn ảnh hoặc video hợp lệ, tối đa 150 MB.","Choose a supported photo or video, up to 150 MB.","対応する画像・動画を選択してください（最大150 MB）。","지원되는 사진 또는 동영상을 선택하세요(최대 150 MB).","请选择支持的图片或视频，最大 150 MB。"]};
   uiText['Cấu hình AGY Custom Themes']=uiText.Settings;
   uiText['Thiết lập AGY Custom Themes']=uiText.Settings;
   uiText['Tùy chỉnh nền']=uiText.Settings;
@@ -98,7 +99,7 @@ function AGYCustomThemes(base, selector) {
     '#agy-themes-settings{width:min(1000px,calc(100vw - 48px));max-height:calc(100vh - 48px);padding:0;margin:auto;border:1px solid #414955;border-radius:14px;background:#151a24;color:#edf1f7;font:14px system-ui;box-shadow:0 20px 80px #0009}',
     '#agy-themes-settings:not([open]){display:none}',
     '#agy-themes-settings,#agy-themes-settings *{box-sizing:border-box}',
-    '#agy-themes-settings::backdrop{background:#05070bc7}',
+    '#agy-themes-settings::backdrop{background:#05070b66}',
     '#agy-themes-settings .hw-modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid #303744}',
     '#agy-themes-settings .hw-modal-header button{border:0;background:transparent;color:inherit;font:22px system-ui;cursor:pointer;padding:0 6px}',
     '#agy-themes-settings .hw-modal-body{display:flex;flex-direction:column;gap:18px;padding:22px;max-height:calc(100vh - 130px);overflow:auto}',
@@ -204,8 +205,43 @@ function AGYCustomThemes(base, selector) {
     '[data-hw-full][data-hw-window-controls] [data-main-content-header]>div{height:100%!important;min-height:0!important;box-sizing:border-box;padding-top:var(--titlebar-row-top-padding,4px)!important}',
     '[data-hw-glass][data-hw-window-controls] .agy-inset-shell>[class~="absolute"][class~="right-0"]:has([data-testid="window-controls-reserve"]){top:8px!important;right:8px!important}',
     '[data-hw-full][data-hw-window-controls] .agy-inset-shell>[class~="absolute"][class~="left-0"]:has([data-testid="app-logo-menu-trigger"]){padding-top:var(--titlebar-row-top-padding,4px)!important}',
+    '#agy-themes-settings[data-hw-tone="light"]::backdrop{background:#6b7f994d}',
+    '#agy-themes-settings[data-hw-tone="light"],#agy-custom-themes-panel[data-hw-tone="light"]{color:#17233b!important;background-color:#f2f6fbeF!important;color-scheme:light}',
+    '#agy-themes-settings[data-hw-tone="light"] #agy-custom-themes-panel{background:transparent!important}',
+    '#agy-themes-settings[data-hw-tone="light"] #agy-custom-themes-panel :is(select,input[type="color"]){background-color:#ffffffc9!important;color:#17233b!important;border-color:#566b8b55!important}',
+    '#agy-themes-settings[data-hw-tone="light"] #agy-custom-themes-panel .hw-tabs button[aria-selected="true"]{background:#3d67951a!important}',
+    '#agy-themes-settings[data-hw-tone="light"] #agy-custom-themes-panel input[role="switch"]::before{background:#fff}',
+    '#agy-themes-settings[data-hw-tone="light"] #agy-custom-themes-panel :is(button:not(.hw-primary),[data-candidate]){color:#17233b!important;background-color:#e2eaf3!important}',
+    '#agy-themes-settings[data-hw-tone="light"] #agy-custom-themes-panel [role="status"]{color:#923e54}',
+    '[data-hw-full] [data-testid="agent-input-box"]{color:var(--hw-prompt-fg)!important;--foreground:var(--hw-prompt-fg);--secondary-foreground:var(--hw-prompt-fg);--muted-foreground:var(--hw-prompt-fg);--placeholder:var(--hw-prompt-fg)}',
+    '[data-hw-full] [data-testid="agent-input-box"] :is(textarea,[contenteditable="true"]){color:var(--hw-prompt-fg)!important;caret-color:var(--hw-prompt-fg)}',
+    '[data-hw-full][data-hw-tone="light"] [data-main-content-header]{color:#17233b!important}',
+    '[data-hw-full][data-hw-tone="light"] [data-hw-sidebar-surface]{color:#17233b!important}',
+    '#agy-themes-pets{position:fixed;height:28px;z-index:45;pointer-events:none!important;user-select:none;contain:layout style;--pet-travel:120px}',
+    '#agy-themes-pets[hidden]{display:none!important}#agy-themes-pets .hw-pet{position:absolute;left:0;bottom:0;width:28px;height:28px;animation:agy-pet-roam var(--pet-speed,12s) linear infinite alternate;animation-delay:var(--pet-delay,0s);will-change:transform}',
+    '#agy-themes-pets canvas{width:28px;height:28px;image-rendering:pixelated;filter:drop-shadow(0 1px 1px #1119);animation:agy-pet-step .48s steps(2,end) infinite}',
+    '#agy-themes-pets[data-paused] :is(.hw-pet,canvas){animation-play-state:paused!important}',
+    '@keyframes agy-pet-roam{from{transform:translateX(0)}to{transform:translateX(var(--pet-travel))}}',
+    '@keyframes agy-pet-step{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}',
+    '@media(prefers-reduced-motion:reduce){#agy-themes-pets :is(.hw-pet,canvas){animation:none!important}#agy-themes-pets .hw-pet:nth-child(2){left:36px}#agy-themes-pets .hw-pet:nth-child(3){left:72px}}',
   ].join('\n');
   document.head.append(style); own.add(style);
+  const petTrack=el('div',{id:'agy-themes-pets','aria-hidden':'true',hidden:''});
+  const catPixels=['................','...oo.....oo....','...oco...oco....','...ocoooooco....','...occccccco....','...ocwccwcco....','...ocdccdcco....','...occcpccco....','.ooocccccccoo...','.occcccccccco...','..oocccccccco...','....occcccco....','....oooccooo....','.....oo..oo.....'];
+  for(const [i,fur] of ['#d7e9ff','#f4b78d','#b8a4e4'].entries()){
+    const pet=el('span',{class:'hw-pet'}),canvas=el('canvas',{width:'16',height:'14'}),ctx=canvas.getContext('2d');
+    const colors={o:'#303d55',c:fur,w:'#ffffff',d:'#17243b',p:'#d97892'};
+    catPixels.forEach((row,y)=>[...row].forEach((v,x)=>{if(colors[v]){ctx.fillStyle=colors[v];ctx.fillRect(x,y,1,1)}}));
+    pet.style.setProperty('--pet-speed',[13,19,23][i]+'s');pet.style.setProperty('--pet-delay',[-5,-11,-18][i]+'s');pet.append(canvas);petTrack.append(pet);
+  }
+  document.body.append(petTrack);own.add(petTrack);
+  function syncPets(){
+    const composer=root?.querySelector('[data-testid="agent-input-box"]');
+    const r=composer?.getBoundingClientRect();
+    petTrack.hidden=!settings?.pixel_pets||!r||r.width<100||r.top<28||r.top>innerHeight||dialog.open;
+    petTrack.toggleAttribute('data-paused',!foreground());
+    if(r){const width=Math.min(190,r.width*.45);petTrack.style.left=(r.right-width-12)+'px';petTrack.style.top=(r.top-27)+'px';petTrack.style.width=width+'px';petTrack.style.setProperty('--pet-travel',Math.max(0,width-28)+'px');}
+  }
   const quota = el('div', { id: 'agy-themes-quota', 'aria-label': 'Quota AGY còn lại', hidden: '' });
   const quotaDetails = el('section', { id:'agy-themes-quota-details', 'aria-label':'Chi tiết quota', hidden:'' });
   let quotaValues=[];
@@ -296,6 +332,7 @@ function AGYCustomThemes(base, selector) {
   const chatStart = el('input', {type:'color','aria-label':'Màu đầu khung chat'});
   const chatEnd = el('input', {type:'color','aria-label':'Màu cuối khung chat'});
   const chatOpacity = el('input', {type:'range',min:'0',max:'100','aria-label':'Độ phủ khung chat'});
+  const pixelPets = el('input',{type:'checkbox','aria-label':'Thú pixel'});
   const sidebarBlur = el('input', {type:'range',min:'0',max:'40','aria-label':'Độ mờ thanh bên'});
   const chatBlur = el('input', {type:'range',min:'0',max:'40','aria-label':'Độ mờ kính khung chat'});
   const gradient = el('select', { 'aria-label': 'Kiểu gradient' });
@@ -352,7 +389,7 @@ function AGYCustomThemes(base, selector) {
   const mediaActions=el('div',{class:'hw-media-actions'});mediaActions.append(add,remove);
   add.className='hw-primary';remove.className='hw-danger';
   wallpaperPage.append(label('Bật hình nền',enabled,true),label('Chọn nền',select),mediaActions,deleteBox,upload,candidate,label('Cách hiển thị',fit),label('Độ tối',dim),label('Lớp phủ màu',gradient),colors,label('Độ phủ màu',tint));
-  appearancePage.append(label('Liquid glass',glass,true),label('Độ mờ thanh bên',sidebarBlur),el('p',{class:'hw-hint'},'Glass hint'),label('Ưu tiên chữ dễ đọc',readable,true),el('h3',{},'Bề mặt khung chat'),label('Kiểu nền khung chat',chatSurface),label('Dùng màu lớp phủ hình nền',chatFollow,true),el('p',{class:'hw-hint'},'Color hint'),chatColors,label('Độ phủ khung chat',chatOpacity),label('Độ mờ kính khung chat',chatBlur));
+  appearancePage.append(label('Thú pixel',pixelPets,true),label('Liquid glass',glass,true),label('Độ mờ thanh bên',sidebarBlur),el('p',{class:'hw-hint'},'Glass hint'),label('Ưu tiên chữ dễ đọc',readable,true),el('h3',{},'Bề mặt khung chat'),label('Kiểu nền khung chat',chatSurface),label('Dùng màu lớp phủ hình nền',chatFollow,true),el('p',{class:'hw-hint'},'Color hint'),chatColors,label('Độ phủ khung chat',chatOpacity),label('Độ mờ kính khung chat',chatBlur));
   performancePage.append(label('FPS hình nền',fps),el('p',{class:'hw-hint'},'Performance hint'));
   const footer=el('p',{class:'hw-save-note'},'Auto save');
   panel.append(preferences,tabs,...pages,footer,message);
@@ -376,7 +413,7 @@ function AGYCustomThemes(base, selector) {
   close.addEventListener('click', () => dialog.close(), events);
   dialog.addEventListener('close', () => { launch.setAttribute('aria-expanded', 'false'); releasePreview(); playback(); launch.focus({ preventScroll: true }); }, events);
   launch.addEventListener('click', () => {
-    if (!standalone) { if (!dialog.open) dialog.showModal(); launch.setAttribute('aria-expanded', 'true'); paint(); return; }
+    if (!standalone) { focused=document.hasFocus(); if (!dialog.open) dialog.showModal(); launch.setAttribute('aria-expanded', 'true'); paint(); return; }
     panel.hidden = !panel.hidden; launch.setAttribute('aria-expanded', String(!panel.hidden));
   }, events);
   function restoreRoot() {
@@ -399,6 +436,7 @@ function AGYCustomThemes(base, selector) {
     if (stopped || document.hidden || !root || !layer) return;
     syncAppearance();
     updateQuota();
+    syncPets();
     if (!standalone) {
       const host = toolbar();
       if (host && launch.parentElement !== host) host.prepend(launch);
@@ -439,7 +477,7 @@ function AGYCustomThemes(base, selector) {
     geometry(); paint();
   }
   function foreground() { return !stopped && focused && !document.hidden; }
-  function videoAllowed(video) { return foreground() && settings?.enabled && (video === media ? !dialog.open : dialog.open && video === previewMedia); }
+  function videoAllowed(video) { return foreground() && settings?.enabled && (video === media || dialog.open && video === previewMedia); }
   function stopVideoFrames(state) {
     if(state.handle!==null) {
       if(state.native)state.video.cancelVideoFrameCallback(state.handle);
@@ -493,7 +531,7 @@ function AGYCustomThemes(base, selector) {
     if(image?.tagName!=='IMG'||! /\.(gif|webp)$/i.test(image.getAttribute('data-source')||''))return;
     let state=imageSurfaces.get(image);
     if(!state){state={canvas:null,handle:null,last:-Infinity,suspended:false};imageSurfaces.set(image,state)}
-    const allowed=foreground()&&settings.enabled&&(image===media?!dialog.open:dialog.open);
+    const allowed=foreground()&&settings.enabled&&(image===media||dialog.open);
     if(state.handle!==null){cancelAnimationFrame(state.handle);state.handle=null;}
     if(allowed&&state.suspended){image.src=image.getAttribute('data-source');state.suspended=false;state.last=-Infinity;}
     const limit=settings.wallpaper_fps;
@@ -511,6 +549,7 @@ function AGYCustomThemes(base, selector) {
     state.handle=requestAnimationFrame(frame);
   }
   function playback() {
+    syncPets();
     for(const [video,stage] of [[media,layer],[previewMedia,previewStage]]) {
       if(video?.tagName==='IMG'){syncAnimatedImage(video);continue;}
       if(video?.tagName!=='VIDEO')continue;
@@ -527,7 +566,9 @@ function AGYCustomThemes(base, selector) {
     if (!root || !settings) return;
     const active = settings.enabled && Boolean(stagedPreview && previewUrl || settings.selected);
     const rgb = getComputedStyle(root).color.match(/[\d.]+/g)?.slice(0,3).map(Number) || [240,240,240];
-    const tone = .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2] < 140 ? 'light' : 'dark';
+    const hostClasses=document.body.className+' '+document.documentElement.className;
+    const tone = /(?:^|\s)(?:light|light-theme|theme-light)(?:\s|$)/.test(hostClasses) ? 'light' : /(?:^|\s)(?:dark|dark-theme|theme-dark)(?:\s|$)/.test(hostClasses) ? 'dark' : .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2] < 140 ? 'light' : 'dark';
+    dialog.setAttribute('data-hw-tone',tone); panel.setAttribute('data-hw-tone',tone);
     root.setAttribute('data-hw-tone', tone);
     root.toggleAttribute('data-hw-glass', active && settings.glass);
     dialog.toggleAttribute('data-hw-glass', active && settings.glass);
@@ -540,11 +581,18 @@ function AGYCustomThemes(base, selector) {
     const end = settings.chat_follow_wallpaper ? settings.tint_end : settings.chat_tint_end;
     const alpha = settings.chat_opacity / 100;
     const paint = settings.chat_surface === 'gradient' ? 'linear-gradient(145deg,'+rgba(start,alpha)+','+rgba(end,alpha)+')' : rgba(start,alpha);
+    const lightPrompt=tone==='light'&&settings.chat_follow_wallpaper;
+    const promptPaint=lightPrompt ? (settings.chat_surface==='gradient' ? 'linear-gradient(145deg,'+rgba('#ffffff',Math.max(.62,alpha))+','+rgba('#e5edf8',Math.max(.62,alpha))+')' : rgba('#f7faff',Math.max(.62,alpha))) : paint;
+    const fgHex=lightPrompt?'#f7faff':start;
+    const components=[1,3,5].map(i=>parseInt(fgHex.slice(i,i+2),16));
+    const baseLight=tone==='light'?248:18,opacity=lightPrompt?Math.max(.62,alpha):alpha;
+    const luminance=components.reduce((v,c,i)=>v+[.2126,.7152,.0722][i]*(c*opacity+baseLight*(1-opacity)),0);
+    const promptFg=luminance<140?'#f4f7fd':'#17233b';
     const backdrop = settings.chat_surface === 'glass' ? 'blur('+settings.chat_blur+'px) saturate(145%)' : 'none';
     const sidebarRect=root.querySelector('.bg-sidebar')?.getBoundingClientRect();
     const insetRect=root.querySelector('.agy-inset-shell')?.getBoundingClientRect();
     const sidebarVars=sidebarRect&&insetRect?'--agt-sidebar-left:'+(sidebarRect.left-insetRect.left)+'px;--agt-sidebar-top:'+(sidebarRect.top-insetRect.top)+'px;--agt-sidebar-width:'+sidebarRect.width+'px;':'';
-    const surfaceCSS = '[data-hw-chat-surface]{--hw-chat-paint:'+paint+';--hw-chat-backdrop:'+backdrop+';--hw-sidebar-blur:'+settings.sidebar_blur+'px;'+sidebarVars+'}';
+    const surfaceCSS = '[data-hw-chat-surface]{--hw-chat-paint:'+promptPaint+';--hw-chat-backdrop:'+backdrop+';--hw-prompt-fg:'+promptFg+';--hw-sidebar-blur:'+settings.sidebar_blur+'px;'+sidebarVars+'}';
     if(surfaceStyle.textContent!==surfaceCSS)surfaceStyle.textContent=surfaceCSS;
     const mark = (node,name) => {if(node){node.setAttribute(name,'');surfaceNodes.add(node)}};
     root.querySelectorAll('[data-main-content-header]').forEach(header=>{
@@ -634,7 +682,7 @@ function AGYCustomThemes(base, selector) {
     glass.checked = settings.glass; fps.value=String(settings.wallpaper_fps);
     chatSurface.value=settings.chat_surface; chatFollow.checked=settings.chat_follow_wallpaper;
     chatStart.value=settings.chat_tint_start; chatEnd.value=settings.chat_tint_end;
-    sidebarBlur.value=settings.sidebar_blur ?? 9; sidebarBlur.disabled=!glass.checked; chatOpacity.value=settings.chat_opacity; chatBlur.value=settings.chat_blur;
+    pixelPets.checked=settings.pixel_pets ?? true; sidebarBlur.value=settings.sidebar_blur ?? 9; sidebarBlur.disabled=!glass.checked; chatOpacity.value=settings.chat_opacity; chatBlur.value=settings.chat_blur;
     chatStart.disabled=chatEnd.disabled=chatFollow.checked;
     chatColors.hidden=chatFollow.checked;
     sidebarBlur.disabled=!glass.checked;
@@ -660,7 +708,7 @@ function AGYCustomThemes(base, selector) {
   function changed() {
     if (!settings) return;
     revision++;
-    settings = { enabled: enabled.checked, selected: select.value || null, dim: Number(dim.value), fit: fit.value, gradient: gradient.value, tint_start: colorStart.value, tint_end: colorEnd.value, tint_opacity: Number(tint.value), readability: readable.checked, glass: glass.checked, chat_surface:chatSurface.value, chat_follow_wallpaper:chatFollow.checked, chat_tint_start:chatStart.value, chat_tint_end:chatEnd.value, chat_opacity:Number(chatOpacity.value), chat_blur:Number(chatBlur.value), sidebar_blur:Number(sidebarBlur.value), wallpaper_fps:Number(fps.value), ui_language:language.value };
+    settings = { enabled: enabled.checked, selected: select.value || null, dim: Number(dim.value), fit: fit.value, gradient: gradient.value, tint_start: colorStart.value, tint_end: colorEnd.value, tint_opacity: Number(tint.value), readability: readable.checked, glass: glass.checked, chat_surface:chatSurface.value, chat_follow_wallpaper:chatFollow.checked, chat_tint_start:chatStart.value, chat_tint_end:chatEnd.value, chat_opacity:Number(chatOpacity.value), chat_blur:Number(chatBlur.value), sidebar_blur:Number(sidebarBlur.value), pixel_pets:pixelPets.checked, wallpaper_fps:Number(fps.value), ui_language:language.value };
     updateLanguage();updateValues();
     chatStart.disabled=chatEnd.disabled=chatFollow.checked;
     chatColors.hidden=chatFollow.checked;
@@ -676,7 +724,7 @@ function AGYCustomThemes(base, selector) {
       finally { saving = false; }
     }, 180);
   }
-  [select, fit, enabled, gradient, readable, glass, chatSurface, chatFollow, fps, language].forEach(node => node.addEventListener('change', changed, events));
+  [select, fit, enabled, gradient, readable, glass, pixelPets, chatSurface, chatFollow, fps, language].forEach(node => node.addEventListener('change', changed, events));
   [dim, tint, colorStart, colorEnd, chatStart, chatEnd, chatOpacity, chatBlur, sidebarBlur].forEach(node => node.addEventListener('input', changed, events));
   function clearCandidate() {
     candidateMedia.querySelectorAll('video').forEach(video => { video.pause(); video.removeAttribute('src'); video.load(); });
@@ -753,7 +801,10 @@ function AGYCustomThemes(base, selector) {
   window.addEventListener('resize', scheduleGeometry, events);
   window.__agyCustomThemes = { destroy() {
     stopped = true; session.abort(); clearTimeout(saveTimer); clearTimeout(refreshTimer); if (raf) cancelAnimationFrame(raf);
-    observer?.disconnect(); resizeObserver?.disconnect(); clearCandidate(); releaseMedia(); releasePreview(); if (dialog.open) dialog.close(); layer?.remove(); restoreRoot(); own.forEach(node => node.remove());
+    observer?.disconnect(); themeObserver?.disconnect(); if(themeFrame)cancelAnimationFrame(themeFrame); resizeObserver?.disconnect(); petTrack.remove(); clearCandidate(); releaseMedia(); releasePreview(); if (dialog.open) dialog.close(); layer?.remove(); restoreRoot(); own.forEach(node => node.remove());
   } };
+  themeObserver=new MutationObserver(()=>{if(!themeFrame)themeFrame=requestAnimationFrame(()=>{themeFrame=0;if(!stopped){paint();scheduleGeometry()}})});
+  for(const host of [document.documentElement,document.body])themeObserver.observe(host,{attributes:true,attributeFilter:['class','style']});
+  document.addEventListener('scroll',scheduleGeometry,{...events,capture:true,passive:true});
   refresh(); observe(); scheduleRefresh();
 }

@@ -49,3 +49,9 @@ Settings hỗ trợ Tiếng Việt, English, 日本語, 한국어 và 中文. L�
 Build, test Rust, Clippy và các test Node kiểm tra phần backend lẫn client. Test trình duyệt dùng profile, dữ liệu và media mẫu riêng. Kết quả local và kết quả trong AGY thật được ghi riêng trong TEST_REPORT.md; một bài test fixture chạy qua không thay thế việc kiểm tra host thật.
 
 Dự án có mã nguồn và lịch sử Git riêng. Phạm vi tuyên bố về nguồn gốc được ghi trong PROVENANCE.md.
+
+## Pixel pets và theme host
+
+Ba mèo pixel tự vẽ bằng canvas 16×14, không dùng sprite bên ngoài. Một lớp không nhận chuột theo mép trên bên phải ô prompt, CSS animate vị trí/bước chân. Công tắc `pixel_pets` mặc định bật, lưu cùng cấu hình. CSS animation dừng khi mất focus; reduced-motion bỏ chuyển động. Settings tạm ẩn pets để giảm rối.
+
+Wallpaper nền tiếp tục phát khi mở Settings, preview phát cùng lúc. Cả hai vẫn dừng khi trang ẩn hoặc cửa sổ mất focus. Observer riêng chỉ theo dõi class/style của body/html để nhận theme host và cập nhật shade, Settings, màu chữ prompt ngay; không theo dõi attribute của toàn bộ cây DOM. Với đồng bộ màu wallpaper, theme sáng dùng nền ô nhập sáng; màu tự chọn giữ nguyên và màu chữ được tính từ độ sáng nền.

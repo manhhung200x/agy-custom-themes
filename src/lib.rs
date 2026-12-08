@@ -29,6 +29,7 @@ pub struct Settings {
     pub chat_opacity: u8,
     pub chat_blur: u8,
     pub sidebar_blur: u8,
+    pub pixel_pets: bool,
     pub wallpaper_fps: u16,
     pub ui_language: String,
 }
@@ -52,6 +53,7 @@ impl Default for Settings {
             chat_opacity: 35,
             chat_blur: 18,
             sidebar_blur: 9,
+            pixel_pets: true,
             wallpaper_fps: 60,
             ui_language: "vi".into(),
         }
@@ -544,6 +546,7 @@ mod tests {
         assert_eq!(settings.chat_surface, "glass");
         assert_eq!(settings.wallpaper_fps, 60);
         assert_eq!(settings.ui_language, "vi");
+        assert!(settings.pixel_pets);
         assert!(settings.chat_follow_wallpaper);
         assert!(settings.readability);
         assert!(settings.validate().is_ok());

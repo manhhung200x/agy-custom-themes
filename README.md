@@ -79,6 +79,8 @@ Lệnh chạy ở foreground và dừng bằng Ctrl+C. Dùng `serve --data D:\AG
 
 ## Cách chỉnh Settings
 
+Trong Giao diện có công tắc **Thú pixel trên ô nhập**. Ba mèo pixel đi lại trên mép prompt, không nhận chuột; tự dừng khi mất focus và tôn trọng chế độ giảm chuyển động. Theme sáng/tối của AGY tự cập nhật bảng màu Settings và độ tương phản ô prompt.
+
 Settings đặt preview bên trái và tùy chọn bên phải; khi cửa sổ hẹp, hai phần xếp dọc. Mỗi thay đổi được lưu tự động. Thanh kéo có số % hoặc px bên cạnh và hỗ trợ bàn phím. Để chuyển tab, bấm tên tab hoặc dùng phím mũi tên/Home/End.
 
 ### Wallpaper
@@ -110,7 +112,7 @@ Tắt wallpaper sẽ trả màu và viền gốc của AGY. Ứng dụng vẫn n
 
 Chọn 30, 60, 120 FPS hoặc Không giới hạn; mặc định là 60. Mức này giới hạn số khung được vẽ lên canvas, còn bộ giải mã vẫn chạy theo video nguồn. Video 30 FPS không thành 120 FPS khi đổi tùy chọn, và tốc độ hiển thị còn phụ thuộc màn hình. Chế độ Không giới hạn phát trực tiếp.
 
-Video wallpaper và preview dừng khi trang bị ẩn hoặc AGY mất focus, chẳng hạn lúc thu nhỏ hay chuyển sang ứng dụng khác. Khi quay lại, video phát tiếp từ thời điểm đã dừng. Với GIF/WebP động, ứng dụng giữ khung cuối và giải phóng nguồn ảnh; animation có thể chạy lại từ đầu khi mở AGY.
+Mở Settings vẫn giữ wallpaper chạy. Video wallpaper và preview chỉ dừng khi trang bị ẩn hoặc AGY mất focus, chẳng hạn lúc thu nhỏ hay chuyển sang ứng dụng khác. Khi quay lại, video phát tiếp từ thời điểm đã dừng. Với GIF/WebP động, ứng dụng giữ khung cuối và giải phóng nguồn ảnh; animation có thể chạy lại từ đầu khi mở AGY.
 
 ### Quota
 
